@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const source=await readFile(new URL('../../tv/admin/universe-model.js',import.meta.url),'utf8');
+const {filterNodes,contextRequest,splitTags,splitLines}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const state={nodes:[{id:'a',kind:'employee',name:'Тестовый коллега',body:'',aliases:['Тестовый псевдоним'],tags:[],status:'active',employee:{role:'developer'}},{id:'b',kind:'employee',name:'Другой тестовый коллега',body:'',aliases:[],tags:[],status:'archived',employee:{role:'pm'}}],members:[{team_id:'t',employee_id:'a'}]};
+test('search by alias, role and team; archives opt in',()=>{assert.equal(filterNodes(state,{kind:['employee'],query:'ПСЕВДОНИМ',role:'developer',team:'t'}).length,1);assert.equal(filterNodes(state,{kind:['employee']}).length,1);assert.equal(filterNodes(state,{kind:['employee'],archived:true}).length,2)});
+test('absurd and public context never request employees',()=>{const form={category:'absurd',audience:'office',topic:'тема',style:'стиль',employee_ids:['a'],character_ids:[],max_bytes:16000};assert.deepEqual(contextRequest(form).employee_ids,[]);assert.deepEqual(contextRequest({...form,category:'personal',audience:'public'}).employee_ids,[]);assert.deepEqual(contextRequest({...form,category:'personal'}).employee_ids,['a'])});
+test('context fields bounded and optional event IDs nullable',()=>{const p=contextRequest({category:'work',audience:'office',topic:'a'.repeat(1000),style:'b'.repeat(1000),employee_ids:[],character_ids:[],max_bytes:9e9});assert.equal(p.topic.length,300);assert.equal(p.style.length,180);assert.equal(p.max_bytes,64000);assert.equal(p.event_id,null)});
+test('editable tags and joke lines exclude empty input',()=>{assert.deepEqual(splitTags(' a, b, , '),['a','b']);assert.deepEqual(splitLines('one\n\n two '),['one','two'])});
