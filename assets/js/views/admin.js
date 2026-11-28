@@ -27,7 +27,7 @@ export async function mount(root, { app }) {
   const drawTabs = () => clear(tabs, TABS.map(([k, l]) => h("button", { class: k === tab ? "on" : "", type: "button", onclick: () => { tab = k; drawTabs(); show(); } }, l)));
   drawTabs();
   wrap.append(h("div", { class: "game-head" }, h("div", {}, h("div", { class: "eyebrow" }, "Internal · " + ROLE[app.me.role]), h("h1", {}, "Бэк-офис")),
-    h("div", { class: "spacer" }), tabs), body,
+    h("div", { class: "spacer" }), h("a", { class: "btn", href: "/tv/admin/" }, "Вселенная LuzBet TV"), tabs), body,
     h("p", { class: "muted", style: { fontSize: "12px" } }, "Бэк-офис не умеет выбирать исходы, карты, числа или победителей. Такой функции нет ни в интерфейсе, ни в базе."));
 
   async function show() {

@@ -1,0 +1,15 @@
+export const KINDS={employee:'Сотрудник',team:'Команда',character:'Персонаж',organization:'Организация',fact:'Факт / наблюдение',meme:'Шутка',lore:'История вселенной',format:'Рубрика',rule:'Правило юмора',arc:'Сюжетная линия',prompt:'Версия промпта'};
+export const ROLES={head:'Руководитель отдела',lead:'Тимлид',developer:'Разработчик',pm:'Проектный менеджер',analyst:'Системный аналитик'};
+export const STATUS={active:'Активно',archived:'В архиве',blocked:'Заблокировано'};
+export const APPROVAL={draft:'Ждёт одобрения',approved:'Одобрено',rejected:'Отклонено'};
+export const CLASSIFICATION={confirmed:'Подтверждённый факт',observation:'Редакционное наблюдение',fiction:'Вымысел'};
+export const VISIBILITY={restricted:'Закрытая редакция',office:'Офисный контекст',public_fiction:'Вымышленный публичный материал'};
+export const PROGRAMS={news:'Новости',times:'LuzBet Times',finance:'Финансы',science:'Наука',weather:'Погода',investigation:'Расследование',court:'Суд',shopping:'Телемагазин',awards:'Награды',sport:'Обзор',evening:'Вечерний эфир',breaking:'Срочный эфир'};
+export const POSES=['desk','newspaper','analyst','coffee','reporter','shocked','laughing','weather','awards','detective','conspiracy','tired','calculator','bankruptcy','lawyer','scientist','emergency','interview','director','sports','commercial','professor','crisis','disappointed'];
+export function filterNodes(state,{kind,query='',role='',team='',archived=false}){const q=query.trim().toLocaleLowerCase('ru');return state.nodes.filter(n=>(!kind||kind.includes(n.kind))&&(archived||n.status==='active')&&(!role||n.employee?.role===role)&&(!team||state.members.some(m=>m.team_id===team&&m.employee_id===n.id))&&(!q||[n.name,n.body,...n.aliases,...n.tags].join(' ').toLocaleLowerCase('ru').includes(q)))}
+export const splitLines=s=>String(s).split('\n').map(v=>v.trim()).filter(Boolean);
+export const splitTags=s=>String(s).split(',').map(v=>v.trim()).filter(Boolean);
+export function contextRequest(form){return {category:form.category,audience:form.audience,topic:form.topic.trim().slice(0,300),style:form.style.trim().slice(0,180),format_id:form.format_id||null,event_id:form.event_id||null,editorial_item_id:form.editorial_item_id||null,employee_ids:form.category==='personal'&&form.audience==='office'?form.employee_ids:[],character_ids:form.character_ids,max_bytes:Math.min(64000,Math.max(2048,Number(form.max_bytes)||16000))}}
+
+export const STUDIO_LABELS={news:'Новостная студия',finance:'Финансовая студия',accounting:'Бухгалтерия',laboratory:'Лаборатория',investigation:'Расследование',sports:'Спорт',evening:'Вечерняя студия',night:'Ночная студия',director:'Кабинет директора',weather:'Погода',awards:'Награды',crisis:'Кризисный штаб',newspaper:'Редакция газеты',breaking:'Срочные новости'};
+export const POSE_LABELS=Object.fromEntries(POSES.map((id,i)=>[id,['Ведущий за столом','Газета','Аналитик','Кофе','Репортёр','Удивление','Смех','Погода','Награды','Детектив','Теория заговора','Усталость','Бухгалтер','Финансовая драма','Юрист','Учёный','Срочный выпуск','Интервью','Директор','Спортивный обзор','Реклама','Профессор','Кризис','Недоумение'][i]]));
