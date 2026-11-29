@@ -27,3 +27,7 @@ test('provider rejection preserves bounded HTTP diagnostics without credentials 
  const s=base();s.model={...s.model,provider:'openrouter',endpoint_key:'openrouter'};const key='sk-or-secret-test-credential';
  for(const status of [400,402,404])await assert.rejects(()=>invokeProvider(s,()=>key,async()=>new Response(JSON.stringify({error:{code:status,message:'No endpoints found matching max_price. Bearer '+key,metadata:{raw:JSON.stringify({error:{message:'API_KEY='+key}}),headers:{Authorization:key}}}}),{status})),e=>{assert.equal(e.provider_details.http_status,status);assert.equal(e.provider_details.code,status);assert(e.provider_details.message.includes('No endpoints'));assert(!JSON.stringify(e.provider_details).includes(key));assert(!JSON.stringify(e.provider_details).includes('headers'));assert(e.provider_details.message.length<=400);assert.equal(e.uncertain,false);return true;});
 });
+test('compact prompt preserves required fields and scalar schema literals without weakening validation',async()=>{
+ const {SCRIPT_SCHEMA}=await import('../../supabase/functions/_shared/tv-ai-core.mjs');const s=base(),system=buildMessages(s).system,contract=JSON.parse(system.split('Схема:\n')[1].split('\n')[0]);
+ assert.equal(contract.schema_version,1);assert.equal(contract.fiction,true);assert.deepEqual(Object.keys(contract).sort(),[...SCRIPT_SCHEMA.required].sort());assert.equal(validateScript(mockScript(s),s).valid,true);assert.equal(validateScript({...mockScript(s),schema_version:[1],fiction:[true]},s).valid,false);
+});

@@ -30,7 +30,7 @@ function budgetControls(max){
 function lab(){
  const mode=select({single:'Одиночная генерация',models:'Сравнение моделей',prompts:'Сравнение промптов',blind:'Слепое сравнение'},'single');
  const models=checkList(state.models.filter(x=>x.active),[state.settings.primary_model||state.models.find(x=>x.active)?.id]);
- const prompts=checkList(nodes('prompt'),[nodes('prompt')[0]?.id]);
+ const prompts=checkList(nodes('prompt'),[nodes('prompt').find(p=>p.slug==='ai-lab-editor-v1')?.id||nodes('prompt')[0]?.id]);
  const format=select(opts(nodes('format')),nodes('format')[0]?.id),topic=area('Министерство тишины зарегистрировало громкое молчание.',3),preset=select(opts(state.presets),state.presets[8]?.id||state.presets[0]?.id);
  const contextMode=select({none:'Без корпоративного контекста',universe:'Вымышленная вселенная',work:'Рабочая тематика',character:'Персонаж',employee:'Разрешённый сотрудник',team:'Команда',event:'Игровое событие',queue:'Editorial Queue',arc:'Сюжетная линия'},'none');
  const category=select(Object.fromEntries(universe.weights.map(w=>[w.category,w.label])),'absurd');
@@ -84,6 +84,7 @@ function resultCard(j,reload){
  if(j.status==='unknown')card.append(btn('Сверить списание (владелец)',()=>reconcile(j,reload)));
  if(j.accounting)card.append(h('p',{class:'u-note'},money(j.accounting.cost)+' USD · '+j.accounting.cost_status+' · '+Math.max(0,(Date.parse(j.completed_at)-Date.parse(j.started_at))/1000||0).toFixed(1)+' c'),jsonView(j.accounting.usage));
  if(j.checks?.provider){const p=j.checks.provider;card.append(h('p',{class:'u-warning'},'OpenRouter · HTTP '+p.http_status+(p.code!==null?' · код '+p.code:'')+(p.message?' · '+p.message:'')));}
+ if(j.status==='invalid')card.append(h('details',{open:true},h('summary',{},'Отклонённый ответ AI'),h('p',{class:'u-note'},'Не допущен к эфиру.'+(j.checks?.response_truncated?' Показаны первые 20 000 символов.':'')),h('pre',{class:'u-preview'},j.checks?.rejected_response??'Старая версия не сохраняла отклонённый ответ. Новые ответы будут видны здесь.')));
  if(j.checks)card.append(h('details',{},h('summary',{},'Результат проверки'),jsonView(j.checks)));
  if(j.script)card.append(h('div',{class:'u-actions'},btn('Оценить',()=>review(j,reload),'primary'),j.status==='succeeded'?btn('Предпросмотр на ТВ',()=>openPreview(j.id)):null,btn('Редактировать',()=>editScript(j,reload)),btn('Создать новую версию',()=>revise(j)),btn('Сравнить',()=>{selectedExperiment=j.experiment_id;section='results';render()}),btn('Одобрить',()=>review(j,reload,'ready')),btn('Отклонить',()=>review(j,reload,'rejected')),j.review?btn(j.review.favorite?'Убрать из избранного':'В избранное',async()=>{await api('review',{id:j.id,...j.review,favorite:!j.review.favorite});await reload()}):null),j.review?h('p',{class:'u-feedback'},'Юмор: '+j.review.scores.humor+'/10 · '+({ready:'Одобрен',revise:'Требует доработки',rejected:'Отклонён'}[j.review.verdict])):h('p',{class:'u-note'},'В слепом режиме название и стоимость появятся после оценки.'));
  return card;

@@ -11,6 +11,7 @@ export async function executeAIExperiment(db:any,experiment_id:string){
  const gate=await db.rpc('rpc_tv_editorial_dispatch_guard',{p:{id:j.id}});if(gate.error||gate.data!==true)throw Error('editorial_stopped');
  const r=await invokeProvider(j.snapshot,getEnv);let script=null,checks;
  try{script=parseScript(r.text);checks=validateScript(script,j.snapshot);if(j.snapshot.editorial_humor?.version===2){const quality=qualityReport(script,{reference:j.snapshot.quality_reference||''});checks={...checks,valid:checks.valid&&quality.valid,humor_quality:quality};}}catch{checks={valid:false,errors:['Провайдер вернул некорректный JSON']};}
+ if(!checks.valid)checks={...checks,rejected_response:String(r.text||'').slice(0,20000),response_truncated:String(r.text||'').length>20000};
  const mock=j.snapshot.model.provider==='mock';const known=mock||r.usage_known;
  finish={...finish,status:checks.valid?'succeeded':'invalid',script:checks.valid?script:null,checks,usage:r.usage,
  cost:r.actual_cost??(known?usageCost(j.snapshot.model,r.usage):j.max_cost),cost_status:r.actual_cost!==null&&r.actual_cost!==undefined?'provider_reported':known?'usage_estimate':'upper_bound',error:checks.valid?null:'Ответ не прошёл проверку сценария'};
