@@ -52,3 +52,7 @@ Run `tests/universe/regression.sql` as a project owner in a single transaction. 
 `python3 tests/universe/preview-server.py` serves explicitly fictional UI fixtures at `http://127.0.0.1:4175/tv/admin/`. This is a localhost-only layout/form test, not an authorization test or production server. For real read/auth behavior, serve the repository normally and use your existing admin account and MFA.
 
 Browser QA covered desktop/mobile layout, employee creation and confirmation, organization edits and context preview on synthetic data; real SQL permission/data checks were run against the protected project. A full production browser session with the owner's real MFA was not available to the agent. Existing TV analytics tests pass, and TV engines/gameplay code were not modified.
+
+## Автоматическая редакция 1.0
+
+Раздел «Редакция» использует существующие Universe и AI Lab. См. [EDITORIAL-ENGINE.md](EDITORIAL-ENGINE.md): бесплатный тест, MySQL Humor Pack, режимы, бюджет, cron, API и ограничения Broadcast Engine 2.0.

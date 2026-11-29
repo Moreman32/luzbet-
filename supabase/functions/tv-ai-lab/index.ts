@@ -1,27 +1,10 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.116.0';
 import {corsHeaders,json,readJson,env} from '../_shared/http.ts';
-import {parseScript,validateScript,usageCost} from '../_shared/tv-ai-core.mjs';
-import {configuration,endpointFor,invokeProvider} from '../_shared/tv-ai-providers.mjs';
+import {validateScript} from '../_shared/tv-ai-core.mjs';
+import {configuration,endpointFor} from '../_shared/tv-ai-providers.mjs';
+import {executeAIExperiment} from '../_shared/tv-ai-generation.ts';
 const service=()=>createClient(env('SUPABASE_URL'),env('SUPABASE_SERVICE_ROLE_KEY'),{auth:{persistSession:false,autoRefreshToken:false}});
 const getEnv=(name:string)=>Deno.env.get(name)||'';
-async function work(experiment_id:string){
- const db=service();
- // At most 12 jobs, 20s per call, two lanes. No cron and no retry of dispatched requests.
- await Promise.all([0,1].map(async()=>{for(let i=0;i<6;i++){
- const {data:j,error}=await db.rpc('rpc_tv_ai_worker',{p_action:'claim',p:{experiment_id}});if(error||!j)return;
- let finish:any={id:j.id,lease_token:j.lease_token};
- try{
- const r=await invokeProvider(j.snapshot,getEnv);let script=null,checks;
- try{script=parseScript(r.text);checks=validateScript(script,j.snapshot);}catch{checks={valid:false,errors:['Провайдер вернул некорректный JSON']};}
- const mock=j.snapshot.model.provider==='mock';const known=mock||r.usage_known;
- finish={...finish,status:checks.valid?'succeeded':'invalid',script:checks.valid?script:null,checks,usage:r.usage,
- cost:r.actual_cost??(known?usageCost(j.snapshot.model,r.usage):j.max_cost),cost_status:r.actual_cost!==null&&r.actual_cost!==undefined?'provider_reported':known?'usage_estimate':'upper_bound',error:checks.valid?null:'Ответ не прошёл проверку сценария'};
- }catch(e){const err=e as Error&{uncertain?:boolean};const codes=['provider_timeout','provider_rate_limit','provider_error','provider_unconfigured','provider_auth','provider_unavailable','provider_request_rejected','provider_response_invalid','input_limit','endpoint_forbidden','endpoint_unconfigured'];
- finish={...finish,status:err.uncertain?'unknown':'failed',cost:0,cost_status:err.uncertain?'unknown':'not_billed',error:codes.includes(err.message)?err.message:'provider_configuration_error'};
- }
- const done=await db.rpc('rpc_tv_ai_worker',{p_action:'finish',p:finish});if(done.error)return;
- }}));
-}
 Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers:corsHeaders(req)});
  if(req.method!=='POST')return json(req,{error:'method_not_allowed'},405);
@@ -42,6 +25,6 @@ Deno.serve(async req=>{
  }
  const result=await (action==='prompt_history'?db.rpc('rpc_tv_ai_prompt_history',{p}):action==='reconcile'?db.rpc('rpc_tv_ai_reconcile',{p}):db.rpc('rpc_tv_ai_lab',{p_action:action,p}));
  if(result.error){const codes=['forbidden','mfa_required','version_conflict','external_consent_required','personal_context_forbidden','personal_topic_forbidden','invalid_selection','too_many_cases','format_required','model_inactive','price_stale','prompt_required','invalid_topic','input_limit','request_budget','empty_experiment','quote_expired','budget_approval_required','daily_budget','monthly_budget','invalid_scores','no_script','invalid_script','preview_expired','unknown_action','reconcile_unavailable','billing_evidence_required'];const code=codes.find(c=>result.error.message.includes(c))||'invalid_record';return json(req,{error:code},['forbidden','mfa_required'].includes(code)?403:400);}
- if((action==='run'||action==='resume')&&result.data?.status==='running')EdgeRuntime.waitUntil(work(result.data.id));
+ if((action==='run'||action==='resume')&&result.data?.status==='running')EdgeRuntime.waitUntil(executeAIExperiment(service(),result.data.id));
  return json(req,result.data);
 });

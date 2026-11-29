@@ -18,7 +18,7 @@ export async function invokeProvider(snapshot,getEnv,fetcher=fetch){
  const model=snapshot.model;const endpoint=endpointFor(model,getEnv);const scenario=snapshot.mock_scenario||'success';
  if(model.provider==='mock'){
  if(scenario==='timeout')throw fail('provider_timeout',true);if(scenario==='rate_limit')throw fail('provider_rate_limit');if(scenario==='error')throw fail('provider_error');
- return {text:scenario==='invalid_json'?'{invalid':JSON.stringify(mockScript(snapshot)),usage:{input_tokens:420,output_tokens:180,cached_tokens:40,reasoning_tokens:0},actual_cost:0};
+ return {text:scenario==='invalid_json'?'{invalid':JSON.stringify(snapshot.mock_script||mockScript(snapshot)),usage:{input_tokens:420,output_tokens:180,cached_tokens:40,reasoning_tokens:0},actual_cost:0};
  }
  const key=getEnv(SECRET_NAMES[model.provider]);if(!key)throw fail('provider_unconfigured');
  const {system,user}=buildMessages(snapshot);let url=endpoint,headers={'Content-Type':'application/json'},body;
