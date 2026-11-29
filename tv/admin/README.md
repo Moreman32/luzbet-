@@ -1,5 +1,10 @@
 # LuzBet Universe 1.0
 
+[TV Master Spec](../TV-MASTER-SPEC.md) · [TV Roadmap](../ROADMAP.md) · [Broadcast Engine](BROADCAST-ENGINE.md)
+
+Этап 14: обычная новость показывается целиком 10–15 минут. Новый Broadcast Engine подготовлен к ревью; production-развёртывание ожидает отдельного разрешения. Статусы реализации и проверки — в Master Spec/Roadmap.
+
+
 Director Control Center: `/tv/admin/`. Also linked from the existing LuzBet back office.
 
 ## Access and privacy

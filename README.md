@@ -1,5 +1,10 @@
 # ЛузБет 2.0
 
+[TV Master Spec](tv/TV-MASTER-SPEC.md) · [TV Roadmap](tv/ROADMAP.md) · [Broadcast Engine](tv/admin/BROADCAST-ENGINE.md)
+
+Этап 14: обычная новость показывается целиком 10–15 минут. Новый Broadcast Engine подготовлен к ревью; production-развёртывание ожидает отдельного разрешения. Статусы реализации и проверки — в Master Spec/Roadmap.
+
+
 Закрытое виртуальное казино для своих. Виртуальные ЛК, серверная авторитетность, provably fair.
 Реальных денег нет и не будет.
 

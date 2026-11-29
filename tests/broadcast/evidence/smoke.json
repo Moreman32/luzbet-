@@ -1,0 +1,102 @@
+{
+  "durationSeconds": 120.099,
+  "samples": [
+    {
+      "elapsed": 10008,
+      "sameText": true,
+      "captionVisible": true,
+      "host": "assets/host/desk-idle.webp",
+      "mouthAfterIntro": null,
+      "requests": 25
+    },
+    {
+      "elapsed": 20016,
+      "sameText": true,
+      "captionVisible": true,
+      "host": "assets/host/desk-idle.webp",
+      "mouthAfterIntro": null,
+      "requests": 25
+    },
+    {
+      "elapsed": 30023,
+      "sameText": true,
+      "captionVisible": true,
+      "host": "assets/host/desk-idle.webp",
+      "mouthAfterIntro": false,
+      "requests": 25
+    },
+    {
+      "elapsed": 40026,
+      "sameText": true,
+      "captionVisible": true,
+      "host": "assets/host/desk-idle.webp",
+      "mouthAfterIntro": false,
+      "requests": 25
+    },
+    {
+      "elapsed": 50032,
+      "sameText": true,
+      "captionVisible": true,
+      "host": "assets/host/desk-idle.webp",
+      "mouthAfterIntro": false,
+      "requests": 25
+    },
+    {
+      "elapsed": 60035,
+      "sameText": true,
+      "captionVisible": true,
+      "host": "assets/host/desk-idle.webp",
+      "mouthAfterIntro": false,
+      "requests": 27
+    },
+    {
+      "elapsed": 70042,
+      "sameText": true,
+      "captionVisible": true,
+      "host": "assets/host/desk-idle.webp",
+      "mouthAfterIntro": false,
+      "requests": 27
+    },
+    {
+      "elapsed": 80051,
+      "sameText": true,
+      "captionVisible": true,
+      "host": "assets/host/desk-idle.webp",
+      "mouthAfterIntro": false,
+      "requests": 27
+    },
+    {
+      "elapsed": 90063,
+      "sameText": true,
+      "captionVisible": true,
+      "host": "assets/host/desk-idle.webp",
+      "mouthAfterIntro": false,
+      "requests": 27
+    },
+    {
+      "elapsed": 100071,
+      "sameText": true,
+      "captionVisible": true,
+      "host": "assets/host/desk-idle.webp",
+      "mouthAfterIntro": false,
+      "requests": 27
+    },
+    {
+      "elapsed": 110080,
+      "sameText": true,
+      "captionVisible": true,
+      "host": "assets/host/desk-idle.webp",
+      "mouthAfterIntro": false,
+      "requests": 27
+    },
+    {
+      "elapsed": 120092,
+      "sameText": true,
+      "captionVisible": true,
+      "host": "assets/host/desk-idle.webp",
+      "mouthAfterIntro": false,
+      "requests": 28
+    }
+  ],
+  "errors": []
+}

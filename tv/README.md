@@ -1,5 +1,10 @@
 # LuzBet TV
 
+[TV Master Spec](TV-MASTER-SPEC.md) · [TV Roadmap](ROADMAP.md) · [Broadcast Engine](admin/BROADCAST-ENGINE.md)
+
+Этап 14: обычная новость показывается целиком 10–15 минут. Новый Broadcast Engine подготовлен к ревью; production-развёртывание ожидает отдельного разрешения. Статусы реализации и проверки — в Master Spec/Roadmap.
+
+
 Live television at `/tv/`: read-only analytics, fictional newsroom stories, and authorized office-only reconstructions of recorded outcomes.
 
 - `/tv/` — anonymous broadcast.

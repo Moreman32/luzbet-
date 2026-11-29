@@ -23,7 +23,7 @@ test('office response never persists personal data; network/auth loss clears nam
  global.setInterval=(fn,ms)=>{timers.push({fn,ms});return timers.length};
  const s=sample();s.personal_data=true;s.participants={today:[{name:'СЕКРЕТНЫЙ УЧАСТНИК',avatar:null,rounds:2,wagered:100,paid:50,player_net:-50}],last_24h:[]};
  global.fetch=async()=>{if(mode==='offline')throw Error('offline');return {ok:true,status:200,json:async()=>structuredClone(s)}};
- const authModule=`export const officeRequested=true,SUPABASE_URL='https://test.supabase.co',SUPABASE_KEY='public';export const tvAuth=globalThis.__tvTestAuth;`;
+ const authModule=`export const deviceToken=()=>null,forgetDevice=()=>{};export const officeRequested=true,SUPABASE_URL='https://test.supabase.co',SUPABASE_KEY='public';export const tvAuth=globalThis.__tvTestAuth;`;
  global.__tvTestAuth={auth:{getSession:async()=>({data:{session:{access_token:'test-only',expires_at:Date.now()/1000+3600}}}),onAuthStateChange:fn=>{callback=fn}}};
  try{
   let source=await readFile(new URL('tv/dashboard.js',root),'utf8');
