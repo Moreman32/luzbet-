@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {validateScript} from '../../supabase/functions/_shared/tv-ai-core.mjs';
+import {invokeProvider} from '../../supabase/functions/_shared/tv-ai-providers.mjs';
+const topics=JSON.parse(await readFile(new URL('../../tv/editorial/mysql-humor-pack.json',import.meta.url))).topics;
+const reserve=JSON.parse(await readFile(new URL('../../tv/editorial/fallback-scripts.json',import.meta.url))).scripts;
+test('MySQL pack contains at least 100 distinct editable ideas and relevant technical areas',()=>{assert.ok(topics.length>=100);assert.equal(new Set(topics.map(t=>t.name)).size,topics.length);for(const word of ['GROUP_CONCAT','CASE','индекс','deadlock','Metadata','Buffer Pool','Performance Schema','PMM','Zabbix','ClickHouse','Greenplum','Перу','Испан'])assert.ok(topics.some(t=>(t.name+' '+t.body).toLowerCase().includes(word.toLowerCase())),word);for(const t of topics){assert.ok(t.body.length>30);assert.ok(t.weight>=0);assert.ok(t.cooldown_minutes>0);assert.ok(Array.isArray(t.formats));assert.ok(t.instructions.includes('вымышлен')||t.instructions.includes('вымысел'));}});
+test('all 50 independent reserve scripts meet the actual TV contract',()=>{assert.equal(reserve.length,50);assert.equal(new Set(reserve.map(s=>s.script.body)).size,50);for(const s of reserve){const v=validateScript(s.script,{context:{audience:'public'}});assert.ok(v.valid,JSON.stringify({name:s.name,errors:v.errors}));assert.ok(s.cooldown_minutes>=30*24*60);assert.deepEqual(s.script.employee_mentions,[]);}});
+test('editorial mock uses a validated synthetic script without invoking fetch',async()=>{let calls=0;const snapshot={model:{provider:'mock',endpoint_key:'mock'},mock_script:reserve[7].script,mock_scenario:'success'};const r=await invokeProvider(snapshot,()=>'',()=>{calls++;throw Error('network prohibited')});assert.equal(calls,0);assert.deepEqual(JSON.parse(r.text),reserve[7].script);assert.equal(r.actual_cost,0)});
+test('each reserve has a genuinely distinct final sentence',()=>{const endings=reserve.map(s=>s.script.body.split(/\.\s+/).at(-1));assert.equal(new Set(endings).size,50);});
