@@ -14,6 +14,16 @@ export function endpointFor(model,getEnv){
 }
 export function configuration(model,getEnv){try{endpointFor(model,getEnv);return {configured:model.provider==='mock'||!!getEnv(SECRET_NAMES[model.provider]),endpoint_configured:true};}catch{return {configured:false,endpoint_configured:false}}}
 function fail(code,uncertain=false){const e=Error(code);e.uncertain=uncertain;return e;}
+async function providerFailure(response,key){
+ const status=response.status;let payload={};
+ try{const reader=response.body?.getReader();let text='',size=0;const decoder=new TextDecoder();if(reader)for(;;){const r=await reader.read();if(r.done)break;size+=r.value.length;if(size>8192){await reader.cancel();break}text+=decoder.decode(r.value,{stream:true});}payload=JSON.parse(text);}catch{/* Never retain raw bodies or headers. */}
+ const detail=payload.error||{};let message=typeof detail.message==='string'?detail.message:'';
+ try{const raw=JSON.parse(detail.metadata?.raw||'null');const nested=raw?.error?.message;if(typeof nested==='string')message+=': '+nested;}catch{}
+ // Exact active key plus common credential forms; nothing from request headers is retained.
+ message=message.split(key).join('[redacted]').replace(/Bearer\s+[^\s"']+|(?:sk-|sb_secret_|AIza)[a-zA-Z0-9_-]+/gi,'[redacted]').replace(/((?:api[_-]?key|authorization|token|secret)\s*[=:]\s*)[^\s,;]+/gi,'$1[redacted]').replace(/https?:\/\/\S+/gi,'[url]').replace(/[<>\x00-\x1f]/g,' ').slice(0,400);
+ const code=status===429?'provider_rate_limit':status===401||status===403?'provider_auth':status===402?'provider_balance':status===404?'provider_route_unavailable':status>=500?'provider_unavailable':'provider_request_rejected';
+ const error=fail(code,status>=500);error.provider_details={http_status:status,code:typeof detail.code==='number'?detail.code:null,message};return error;
+}
 export async function invokeProvider(snapshot,getEnv,fetcher=fetch){
  const model=snapshot.model;const endpoint=endpointFor(model,getEnv);const scenario=snapshot.mock_scenario||'success';
  if(model.provider==='mock'){
@@ -34,7 +44,7 @@ export async function invokeProvider(snapshot,getEnv,fetcher=fetch){
  if(model.provider==='openrouter')Object.assign(body,{provider:{sort:'price',allow_fallbacks:false,require_parameters:true,max_price:{prompt:Number(model.input_price),completion:Number(model.output_price),request:0}},reasoning:{enabled:false}});
  if(new TextEncoder().encode(JSON.stringify(body)).length>model.input_limit)throw fail('input_limit');
  let response;try{response=await fetcher(url,{method:'POST',headers,body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(model.timeout_ms)});}catch{throw fail('provider_timeout',true);}
- if(!response.ok){await response.body?.cancel();throw fail(response.status===429?'provider_rate_limit':response.status===401||response.status===403?'provider_auth':response.status>=500?'provider_unavailable':'provider_request_rejected',response.status>=500);}
+ if(!response.ok)throw await providerFailure(response,key);
  let data;try{
  const reader=response.body.getReader();let size=0,chunks=[];for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>250000){await reader.cancel();throw Error('too_large')}chunks.push(value)}
  const bytes=new Uint8Array(size);let off=0;for(const c of chunks){bytes.set(c,off);off+=c.length}data=JSON.parse(new TextDecoder().decode(bytes));
@@ -55,8 +65,8 @@ export async function invokeProvider(snapshot,getEnv,fetcher=fetch){
 
 // Public metadata only. Coalesce concurrent loads; never call a completion endpoint here.
 let catalogCache=null,catalogLoading=null;
-export async function openRouterCatalog(fetcher=fetch,now=Date.now()){
- if(catalogCache&&now-catalogCache.loaded<6*3600000)return catalogCache.models;
+export async function openRouterCatalog(fetcher=fetch,now=Date.now(),refresh=false){
+ if(!refresh&&catalogCache&&now-catalogCache.loaded<6*3600000)return catalogCache.models;
  if(catalogLoading)return catalogLoading;
  catalogLoading=(async()=>{
  const r=await fetcher('https://openrouter.ai/api/v1/models',{signal:AbortSignal.timeout(10000),redirect:'error'});if(!r.ok)throw Error('catalog_unavailable');

@@ -24,6 +24,18 @@ Deno.serve(async req=>{
  Object.assign(p,m,{id:existing?.id,version:existing?.version,provider:'openrouter',endpoint_key:'openrouter',active:true,structured_json:true,input_limit:16000,output_limit:1000,temperature:null,top_p:null,timeout_ms:20000,retries:0,priority:1,price_date:new Date().toISOString().slice(0,10),price_source:'https://openrouter.ai/api/v1/models',token_parameter:'max_tokens'});action='save_model';
  }catch{return json(req,{error:'catalog_unavailable'},503);}
  }
+ // Quotes must reserve against current tariffs, never a stale saved price ceiling.
+ if(action==='quote'){
+ const listed=await db.rpc('rpc_tv_ai_lab',{p_action:'list',p:{}});if(listed.error)return json(req,{error:'forbidden'},403);
+ const selected=listed.data.models.filter((m:any)=>m.provider==='openrouter'&&Array.isArray(p.model_ids)&&p.model_ids.includes(m.id));
+ if(selected.length)try{
+ const catalog=await openRouterCatalog(fetch,Date.now(),true);
+ for(const m of selected){const current=catalog.find((x:any)=>x.model_id===m.model_id);if(!current)return json(req,{error:'model_unavailable'},400);
+ if(m.input_price!==current.input_price||m.output_price!==current.output_price||m.cached_price!==current.cached_price||m.price_date!==new Date().toISOString().slice(0,10)){
+ const updated=await db.rpc('rpc_tv_ai_lab',{p_action:'save_model',p:{...m,...current,id:m.id,price_date:new Date().toISOString().slice(0,10)}});if(updated.error)return json(req,{error:'version_conflict'},400);
+ }}
+ }catch{return json(req,{error:'catalog_unavailable'},503);}
+ }
  if(action==='save_model'){try{endpointFor(p,getEnv);}catch{return json(req,{error:'endpoint_forbidden'},400);}}
  if(action==='edit'){
  const s=await service().from('tv_ai_generation_jobs').select('snapshot').eq('id',p.id).single();if(s.error)return json(req,{error:'not_found'},404);

@@ -14,8 +14,8 @@ export async function executeAIExperiment(db:any,experiment_id:string){
  const mock=j.snapshot.model.provider==='mock';const known=mock||r.usage_known;
  finish={...finish,status:checks.valid?'succeeded':'invalid',script:checks.valid?script:null,checks,usage:r.usage,
  cost:r.actual_cost??(known?usageCost(j.snapshot.model,r.usage):j.max_cost),cost_status:r.actual_cost!==null&&r.actual_cost!==undefined?'provider_reported':known?'usage_estimate':'upper_bound',error:checks.valid?null:'Ответ не прошёл проверку сценария'};
- }catch(e){const err=e as Error&{uncertain?:boolean};const codes=['editorial_stopped','provider_timeout','provider_rate_limit','provider_error','provider_unconfigured','provider_auth','provider_unavailable','provider_request_rejected','provider_response_invalid','input_limit','endpoint_forbidden','endpoint_unconfigured'];
- finish={...finish,status:err.uncertain?'unknown':'failed',cost:0,cost_status:err.uncertain?'unknown':'not_billed',error:codes.includes(err.message)?err.message:'provider_configuration_error'};
+ }catch(e){const err=e as Error&{uncertain?:boolean;provider_details?:unknown};const codes=['editorial_stopped','provider_timeout','provider_rate_limit','provider_error','provider_unconfigured','provider_auth','provider_unavailable','provider_request_rejected','provider_balance','provider_route_unavailable','provider_response_invalid','input_limit','endpoint_forbidden','endpoint_unconfigured'];
+ finish={...finish,checks:err.provider_details?{provider:err.provider_details}:{},status:err.uncertain?'unknown':'failed',cost:0,cost_status:err.uncertain?'unknown':'not_billed',error:codes.includes(err.message)?err.message:'provider_configuration_error'};
  }
  const done=await db.rpc('rpc_tv_ai_worker',{p_action:'finish',p:finish});if(done.error)return;
  }}));
