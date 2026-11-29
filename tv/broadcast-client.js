@@ -1,4 +1,4 @@
-import {SUPABASE_URL,SUPABASE_KEY,officeRequested,deviceToken,forgetDevice,ensureOfficeConnection} from './office-auth.js?v=3';
+import {SUPABASE_URL,SUPABASE_KEY,officeRequested,deviceToken,forgetDevice,ensureOfficeConnection} from './office-auth.js?v=4';
 import {CLIENT_VERSION,validFrame,dashboardPosition,hostState,randomBetween,previewState} from './broadcast-model.mjs';
 export async function broadcastRequest(action,payload={},token=deviceToken()){
  const res=await fetch(SUPABASE_URL+'/functions/v1/tv-broadcast',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({action,payload}),cache:'no-store',signal:AbortSignal.timeout(12000)});

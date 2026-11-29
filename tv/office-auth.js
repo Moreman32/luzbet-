@@ -1,7 +1,7 @@
 import {SUPABASE_URL,SUPABASE_KEY} from '../assets/js/config.js?v=2.3.8';
 import {sb,login,logout} from '../assets/js/api.js?v=2.3.8';
 export {SUPABASE_URL,SUPABASE_KEY};
-export const officeRequested=new URLSearchParams(location.search).get('office')==='1';
+export const officeRequested=new URLSearchParams(location.search).get('office')==='private';
 export const tvAuth=officeRequested?sb:null;
 const deviceKey='luzbet-tv-device',installKey='luzbet-tv-installation';
 let connection=null;

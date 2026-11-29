@@ -1,8 +1,8 @@
-import {nextReplay,showReplay,clearReplay,officeEnabled,replayAccess} from "./replay.js?v=3";
-import {showDashboard,hideDashboard,dashboardRefresh,nextDashboardScreen} from "./dashboard.js?v=3";
-import {startBroadcast} from "./broadcast-client.js?v=3";
-import {setDashboardBroadcastPosition} from "./dashboard.js?v=3";
-import {ensureOfficeConnection,deviceToken} from "./office-auth.js?v=3";
+import {nextReplay,showReplay,clearReplay,officeEnabled,replayAccess} from "./replay.js?v=4";
+import {showDashboard,hideDashboard,dashboardRefresh,nextDashboardScreen} from "./dashboard.js?v=4";
+import {startBroadcast} from "./broadcast-client.js?v=4";
+import {setDashboardBroadcastPosition} from "./dashboard.js?v=4";
+import {ensureOfficeConnection,deviceToken} from "./office-auth.js?v=4";
 let broadcastController=null,broadcastReplay=null;
 const PROGRAMS={"news":["desk","news","news","НОВОСТИ"],"times":["newspaper","newspaper","times","ОБЗОР ПРЕССЫ"],"finance":["calculator","finance","finance","ЭКОНОМИКА"],"science":["scientist","laboratory","science","НАУКА"],"weather":["weather","weather","weather","ПРОГНОЗ"],"investigation":["detective","investigation","investigation","РАССЛЕДОВАНИЕ"],"court":["lawyer","director","court","СУД"],"shopping":["commercial","news","shopping","РЕКЛАМА"],"awards":["awards","awards","awards","НАГРАДЫ"],"sport":["sports","sports","sport","ОБЗОР"],"evening":["tired","evening","evening","ИТОГИ"],"breaking":["emergency","breaking","breaking-news","СРОЧНО"]};
 const $=id=>document.getElementById(id);
