@@ -31,6 +31,7 @@ export async function invokeProvider(snapshot,getEnv,fetcher=fetch){
  }else{
  headers.Authorization='Bearer '+key;body={model:model.model_id,messages:[{role:'system',content:system},{role:'user',content:user}],[model.token_parameter||'max_tokens']:model.output_limit,...optional,...(model.structured_json?{response_format:{type:'json_object'}}:{})};
  }
+ if(model.provider==='openrouter')Object.assign(body,{provider:{sort:'price',allow_fallbacks:false,require_parameters:true,max_price:{prompt:Number(model.input_price),completion:Number(model.output_price),request:0}},reasoning:{enabled:false}});
  if(new TextEncoder().encode(JSON.stringify(body)).length>model.input_limit)throw fail('input_limit');
  let response;try{response=await fetcher(url,{method:'POST',headers,body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(model.timeout_ms)});}catch{throw fail('provider_timeout',true);}
  if(!response.ok){await response.body?.cancel();throw fail(response.status===429?'provider_rate_limit':response.status===401||response.status===403?'provider_auth':response.status>=500?'provider_unavailable':'provider_request_rejected',response.status>=500);}
@@ -50,4 +51,17 @@ export async function invokeProvider(snapshot,getEnv,fetcher=fetch){
  }
  const known=Number.isFinite(usage.input_tokens)&&Number.isFinite(usage.output_tokens);
  return {text:typeof text==='string'?text:'',usage,usage_known:known,actual_cost:model.provider==='openrouter'&&Number.isFinite(u.cost)?u.cost:null};
+}
+
+// Public metadata only. Coalesce concurrent loads; never call a completion endpoint here.
+let catalogCache=null,catalogLoading=null;
+export async function openRouterCatalog(fetcher=fetch,now=Date.now()){
+ if(catalogCache&&now-catalogCache.loaded<6*3600000)return catalogCache.models;
+ if(catalogLoading)return catalogLoading;
+ catalogLoading=(async()=>{
+ const r=await fetcher('https://openrouter.ai/api/v1/models',{signal:AbortSignal.timeout(10000),redirect:'error'});if(!r.ok)throw Error('catalog_unavailable');
+ const data=await r.json();if(!Array.isArray(data.data))throw Error('catalog_unavailable');
+ const models=data.data.filter(m=>m.architecture?.input_modalities?.includes('text')&&m.architecture?.output_modalities?.includes('text')&&m.supported_parameters?.includes('response_format')&&Number(m.pricing?.prompt)>0&&Number(m.pricing?.completion)>0&&Number(m.pricing?.request||0)===0&&m.context_length>=16000).map(m=>({name:String(m.name).slice(0,120),model_id:m.id,input_price:Number(m.pricing.prompt)*1e6,output_price:Number(m.pricing.completion)*1e6,cached_price:Number(m.pricing.input_cache_read??m.pricing.prompt)*1e6})).filter(m=>[m.input_price,m.output_price,m.cached_price].every(n=>Number.isFinite(n)&&n>=0)).sort((a,b)=>(a.input_price+a.output_price)-(b.input_price+b.output_price));
+ if(!models.length)throw Error('catalog_unavailable');catalogCache={loaded:now,models};return models;
+ })();try{return await catalogLoading;}finally{catalogLoading=null;}
 }
