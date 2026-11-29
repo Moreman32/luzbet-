@@ -1,5 +1,5 @@
 import {gameInfo} from './games.js?v=2';
-import {tvAuth,officeRequested,SUPABASE_URL,SUPABASE_KEY,deviceToken,forgetDevice} from './office-auth.js?v=2';
+import {tvAuth,officeRequested,SUPABASE_URL,SUPABASE_KEY,deviceToken,forgetDevice} from './office-auth.js?v=3';
 import {fmt,money,signed,sign,esc,dateLabel,pageItems,screenPlan,validSnapshot,barChart,financialChart} from './dashboard-model.js?v=2';
 const holder=document.getElementById('dashboard'),endpoint=SUPABASE_URL+'/functions/v1/tv-stats-v2';
 let broadcastPage=null,broadcastPageSeconds=180;

@@ -4,7 +4,7 @@ create table public.tv_broadcast_channel (
  enabled boolean not null default false, free_enabled boolean not null default false,
  owner_id uuid references public.profiles, control text not null default 'running' check(control in ('running','paused','stopped','maintenance')),
  settings jsonb not null default '{"news_min":600,"news_max":900,"dashboard_min":480,"dashboard_max":720,"page_seconds":180,"breaking_seconds":90,"special_seconds":240,"replay_seconds":90,"replay_enabled":false,"intro_seconds":15,"blink_min":3,"blink_max":8,"reaction_min":60,"reaction_max":180,"pose_min":30,"pose_max":90,"ticker_seconds":45,"weekdays":[1,2,3,4,5],"starts":"09:00","ends":"18:00","exceptions":{},"breaking_enabled":true,"outside_breaking":false,"event_min":100000,"event_age":600,"event_gap":300}' check(octet_length(settings::text)<12000),
- current jsonb, suspended jsonb, updated_at timestamptz not null default now(), last_error text
+ manual_until timestamptz,current jsonb, suspended jsonb, updated_at timestamptz not null default now(), last_error text
 );
 insert into public.tv_broadcast_channel(id) values(true);
 create table public.tv_broadcast_devices (
@@ -57,7 +57,8 @@ $$;
 -- Extend the existing contract, retaining its single memory writer and dry-run semantics.
 do $$declare src text;begin
  src:=pg_get_functiondef('public.rpc_tv_editorial_broadcast(text,jsonb)'::regprocedure);
- src:=replace(src,$needle$and audience=coalesce(p->>'audience','public')$needle$, $needle$and audience=coalesce(p->>'audience','public') and (dry or private.tv_broadcast_safe(id)) and (nullif(p->>'plan_id','') is null or id=(p->>'plan_id')::uuid)$needle$);
+ src:=replace(src,$needle$if not dry and not c.publication_enabled then return jsonb_build_object('disabled',true);end if;$needle$,$guard$if not dry and not c.publication_enabled and not exists(select 1 from public.tv_broadcast_channel where id and enabled and free_enabled) then return jsonb_build_object('disabled',true);end if;$guard$);
+ src:=replace(src,$needle$and audience=coalesce(p->>'audience','public')$needle$, $needle$and audience=coalesce(p->>'audience','public') and (dry or private.tv_broadcast_safe(id)) and (dry or c.publication_enabled or source='fallback') and (nullif(p->>'plan_id','') is null or id=(p->>'plan_id')::uuid)$needle$);
  src:=replace(src,$needle$greatest(120,(j.script->>'duration_seconds')::int+60)$needle$,$needle$greatest(120,least(3600,coalesce((p->>'hold_seconds')::int,(j.script->>'duration_seconds')::int))+180)$needle$);
  src:=replace(src,$needle$elsif p_action='ack' then$needle$,$q$elsif p_action='renew' then
  update public.tv_editorial_plans set broadcast_until=now()+interval '20 minutes' where id=(p->>'id')::uuid and broadcast_token=(p->>'token')::uuid and status='scheduled' and broadcast_until>now();
@@ -98,7 +99,7 @@ begin
  if c.control='paused' and v ? 'lease' and not coalesce(private.tv_broadcast_safe((v->'lease'->>'id')::uuid),false) then perform private.tv_broadcast_finish(v,t,true);v:=null;update public.tv_broadcast_channel set current=null where id;end if;
  if c.control='paused' then return jsonb_build_object('server_time',t,'version',c.version,'control',c.control,'current',v-'lease','settings',s);end if;
  online:=exists(select 1 from public.tv_broadcast_devices where revoked_at is null and expires_at>t and last_seen>t-interval '30 seconds');
- iswork:=private.tv_broadcast_window(s,t);
+ iswork:=private.tv_broadcast_window(s,t) or coalesce(c.manual_until>t,false);
  -- Current consent/source checks run before every delivery, including resume.
  if v ? 'lease' and not coalesce(private.tv_broadcast_safe((v->'lease'->>'id')::uuid),false) then
  perform private.tv_broadcast_finish(v,t,true);v:=null;
@@ -228,16 +229,21 @@ begin
  elsif p_action='command' then
  cmd:=p->>'command';v:=c.current;
  if cmd='enable_free' then perform private.require_staff('owner');
- update public.tv_broadcast_channel set enabled=true,free_enabled=true,owner_id=actor.id,control='running' where id;
- update public.tv_editorial_settings set publication_enabled=true where id;
+ update public.tv_broadcast_channel set enabled=true,free_enabled=true,owner_id=actor.id,control='running',manual_until=now()+interval '30 minutes',current=jsonb_set(private.tv_broadcast_dashboard(c.settings,now()),'{ends_at}',to_jsonb(now())),suspended=null where id;
+ -- Editorial automatic publication and all AI budgets remain unchanged (off/zero).
  elsif cmd in ('stop','maintenance') then
  perform private.tv_broadcast_finish(v,now(),true);perform private.tv_broadcast_finish(c.suspended,now(),true);
  update public.tv_broadcast_channel set control=case when cmd='stop' then 'stopped' else 'maintenance' end,current=null,suspended=null where id;
  elsif cmd='pause' and c.control='running' then
  update public.tv_broadcast_receipts set last_seen='-infinity' where history_id=(v->>'id')::uuid;
  update public.tv_broadcast_channel set control='paused',current=private.tv_broadcast_hold(v,c.settings,now()) where id;
+ elsif cmd='next' then
+ if not c.enabled then raise exception 'free_mode_required';end if;
+ perform private.tv_broadcast_finish(v,now(),true);perform private.tv_broadcast_finish(c.suspended,now(),true);
+ update public.tv_broadcast_channel set control='running',manual_until=now()+interval '30 minutes',current=jsonb_set(private.tv_broadcast_dashboard(c.settings,now()),'{ends_at}',to_jsonb(now())),suspended=null where id;
+ perform private.tv_broadcast_tick();
  elsif cmd in ('resume','start') then
- update public.tv_broadcast_channel set control='running',current=case when c.control='paused' then v||jsonb_build_object('ends_at',now()+make_interval(secs=>(v->>'remaining')::int),'segment_started_at',now()) else v end where id;
+ update public.tv_broadcast_channel set control='running',manual_until=case when cmd='start' then now()+interval '30 minutes' else c.manual_until end,current=case when c.control='paused' then v||jsonb_build_object('ends_at',now()+make_interval(secs=>(v->>'remaining')::int),'segment_started_at',now()) else v end where id;
  elsif cmd in ('dashboard','skip') then
  perform private.tv_broadcast_finish(v,now(),true);perform private.tv_broadcast_finish(c.suspended,now(),true);
  update public.tv_broadcast_channel set current=private.tv_broadcast_dashboard(c.settings,now()),suspended=null where id;
@@ -268,3 +274,44 @@ create function public.rpc_tv_broadcast_snapshot() returns jsonb language sql se
 revoke all on function public.rpc_tv_broadcast_snapshot() from public,anon,authenticated;grant execute on function public.rpc_tv_broadcast_snapshot() to service_role;
 -- Server keeps advancing even with no admin tab. No AI invocation is made here.
 select cron.schedule('luzbet-tv-broadcast','* * * * *','select private.tv_broadcast_tick();');
+-- Existing login authorizes automatic, least-privilege TV enrollment. No tokens to copy.
+alter table public.tv_broadcast_devices add column bound_user uuid references public.profiles,
+ add column installation_id uuid,add column auth_session_id uuid;
+create unique index tv_broadcast_device_installation on public.tv_broadcast_devices(bound_user,installation_id) where bound_user is not null;
+create function private.tv_broadcast_session_live(s uuid,u uuid) returns boolean language sql stable security definer set search_path='' as $$
+ select s is not null and exists(select 1 from auth.sessions where id=s and user_id=u and (not_after is null or not_after>now()))
+$$;
+revoke all on function private.tv_broadcast_session_live(uuid,uuid) from public,anon,authenticated;
+create function public.rpc_tv_broadcast_connect(p_installation uuid,p_token text default null) returns jsonb language plpgsql security definer set search_path='' as $$
+#variable_conflict use_column
+declare actor public.profiles;d public.tv_broadcast_devices;sid uuid;token text;
+begin
+ actor:=private.caller();
+ if actor.role in ('admin','owner') then perform private.require_staff('admin');
+ elsif not exists(select 1 from public.tv_office_viewers where user_id=actor.id and enabled) then raise exception 'office_forbidden' using errcode='42501';end if;
+ sid:=nullif(auth.jwt()->>'session_id','')::uuid;
+ if not private.tv_broadcast_session_live(sid,actor.id) or p_installation is null then raise exception 'not_authenticated' using errcode='28000';end if;
+ perform private.tv_editorial_lock();
+ select * into d from public.tv_broadcast_devices where bound_user=actor.id and installation_id=p_installation for update;
+ if d.revoked_at is not null then raise exception 'device_revoked' using errcode='42501';end if;
+ if d.id is null then
+ if (select count(*) from public.tv_broadcast_devices where bound_user=actor.id and revoked_at is null and expires_at>now())>=10 then raise exception 'device_limit';end if;
+ token:=encode(extensions.gen_random_bytes(32),'hex');
+ insert into public.tv_broadcast_devices(name,token_hash,created_by,bound_user,installation_id,auth_session_id)
+ values('Офисный телевизор',encode(extensions.digest(token,'sha256'),'hex'),actor.id,actor.id,p_installation,sid) returning * into d;
+ else
+ if p_token is not null and d.token_hash=encode(extensions.digest(p_token,'sha256'),'hex') and d.auth_session_id=sid and d.expires_at>now() then token:=p_token;
+ else token:=encode(extensions.gen_random_bytes(32),'hex');update public.tv_broadcast_devices set token_hash=encode(extensions.digest(token,'sha256'),'hex'),auth_session_id=sid,expires_at=now()+interval '30 days' where id=d.id returning * into d;end if;
+ end if;
+ return jsonb_build_object('token',token,'device_id',d.id,'expires_at',d.expires_at);
+end $$;
+revoke all on function public.rpc_tv_broadcast_connect(uuid,text) from public,anon;
+grant execute on function public.rpc_tv_broadcast_connect(uuid,text) to authenticated;
+-- New enrolled devices remain linked to current office permissions and the original Auth session.
+do $$declare src text;begin
+ src:=pg_get_functiondef('public.rpc_tv_broadcast_device(text,text,jsonb)'::regprocedure);
+ src:=replace(src,$needle$and exists(select 1 from public.profiles where id=created_by and status='active' and role in ('admin','owner'))$needle$,
+ $replacement$and exists(select 1 from public.profiles pr where pr.id=created_by and pr.status='active' and
+ ((bound_user is null and pr.role in ('admin','owner')) or (bound_user=pr.id and private.tv_broadcast_session_live(auth_session_id,pr.id) and (pr.role in ('admin','owner') or exists(select 1 from public.tv_office_viewers ov where ov.user_id=pr.id and ov.enabled)))))$replacement$);
+ execute src;
+end $$;

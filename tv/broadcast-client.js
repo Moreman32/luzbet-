@@ -1,4 +1,4 @@
-import {SUPABASE_URL,SUPABASE_KEY,officeRequested,deviceToken,forgetDevice} from './office-auth.js?v=2';
+import {SUPABASE_URL,SUPABASE_KEY,officeRequested,deviceToken,forgetDevice,ensureOfficeConnection} from './office-auth.js?v=3';
 import {CLIENT_VERSION,validFrame,dashboardPosition,hostState,randomBetween,previewState} from './broadcast-model.mjs';
 export async function broadcastRequest(action,payload={},token=deviceToken()){
  const res=await fetch(SUPABASE_URL+'/functions/v1/tv-broadcast',{method:'POST',headers:{'Content-Type':'application/json',apikey:SUPABASE_KEY,...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({action,payload}),cache:'no-store',signal:AbortSignal.timeout(12000)});
@@ -11,6 +11,7 @@ export function startBroadcast({render,dashboard,unavailable,diagnostic,validate
  function accept(data){
  offset=Date.parse(data.server_time)-Date.now();state=data;lastSuccess=Date.now();failures=0;
  if(data.current&&!validFrame(data.current))throw Error('invalid_broadcast_frame');
+ if(data.current?.kind==='dashboard'){const seconds=data.current.page_seconds||data.settings.page_seconds;dashboard(dashboardPosition(data.current,now(),seconds),seconds);}
  const key=[data.current?.id,data.control,data.current?.resumed].join(':');
  if(key!==painted){painted=key;readyId=null;if(data.current)Promise.resolve(render(data.current,data)).then(ok=>{if(ok!==false&&state?.current?.id===data.current.id)readyId=data.current.id;else if(ok===false)painted=''}).catch(()=>{painted='';unavailable('Ошибка ресурсов. Статистика продолжается.')});else unavailable(data.control==='maintenance'?'Техническое обслуживание':'Эфир остановлен. Статистика доступна.');
  blinkAt=now()+randomBetween(3,8)*1000;reactionAt=now()+randomBetween(60,180)*1000;poseAt=now()+randomBetween(30,90)*1000;
@@ -30,14 +31,14 @@ export function startBroadcast({render,dashboard,unavailable,diagnostic,validate
  }
  async function poll(){
  if(stopped||busy)return;busy=true;
- try{if(dryRun)accept(drySnapshot());else {accept(await broadcastRequest(deviceToken()?'heartbeat':'snapshot',{current_id:readyId,visible:document.visibilityState==='visible'&&state?.control==='running',client_version:CLIENT_VERSION,uptime_seconds:Math.floor((Date.now()-boot)/1000),resolution:innerWidth+'×'+innerHeight}));if(validate)await validate(state);}}
- catch{failures++;readyId=null;unavailable(officeRequested&&!deviceToken()?'Подключите телевизор в разделе «Эфир → Телевизоры».':'Восстанавливаем соединение. Показываем доступную статистику.');painted='';diagnostic({connected:false,version:CLIENT_VERSION,failures,uptime:Math.floor((Date.now()-boot)/1000)})}
+ try{if(!dryRun&&officeRequested&&!deviceToken())await ensureOfficeConnection();if(dryRun)accept(drySnapshot());else {accept(await broadcastRequest(deviceToken()?'heartbeat':'snapshot',{current_id:readyId,visible:document.visibilityState==='visible'&&state?.control==='running',client_version:CLIENT_VERSION,uptime_seconds:Math.floor((Date.now()-boot)/1000),resolution:innerWidth+'×'+innerHeight}));if(validate)await validate(state);}}
+ catch{if(officeRequested&&!deviceToken())void ensureOfficeConnection();failures++;readyId=null;unavailable(officeRequested&&!deviceToken()?'Подключите телевизор в разделе «Эфир → Телевизоры».':'Восстанавливаем соединение. Показываем доступную статистику.');painted='';diagnostic({connected:false,version:CLIENT_VERSION,failures,uptime:Math.floor((Date.now()-boot)/1000)})}
  finally{busy=false;if(!stopped)timer=setTimeout(poll,dryRun?250:Math.min(60000,10000*2**Math.min(failures,3))+Math.random()*500)}
  }
  function tick(){
  if(!state||Date.now()-lastSuccess>25000){if(lastSuccess&&Date.now()-lastSuccess>25000){readyId=null;unavailable('Нет связи с сервером. Статистика может быть устаревшей.')}return}
  if(state.control!=='running')return;
- if(state.current?.kind==='dashboard')dashboard(dashboardPosition(state.current,now(),state.settings.page_seconds),state.settings.page_seconds);
+ if(state.current?.kind==='dashboard')dashboard(dashboardPosition(state.current,now(),state.current.page_seconds||state.settings.page_seconds),state.current.page_seconds||state.settings.page_seconds);
  if(now()>Date.parse(state.current?.ends_at)+1500){readyId=null;unavailable('Синхронизация следующего экрана…')}
  }
  function animation(){
@@ -50,6 +51,6 @@ export function startBroadcast({render,dashboard,unavailable,diagnostic,validate
  return {state:hostState(t,{introUntil:intro,blinkAt:blinkStart,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}),pose:poseUntil>t?'aside':reactionUntil>t?'reaction':'normal',intro:t<intro};
  }
  const wake=()=>{clearTimeout(timer);void poll()};const lost=()=>{readyId=null;painted='';unavailable('Офисная сессия недействительна. Доступна публичная статистика.')};
- window.addEventListener('online',wake);window.addEventListener('tv-office-auth-lost',lost);document.addEventListener('visibilitychange',wake);
- void poll();return {tick,animation,invalidate(message){readyId=null;painted='';unavailable(message)},breakTest(){if(dryRun)dryBreakingAt=1},speedTest(value){if(dryRun){dryAnchor=dryAnchor+(Date.now()-dryStart)*speed;dryStart=Date.now();speed=value===60?60:1}},diagnostics:()=>({version:CLIENT_VERSION,connected:!!lastSuccess,failures,uptime:Math.floor((Date.now()-boot)/1000)}),stop(){stopped=true;clearTimeout(timer);window.removeEventListener('online',wake);window.removeEventListener('tv-office-auth-lost',lost);document.removeEventListener('visibilitychange',wake)}};
+ window.addEventListener('tv-office-ready',wake);window.addEventListener('online',wake);window.addEventListener('tv-office-auth-lost',lost);document.addEventListener('visibilitychange',wake);
+ void poll();return {tick,animation,invalidate(message){readyId=null;painted='';unavailable(message)},breakTest(){if(dryRun)dryBreakingAt=1},speedTest(value){if(dryRun){dryAnchor=dryAnchor+(Date.now()-dryStart)*speed;dryStart=Date.now();speed=value===60?60:1}},diagnostics:()=>({version:CLIENT_VERSION,connected:!!lastSuccess,failures,uptime:Math.floor((Date.now()-boot)/1000)}),stop(){stopped=true;clearTimeout(timer);window.removeEventListener('tv-office-ready',wake);window.removeEventListener('online',wake);window.removeEventListener('tv-office-auth-lost',lost);document.removeEventListener('visibilitychange',wake)}};
 }

@@ -10,7 +10,7 @@ export type EditorialBroadcastRenew=EditorialBroadcastAck;
 // An expired/unknown display never re-enters the queue automatically. renew is server-only.
 export interface BroadcastFrame {
  id:string;kind:'dashboard'|'news'|'breaking'|'special'|'replay';duration:number;
- started_at:string;ends_at:string;segment_started_at?:string;page?:number;page_offset?:number;
+ started_at:string;ends_at:string;segment_started_at?:string;page?:number;page_offset?:number;page_seconds?:number;
  intro_until?:string;resumed?:boolean;script?:Pick<LabScriptV1,'headline'|'body'|'program'>&Partial<LabScriptV1>;
 }
 export const EDITORIAL_BROADCAST_CONTRACT_VERSION=1;

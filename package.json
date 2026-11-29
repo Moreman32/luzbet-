@@ -6,9 +6,11 @@
   },
   "scripts": {
     "test": "node --test tests/ai-lab/*.test.mjs tests/editorial/*.test.mjs tests/tv/*.test.mjs tests/universe/*.test.mjs tests/broadcast/model.test.mjs",
-    "test:broadcast:db": "node --test tests/broadcast/database.test.mjs",
+    "test:broadcast:db": "node --test tests/broadcast/database.test.mjs tests/broadcast/rollback.test.mjs",
     "test:broadcast:visual": "node tests/broadcast/visual.mjs",
     "test:broadcast:integration": "node tests/broadcast/integration.mjs",
-    "test:broadcast:admin": "node tests/broadcast/admin.mjs"
+    "test:broadcast:admin": "node tests/broadcast/admin.mjs",
+    "test:broadcast:login": "node tests/broadcast/login.mjs",
+    "test:broadcast:hosted-http": "node tests/broadcast/hosted-http.mjs"
   }
 }

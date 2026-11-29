@@ -1,8 +1,8 @@
-import {nextReplay,showReplay,clearReplay,officeEnabled,replayAccess} from "./replay.js?v=2";
-import {showDashboard,hideDashboard,dashboardRefresh,nextDashboardScreen} from "./dashboard.js?v=2";
-import {startBroadcast} from "./broadcast-client.js?v=2";
-import {setDashboardBroadcastPosition} from "./dashboard.js?v=2";
-import {registerDevice,deviceToken} from "./office-auth.js?v=2";
+import {nextReplay,showReplay,clearReplay,officeEnabled,replayAccess} from "./replay.js?v=3";
+import {showDashboard,hideDashboard,dashboardRefresh,nextDashboardScreen} from "./dashboard.js?v=3";
+import {startBroadcast} from "./broadcast-client.js?v=3";
+import {setDashboardBroadcastPosition} from "./dashboard.js?v=3";
+import {ensureOfficeConnection,deviceToken} from "./office-auth.js?v=3";
 let broadcastController=null,broadcastReplay=null;
 const PROGRAMS={"news":["desk","news","news","НОВОСТИ"],"times":["newspaper","newspaper","times","ОБЗОР ПРЕССЫ"],"finance":["calculator","finance","finance","ЭКОНОМИКА"],"science":["scientist","laboratory","science","НАУКА"],"weather":["weather","weather","weather","ПРОГНОЗ"],"investigation":["detective","investigation","investigation","РАССЛЕДОВАНИЕ"],"court":["lawyer","director","court","СУД"],"shopping":["commercial","news","shopping","РЕКЛАМА"],"awards":["awards","awards","awards","НАГРАДЫ"],"sport":["sports","sports","sport","ОБЗОР"],"evening":["tired","evening","evening","ИТОГИ"],"breaking":["emergency","breaking","breaking-news","СРОЧНО"]};
 const $=id=>document.getElementById(id);
@@ -74,11 +74,10 @@ function broadcastUnavailable(message){transition++;mode='ambient';clearReplay()
 async function bootstrap(){try{if(!preview||new URLSearchParams(location.search).get('broadcast')==='1'){
  poses=await getJSON('./host.json');document.body.classList.add('broadcast');
  const dryRun=preview&&new URLSearchParams(location.search).get('broadcast')==='1';
+ if(!dryRun)await ensureOfficeConnection();
  broadcastController=startBroadcast({render:renderBroadcast,dashboard:setDashboardBroadcastPosition,unavailable:broadcastUnavailable,validate:async()=>{if(mode==='replay'&&broadcastReplay&&!await replayAccess(broadcastReplay.frame,broadcastReplay.id))broadcastUnavailable('Повтор недоступен. Статистика продолжается.')},diagnostic:d=>{$('live').textContent=dryRun?'DRY RUN · $0':d.connected?'● ЭФИР':'● НЕТ СВЯЗИ'},dryRun});
  if(dryRun){$('next').textContent='Тест Breaking';$('next').onclick=()=>broadcastController.breakTest();$('pause').textContent='Ускорение ×60';$('pause').onclick=()=>broadcastController.speedTest(60)}
- else if(new URLSearchParams(location.search).get('office')==='1'&&!deviceToken()){
- const panel=document.createElement('form');panel.className='tv-connect';const title=document.createElement('h2');title.textContent='Подключение офисного телевизора';const input=document.createElement('input');input.type='password';input.autocomplete='off';input.placeholder='Токен из Эфир → Телевизоры';input.setAttribute('aria-label','Токен устройства');const btn=document.createElement('button');btn.textContent='Подключить';const note=document.createElement('p');note.textContent='Ограниченный доступ на 30 дней. Администратор может отозвать устройство.';panel.append(title,input,btn,note);panel.onsubmit=e=>{e.preventDefault();try{registerDevice(input.value.trim())}catch(x){note.textContent=x.message}};document.body.append(panel);
- }
+
  return;
  }if(labPreview){$('live').textContent='AI LAB · ПРЕДПРОСМОТР';$('dash').hidden=true;$('analyticsNext').hidden=true;[poses,stories]=await Promise.all([getJSON('./host.json'),import('./ai-preview.js?v=1').then(m=>m.loadLabPreview())]);await startStory();setTimeout(()=>location.reload(),15*60*1000);return;}[poses,stories]=await Promise.all([getJSON('./host.json'),getJSON('./demo-feed.json').then(normalizeFeed)]);if(!stories.length)throw Error('empty feed');await warm(stories[0]);void Promise.all(['idle','blink'].map(k=>preload(posePath('desk',k))));ambient()}catch(e){if(labPreview){paused=true;hideDashboard();$('caption').hidden=true;$('ambient').hidden=false;$('ambientText').textContent=e.message;return;}console.error('TV startup',e);$('caption').hidden=true;$('ambient').hidden=false;$('ambientText').textContent='Эфир временно недоступен. Повторное подключение.';showDashboard();setTimeout(()=>void bootstrap(),30000)}}
 for(const id of ['host','studio'])$(id).addEventListener?.('error',()=>{if(broadcastController)broadcastController.invalidate('Ошибка изображения. Статистика продолжается.')});

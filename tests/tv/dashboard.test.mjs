@@ -27,7 +27,7 @@ test('office response never persists personal data; network/auth loss clears nam
  global.__tvTestAuth={auth:{getSession:async()=>({data:{session:{access_token:'test-only',expires_at:Date.now()/1000+3600}}}),onAuthStateChange:fn=>{callback=fn}}};
  try{
   let source=await readFile(new URL('tv/dashboard.js',root),'utf8');
-  source=source.replace("'./games.js?v=2'",JSON.stringify(dataURL(await readFile(new URL('tv/games.js',root),'utf8')))).replace("'./office-auth.js?v=2'",JSON.stringify(dataURL(authModule))).replace("'./dashboard-model.js?v=2'",JSON.stringify(dataURL(modelSource)));
+  source=source.replace("'./games.js?v=2'",JSON.stringify(dataURL(await readFile(new URL('tv/games.js',root),'utf8')))).replace("'./office-auth.js?v=3'",JSON.stringify(dataURL(authModule))).replace("'./dashboard-model.js?v=2'",JSON.stringify(dataURL(modelSource)));
   const d=await import(dataURL(source));await new Promise(resolve=>setImmediate(resolve));
   assert.equal(timers.length,2);d.nextDashboardScreen();d.nextDashboardScreen();assert.match(holder.innerHTML,/СЕКРЕТНЫЙ УЧАСТНИК/);
   assert.ok([...saved.values()].every(x=>!x.includes('СЕКРЕТНЫЙ')));assert.ok([...saved.values()].every(x=>JSON.parse(x).participants===null));

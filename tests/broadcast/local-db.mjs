@@ -3,7 +3,7 @@
 import {readFile} from 'node:fs/promises';
 export async function createDB(){
  const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');const db=new PGlite();
- await db.exec(`create schema private;create schema extensions;create schema cron;
+ await db.exec(`create schema auth;create table auth.sessions(id uuid primary key,user_id uuid,not_after timestamptz);create function auth.jwt() returns jsonb language sql as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;create schema private;create schema extensions;create schema cron;
  create role anon;create role authenticated;create role service_role;
  create function extensions.digest(text,text) returns bytea language sql as $$select decode(md5($1),'hex')$$;
  create function extensions.gen_random_bytes(int) returns bytea language sql as $$select decode(md5(random()::text)||md5(random()::text),'hex')$$;
@@ -11,6 +11,8 @@ export async function createDB(){
  create table public.profiles(id uuid primary key default gen_random_uuid(),role text,status text);
  insert into public.profiles values('00000000-0000-0000-0000-000000000001','owner','active');
  create function private.require_staff(text) returns public.profiles language plpgsql as $$declare a public.profiles;begin select * into a from public.profiles where id=nullif(current_setting('test.actor',true),'')::uuid and status='active';if a.id is null then raise insufficient_privilege;end if;if a.role not in ('admin','owner') or ($1='owner' and a.role<>'owner') then raise insufficient_privilege;end if;return a;end$$;
+ create table public.tv_office_viewers(user_id uuid,enabled boolean);
+ create function private.caller() returns public.profiles language plpgsql as $$declare a public.profiles;begin select * into a from public.profiles where id=nullif(current_setting('test.actor',true),'')::uuid and status='active';if a.id is null then raise exception 'not_authenticated';end if;return a;end$$;
  create table public.tv_universe_nodes(id uuid primary key default gen_random_uuid(),kind text,status text,approval text,visibility text,version int default 1,data jsonb default '{}');
  create table public.tv_ai_generation_jobs(id uuid primary key default gen_random_uuid(),status text,script jsonb,snapshot jsonb);
  create table public.tv_editorial_settings(id boolean primary key,publication_enabled boolean);insert into public.tv_editorial_settings values(true,false);
@@ -33,7 +35,12 @@ export async function createDB(){
  `);
  const old=await readFile(new URL('../../supabase/migrations/20261129170027_editorial_broadcast_contract.sql',import.meta.url),'utf8');
  await db.exec(old.split('-- A random scheduler credential')[0]);
- await db.exec(await readFile(new URL('../../supabase/migrations/20261129205000_broadcast_engine_v2.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../../supabase/migrations/20261129210840_broadcast_engine_v2.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../../supabase/migrations/20261129211448_broadcast_office_runtime.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../../supabase/migrations/20261129212141_broadcast_display_guards.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../../supabase/migrations/20261129212306_broadcast_dashboard_rotation.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../../supabase/migrations/20261129212450_broadcast_cursor_commands.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../../supabase/migrations/20261129212802_broadcast_preserve_reading_hold.sql',import.meta.url),'utf8'));
  await db.exec(`select set_config('test.actor','00000000-0000-0000-0000-000000000001',false)`);
  return db;
 }

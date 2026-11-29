@@ -2,7 +2,7 @@
   "newsReload": true,
   "twoDevicesOneReservation": true,
   "breakingReload": true,
-  "remainingSeconds": 615,
+  "remainingSeconds": 805,
   "resume": true,
   "offlineFallback": true,
   "onlineRecovery": true,
