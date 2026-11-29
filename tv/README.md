@@ -8,7 +8,8 @@
 Live television at `/tv/`: read-only analytics, fictional newsroom stories, and authorized office-only reconstructions of recorded outcomes.
 
 - `/tv/` — anonymous broadcast.
-- `/tv/?office=1` — personalized pages only for a signed-in allowlisted office viewer.
+- `/tv/` and legacy `/tv/?office=1` — public news and anonymous statistics, no login.
+- `/tv/?office=private` — personalized pages only for a signed-in allowlisted office viewer.
 - `/tv/?office=1&preview=1` — preview controls, with identical authorization requirements.
 
 The dashboard rotates every 25 seconds within the existing 8-minute analytical break. News and Replay Engine retain their established timing. No balance, ledger, game mathematics, RNG, RTP or winner-selection changes are made.
