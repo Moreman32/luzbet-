@@ -1,7 +1,8 @@
 import {gameInfo} from './games.js?v=2';
-import {tvAuth,officeRequested,SUPABASE_URL,SUPABASE_KEY} from './office-auth.js?v=2';
+import {tvAuth,officeRequested,SUPABASE_URL,SUPABASE_KEY,deviceToken,forgetDevice} from './office-auth.js?v=3';
 import {fmt,money,signed,sign,esc,dateLabel,pageItems,screenPlan,validSnapshot,barChart,financialChart} from './dashboard-model.js?v=2';
 const holder=document.getElementById('dashboard'),endpoint=SUPABASE_URL+'/functions/v1/tv-stats-v2';
+let broadcastPage=null,broadcastPageSeconds=180;
 let snapshot=null,publicSnapshot=null,authorized=false,expiresAt=0,requesting=false,failed=false,index=0,screenAt=Date.now(),plan=[],revision=0,lastMarkup='',lastScreenKey='',numberFrame=0;
 const calendar=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Nicosia',year:'numeric',month:'2-digit',day:'2-digit'});
 let currentDay=calendar.format(new Date());
@@ -35,16 +36,16 @@ function animateNumbers(previous){
 }
 function render(){
  if(!snapshot){lastMarkup='';holder.innerHTML=`<div class="db-head"><strong>Бюро статистики</strong><span>LUZBET LIVE / 2.0</span></div>${empty('Статистика временно недоступна. Эфир продолжается.')}<div class="db-status">Повторное подключение каждые 60 секунд</div>`;return}
- plan=screenPlan(snapshot,authorized);index%=plan.length;const s=plan[index];
+ plan=screenPlan(snapshot,authorized);if(broadcastPage!==null)index=broadcastPage;index%=plan.length;const s=plan[index];
  const title=s.kind==='participants'?`${periods[s.period]} · игроки`:names[s.kind];
- const markup=`<div class="db-head"><div><span class="db-eyebrow">LUZBET LIVE / АНАЛИТИКА 2.0</span><h2>${title}</h2></div><div class="db-head-right"><span>${new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Nicosia',day:'numeric',month:'long'}).format(new Date())}</span><small>${index+1} / ${plan.length} · 25 с на экран</small></div></div><div class="db-content db-${s.kind}">${({overview,games,participants,history,events}[s.kind])(s)}</div><div class="db-status"></div><div class="db-progress"><i></i></div>`;
+ const markup=`<div class="db-head"><div><span class="db-eyebrow">LUZBET LIVE / АНАЛИТИКА 2.0</span><h2>${title}</h2></div><div class="db-head-right"><span>${new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Nicosia',day:'numeric',month:'long'}).format(new Date())}</span><small>${index+1} / ${plan.length} · ${broadcastPage!==null?broadcastPageSeconds:180} с на экран</small></div></div><div class="db-content db-${s.kind}">${({overview,games,participants,history,events}[s.kind])(s)}</div><div class="db-status"></div><div class="db-progress"><i></i></div>`;
  if(markup===lastMarkup){status();return}
  if(numberFrame){cancelAnimationFrame(numberFrame);numberFrame=0}
  const screenKey=[s.kind,s.period,s.page].join(':');
  const previous=lastScreenKey===screenKey?[...holder.querySelectorAll('.db-kpi>b')].map(n=>n.textContent):[];
  lastScreenKey=screenKey;lastMarkup=markup;holder.innerHTML=markup;animateNumbers(previous);
  holder.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>im.remove(),{once:true}));
- const progress=holder.querySelector('.db-progress i');progress.style.animationDelay=`-${Math.min(24,(Date.now()-screenAt)/1000)}s`;status();
+ const progress=holder.querySelector('.db-progress i');progress.style.animationDuration=(broadcastPageSeconds||180)+'s';progress.style.animationDelay=`-${Math.min(broadcastPageSeconds-1,(Date.now()-screenAt)/1000)}s`;status();
 }
 function forgetOffice(){authorized=false;expiresAt=0;if(snapshot?.personal_data)snapshot=publicSnapshot;index=0;screenAt=Date.now();render()}
 function cachePublic(data){if(data.personal_data!==false||data.participants!==null)return;publicSnapshot=data;try{localStorage.setItem('luzbet-tv-stats-v2',JSON.stringify(data))}catch{}}
@@ -52,7 +53,12 @@ async function refresh(){
  if(requesting)return;requesting=true;const rev=revision;
  try{
   let token=null;
-  if(officeRequested&&tvAuth){const {data}=await tvAuth.auth.getSession();token=data.session?.access_token;expiresAt=(data.session?.expires_at||0)*1000;if(!token)forgetOffice()}
+  if(deviceToken()){
+ const response=await fetch(SUPABASE_URL+'/functions/v1/tv-broadcast',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+deviceToken(),apikey:SUPABASE_KEY},body:JSON.stringify({action:'stats',payload:{}}),cache:'no-store',signal:AbortSignal.timeout(12000)});
+ if([401,403].includes(response.status)){forgetDevice();throw Error('device_forbidden')}
+ if(!response.ok)throw Error('statistics_unavailable');const data=await response.json();if(rev!==revision)return;if(!validSnapshot(data))throw Error('invalid_snapshot');snapshot=data;authorized=data.personal_data===true;expiresAt=Date.now()+20000;failed=false;cachePublic({...data,personal_data:false,participants:null});render();return;
+ }
+ if(officeRequested&&tvAuth){const {data}=await tvAuth.auth.getSession();token=data.session?.access_token;expiresAt=(data.session?.expires_at||0)*1000;if(!token)forgetOffice()}
   let res=await fetch(endpoint+(token?'?office=1':''),{headers:token?{Authorization:'Bearer '+token,apikey:SUPABASE_KEY}:{},cache:'no-store',signal:AbortSignal.timeout(12000)});
   if(rev!==revision)return;
   if(token&&(res.status===401||res.status===403)){forgetOffice();token=null;res=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(12000)})}
@@ -64,6 +70,7 @@ async function refresh(){
  finally{requesting=false}
 }
 try{const cached=JSON.parse(localStorage.getItem('luzbet-tv-stats-v2')||'null');if(validSnapshot(cached)&&calendar.format(new Date(cached.generated_at))===currentDay&&cached.personal_data===false&&cached.participants===null&&Date.now()-Date.parse(cached.generated_at)<86400000){snapshot=cached;publicSnapshot=cached}}catch{}
+export function setDashboardBroadcastPosition(position,seconds=180){broadcastPageSeconds=seconds;if(broadcastPage===position)return;broadcastPage=position;index=position;screenAt=Date.now();render()}
 export function showDashboard(){holder.hidden=false;screenAt=Date.now();render()}
 export function nextDashboardScreen(){index++;screenAt=Date.now();render()}
 export function hideDashboard(){holder.hidden=true}
@@ -71,9 +78,10 @@ export function dashboardIsVisible(){return !holder.hidden}
 export function dashboardRefresh(){return refresh()}
 if(tvAuth)tvAuth.auth.onAuthStateChange((event,session)=>{if(!session||event==='SIGNED_OUT'){revision++;forgetOffice()}else expiresAt=(session.expires_at||0)*1000});
 window.addEventListener('storage',e=>{if(e.key==='luzbet2-auth'||e.key===null){revision++;forgetOffice();void refresh()}});
+window.addEventListener('tv-office-auth-lost',()=>{revision++;forgetOffice()});
 window.addEventListener('online',()=>void refresh());
 window.addEventListener('offline',()=>{failed=true;forgetOffice();status()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(authorized)forgetOffice();void refresh()}});
-setInterval(()=>{const day=calendar.format(new Date());if(day!==currentDay){currentDay=day;revision++;snapshot=null;publicSnapshot=null;forgetOffice();void refresh()}if(authorized&&Date.now()>=expiresAt)forgetOffice();if(holder.hidden||document.body.classList.contains('paused')){screenAt=Date.now();return}if(Date.now()-screenAt>=25000){index++;screenAt=Date.now();render()}status()},1000);
+setInterval(()=>{const day=calendar.format(new Date());if(day!==currentDay){currentDay=day;revision++;snapshot=null;publicSnapshot=null;forgetOffice();void refresh()}if(deviceToken()&&authorized&&Date.now()>=expiresAt-8000&&!requesting)void refresh();if(authorized&&Date.now()>=expiresAt)forgetOffice();if(holder.hidden||document.body.classList.contains('paused')){screenAt=Date.now();return}if(broadcastPage===null&&Date.now()-screenAt>=180000){index++;screenAt=Date.now();render()}status()},1000);
 setInterval(()=>{if(document.visibilityState==='visible')void refresh()},60000);
 render();void refresh();

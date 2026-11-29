@@ -1,0 +1,12 @@
+{
+  "newsReload": true,
+  "twoDevicesOneReservation": true,
+  "breakingReload": true,
+  "remainingSeconds": 805,
+  "resume": true,
+  "offlineFallback": true,
+  "onlineRecovery": true,
+  "deviceRevocation": true,
+  "pageErrors": [],
+  "externalBoundaries": "fixtures; no hosted Supabase or AI calls"
+}

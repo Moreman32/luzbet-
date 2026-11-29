@@ -1,0 +1,10 @@
+{
+  "oneLogin": true,
+  "automaticEnrollment": true,
+  "noAdminJWTStored": true,
+  "reloadWithoutLogin": true,
+  "noDuplicateDevice": true,
+  "expiredSessionRequiresLogin": true,
+  "pageErrors": [],
+  "environment": "browser and real local Broadcast SQL; Auth endpoint is a fixture"
+}

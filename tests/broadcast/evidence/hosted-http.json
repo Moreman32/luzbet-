@@ -1,0 +1,30 @@
+[
+  {
+    "name": "public snapshot",
+    "status": 200
+  },
+  {
+    "name": "anonymous admin",
+    "status": 401
+  },
+  {
+    "name": "forged JWT",
+    "status": 401
+  },
+  {
+    "name": "anonymous connect",
+    "status": 401
+  },
+  {
+    "name": "forged connect",
+    "status": 401
+  },
+  {
+    "name": "anonymous heartbeat",
+    "status": 401
+  },
+  {
+    "name": "forged device",
+    "status": 403
+  }
+]

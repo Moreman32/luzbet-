@@ -15,7 +15,8 @@ test('480-second analytical pause returns to news and back without adding timers
  global.__tvEngineTest={show:()=>shows++,hide:()=>hides++};
  try{
   let source=await readFile(new URL('../../tv/engine.js',import.meta.url),'utf8');
-  source=source.replace('"./replay.js?v=2"',JSON.stringify(moduleURL('export const nextReplay=async()=>null,showReplay=()=>false,clearReplay=()=>{},officeEnabled=()=>false;'))).replace('"./dashboard.js?v=2"',JSON.stringify(moduleURL('export const showDashboard=()=>globalThis.__tvEngineTest.show(),hideDashboard=()=>globalThis.__tvEngineTest.hide(),dashboardRefresh=async()=>{},nextDashboardScreen=()=>{};')));
+  source=source.replace(/import \{startBroadcast\} from [^;]+;/,'').replace(/import \{setDashboardBroadcastPosition\} from [^;]+;/,'').replace(/import \{ensureOfficeConnection,deviceToken\} from [^;]+;/,'');
+  source=source.replace('"./replay.js?v=3"',JSON.stringify(moduleURL('export const nextReplay=async()=>null,showReplay=()=>false,replayAccess=async()=>false,clearReplay=()=>{},officeEnabled=()=>false;'))).replace('"./dashboard.js?v=3"',JSON.stringify(moduleURL('export const showDashboard=()=>globalThis.__tvEngineTest.show(),hideDashboard=()=>globalThis.__tvEngineTest.hide(),dashboardRefresh=async()=>{},nextDashboardScreen=()=>{};')));
   await import(moduleURL(source));for(let i=0;i<20;i++)await Promise.resolve();assert.equal(shows,1);assert.equal(timers.length,2);
   const tick=timers.find(t=>t.ms===1000).fn;
   for(let i=0;i<479;i++)tick();assert.equal(hides,0);tick();for(let i=0;i<20;i++)await Promise.resolve();assert.equal(hides,1);

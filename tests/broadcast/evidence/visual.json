@@ -1,0 +1,53 @@
+[
+  {
+    "size": {
+      "width": 1920,
+      "height": 1080
+    },
+    "libraryFits": 50
+  },
+  {
+    "size": {
+      "width": 3840,
+      "height": 2160
+    },
+    "libraryFits": 50
+  },
+  {
+    "breakingResumed": true
+  },
+  {
+    "dashboardKpis": [
+      {
+        "overflow": false,
+        "width": 1144,
+        "height": 344
+      },
+      {
+        "overflow": false,
+        "width": 1144,
+        "height": 344
+      },
+      {
+        "overflow": false,
+        "width": 1144,
+        "height": 344
+      },
+      {
+        "overflow": false,
+        "width": 1144,
+        "height": 344
+      },
+      {
+        "overflow": false,
+        "width": 1144,
+        "height": 344
+      },
+      {
+        "overflow": false,
+        "width": 1144,
+        "height": 344
+      }
+    ]
+  }
+]

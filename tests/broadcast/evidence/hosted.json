@@ -1,0 +1,17 @@
+{
+  "environment": "Supabase hosted project, real contracts",
+  "regression": "tests/broadcast/hosted.sql",
+  "freeFallbackFromUniverse": true,
+  "reserveRenewFencingAck": true,
+  "singleGlobalMemoryRecord": true,
+  "breakingResume": true,
+  "rolesMfaRls": true,
+  "automaticEnrollmentSessionAndDeviceRevocation": true,
+  "qaTransactionRolledBack": true,
+  "displayRegression": "tests/broadcast/hosted-display.sql",
+  "afterHoursStatisticsHoldAndPageContinuation": true,
+  "nonTvFunctionDigestUnchanged": true,
+  "paidCalls": 0,
+  "automaticAiPublication": false,
+  "notes": "Managed time/receipts in rollback regression; not a claim of physical long-duration display or real user browser MFA."
+}
