@@ -41,7 +41,7 @@ Context Builder selects only approved, active, audience-eligible material. Indep
 
 Context is bounded by UTF-8 JSON bytes and removes complete entries to fit; it never slices malformed JSON. The token count is an estimate, not provider billing. Event links reuse `tv_events`/`tv_editorial_items`; raw event payloads, individual financial outcomes and participant identities are not passed to this interface. Actual game facts and future satirical interpretations are separate fields. Recent jokes involving unselected employees are excluded.
 
-`_shared/tv-editorial-contract.ts` defines provider-independent script, prompt-version, explicit-budget, usage and quality-review interfaces. No provider is registered or called; no embeddings, external model access, purchased keys or AI costs are introduced. The prompt catalog is editable/versioned for the later AI Lab. Current editorial context is administrative preview infrastructure, not a scheduler or generator.
+`_shared/tv-editorial-contract.ts` defines provider-independent script, prompt-version, explicit-budget, usage and quality-review interfaces. AI Lab 1.0 now reuses this registry and contract for explicitly authorized manual generations. See [AI Lab operations](AI-LAB.md). Automatic generation/publication and embeddings remain disabled.
 
 ## Validation and local development
 

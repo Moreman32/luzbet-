@@ -8,3 +8,6 @@
   Cache-Control: no-cache
 /assets/css/*
   Cache-Control: no-cache
+
+/tv/*
+  Cache-Control: no-cache
