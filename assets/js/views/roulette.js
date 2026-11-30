@@ -1,9 +1,11 @@
-import { rpc, sb, ApiError } from "../api.js?v=2.3.8";
-import { h, clear, fmt, signed, toast, store, newKey, reducedMotion, sleep } from "../ui.js?v=2.3.8";
-import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.3.8";
-import { sfx } from "../sound.js?v=2.3.8";
-import { colorOf } from "../fair.js?v=2.3.8";
-import { bigWin, maybeFunnyEvent, looseBall } from "./shared.js?v=2.3.8";
+import { rpc, sb, ApiError } from "../api.js?v=2.4.0";
+import { h, clear, fmt, signed, toast, store, newKey, reducedMotion, sleep } from "../ui.js?v=2.4.0";
+import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.4.0";
+import { sfx } from "../sound.js?v=2.4.0";
+import { colorOf } from "../fair.js?v=2.4.0";
+import { bigWin, maybeFunnyEvent, looseBall } from "./shared.js?v=2.4.0";
+import { fairBadge } from "./game-kit.js?v=2.4.0";
+import { nyCelebrate } from "../newyear.js?v=2.4.0";
 
 const ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 const CHIPS = [1, 5, 25, 100, 500, 1000];
@@ -289,7 +291,7 @@ export async function mount(root, { app }) {
     clear(outcome, h("div", { class: "row", style: { justifyContent: "center", gap: "16px" } }, numBadge,
       h("div", { style: { textAlign: "left" } },
         h("div", { class: ["big", net > 0 ? "win" : net < 0 ? "loss" : ""] }, r.payout > 0 ? "+" + fmt(r.payout) + " ЛК" : signed(net) + " ЛК"),
-        h("div", { class: "muted", style: { fontSize: "13px" } }, `Ставка ${fmt(r.bet)} · итог ${signed(net)}`))));
+        h("div", { class: "muted", style: { fontSize: "13px" } }, `Ставка ${fmt(r.bet)} · итог ${signed(net)}`))), fairBadge(r));
     let ctx = outcomeContext({ bet: r.bet, payout: r.payout });
     if (st.number === 0 && r.payout < r.bet) ctx = "roulette.zero";
     else if (r.payout === 0 && st.lines?.length >= 8) ctx = "roulette.disaster";
@@ -320,6 +322,7 @@ export async function mount(root, { app }) {
     app.setBalance(r.balance);
     if (r.payout > r.bet) (ctx === "win.big" ? sfx.bigWin : sfx.win)(); else sfx.loss();
     if (ctx === "win.big") bigWin(r.payout); else maybeFunnyEvent("roulette", net);
+    try { nyCelebrate(net, r.bet); } catch { /* украшение */ }
     if (r.balance === 67) toast(meme("balance67"));
     lastBets = pending.bets; store.set("rl-last", lastBets);
     bets.clear(); history = [];

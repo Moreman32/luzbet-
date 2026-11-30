@@ -1,9 +1,10 @@
-import { rpc } from "../api.js?v=2.3.8";
-import { h, clear, fmt, signed, toast, actionButton, dt } from "../ui.js?v=2.3.8";
-import { meme, pick } from "../memes.js?v=2.3.8";
-import { sfx } from "../sound.js?v=2.3.8";
-import { GAMES } from "./game-kit.js?v=2.3.8";
-import { eventCard } from "./line.js?v=2.3.8";
+import { rpc } from "../api.js?v=2.4.0";
+import { h, clear, fmt, signed, toast, actionButton, dt } from "../ui.js?v=2.4.0";
+import { meme, pick } from "../memes.js?v=2.4.0";
+import { sfx } from "../sound.js?v=2.4.0";
+import { GAMES } from "./game-kit.js?v=2.4.0";
+import { eventCard } from "./line.js?v=2.4.0";
+import { lobbyPostcard } from "../newyear.js?v=2.4.0";
 
 const ART = {
   roulette: "🎡", blackjack: "🂡", businka_slots: "🐈", crash: "📈", dice: "🎲", mines: "💣", higher_lower: "⇅", plinko: "🔻", horse: "🐎",
@@ -57,6 +58,7 @@ export async function mount(root, { app }) {
   }).catch(() => clear(lineBox, h("p", { class: "muted" }, "Линия временно недоступна.")));
 
   root.append(h("div", { class: "container stack lobby" },
+    lobbyPostcard(),
     h("section", { class: "lb-hero" },
       h("div", { class: "card gilded stack lb-welcome" },
         h("div", { class: "eyebrow" }, hello),
