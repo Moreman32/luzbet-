@@ -146,3 +146,112 @@ export function lobbyPostcard() {
   }
   return card;
 }
+
+// ---------- Приказ №31-12 (один раз за сезон) ----------
+const ORDER_KEY = "lb-ny-order-2027";
+export function showOrderOnce(modal) {
+  if (!nyActive() || read(ORDER_KEY)) return;
+  const m = modal(h("div", { class: "ny-order" },
+    h("div", { class: "ny-order-head" }, h("div", {}, "КОНТОРА «ЛУЗБЕТ»"), h("small", {}, "отдел праздничного учёта и мандаринового контроля")),
+    h("h2", {}, "ПРИКАЗ № 31-12"),
+    h("div", { class: "ny-order-meta" }, h("span", {}, "от 01.12.2026"), h("span", {}, "г. Никосия")),
+    h("p", { class: "ny-order-about" }, "О проведении Нового 2027 года силами конторы"),
+    h("p", {}, "В целях повышения праздничного настроения и в связи с приближением боя курантов"),
+    h("p", { class: "ny-order-cmd" }, "ПРИКАЗЫВАЮ:"),
+    h("ol", {},
+      h("li", {}, "Считать декабрь месяцем повышенной праздничности. Грусть допускается только по служебной записке."),
+      h("li", {}, "Выдавать мандарины по одному в одни руки. Двенадцать мандаринов спрятаны в разделах конторы — найти и сдать на склад."),
+      h("li", {}, "Слово «дедлайн» до 9 января заменить словом «куранты»."),
+      h("li", {}, "Кассе не подкручивать исходы даже в честь праздника. Проверку возложить на каждого (раздел «Честность»)."),
+      h("li", {}, "Контроль за исполнением приказа возложить на Деда Мороза (внештатно, без оплаты, но с подарками).")),
+    h("div", { class: "ny-order-sign" },
+      h("div", {}, "Директор конторы ", h("span", { class: "ny-order-line" }, "/подпись неразборчива/")),
+      h("div", { class: "ny-stamp", "aria-hidden": "true" }, h("span", {}, "ЛУЗБЕТ"), h("small", {}, "ДЛЯ ПРИКАЗОВ"))),
+    h("button", { class: "btn primary block", type: "button", onclick: () => { write(ORDER_KEY, "1"); m.close(); } }, "С приказом ознакомлен(а)")),
+    { onClose: () => write(ORDER_KEY, "1") });
+}
+
+// ---------- Мандарины: 12 штук по разделам, сбор — только в этом браузере ----------
+const MAND_KEY = "lb-ny-mandarins";
+const MAND_ROUTES = ["lobby", "line", "rating", "history", "fairness", "office", "profile", "roulette", "blackjack", "slots", "crash", "dice"];
+const RANKS = [[1, "Стажёр по цитрусовым"], [3, "Младший инспектор мандаринов"], [6, "Старший кладовщик праздника"], [9, "Заведующий цитрусовым складом"], [12, "Главный мандариновый аудитор конторы"]];
+const FOUND_LINES = [
+  "Мандарин изъят и оприходован.", "Склад благодарит за бдительность.", "Найден мандарин. Кожура сдаётся отдельно.",
+  "Инвентаризация пополнилась на один цитрус.", "Мандарин прятался от бухгалтерии. Не помогло.", "Мандарин был проверен по сиду. Честный.",
+];
+export function mandarins() { try { return JSON.parse(read(MAND_KEY) || "[]").filter((x) => Number.isInteger(x)); } catch { return []; } }
+export function mandarinRank(n = mandarins().length) { return [...RANKS].reverse().find(([k]) => n >= k)?.[1] || null; }
+export function placeMandarin(view, main, toast) {
+  if (!nyActive() || !main) return;
+  const id = MAND_ROUTES.indexOf(view);
+  const got = mandarins();
+  if (id < 0 || got.includes(id) || Math.random() > 0.55) return;
+  const m = h("button", { class: "ny-mandarin-find", type: "button", title: "Что это там оранжевое?", "aria-label": "Спрятанный мандарин" });
+  m.style.top = 30 + Math.random() * 55 + "%";
+  m.style[Math.random() < 0.5 ? "left" : "right"] = 4 + Math.random() * 10 + "px";
+  m.addEventListener("click", () => {
+    const list = [...new Set([...mandarins(), id])];
+    write(MAND_KEY, JSON.stringify(list));
+    m.classList.add("taken");
+    setTimeout(() => m.remove(), 500);
+    const n = list.length, rank = RANKS.find(([k]) => k === n);
+    toast(`🍊 ${FOUND_LINES[Math.floor(Math.random() * FOUND_LINES.length)]} Собрано ${n} из 12.` + (rank ? ` Присвоено звание: «${rank[1]}».` : ""), "ok");
+    if (n === 12) burst(innerWidth / 2, innerHeight / 3, 70);
+  }, { once: true });
+  main.style.position ||= "relative";
+  main.appendChild(m);
+}
+
+// ---------- Праздничные эффекты: хлопушка на выигрыш, снежок на проигрыш (только картинка) ----------
+const CONFETTI = ["#d8343f", "#f2c14e", "#3fae6b", "#4f8fe0", "#f08a1c", "#eef4ff"];
+function burst(x, y, count = 36) {
+  if (reduced()) return;
+  const layer = h("div", { class: "ny-fx", "aria-hidden": "true" });
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement("span");
+    const a = Math.random() * Math.PI * 2, d = 80 + Math.random() * 220;
+    p.className = "ny-confetti" + (i % 5 === 0 ? " star" : "");
+    p.style.left = x + "px"; p.style.top = y + "px";
+    p.style.setProperty("--dx", Math.cos(a) * d + "px");
+    p.style.setProperty("--dy", Math.sin(a) * d - 60 + "px");
+    p.style.setProperty("--r", Math.random() * 720 - 360 + "deg");
+    p.style.background = CONFETTI[i % CONFETTI.length];
+    p.style.animationDelay = Math.random() * 0.12 + "s";
+    layer.appendChild(p);
+  }
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 1800);
+}
+function snowball() {
+  if (reduced()) return;
+  const s = h("div", { class: "ny-snowball", "aria-hidden": "true" });
+  s.style.left = 15 + Math.random() * 70 + "%";
+  s.style.top = 20 + Math.random() * 50 + "%";
+  document.body.appendChild(s);
+  setTimeout(() => s.remove(), 2200);
+}
+export function nyCelebrate(net, bet) {
+  if (!nyActive()) return;
+  if (net > 0 && net >= 4 * Math.max(1, bet)) { burst(innerWidth * 0.3, innerHeight * 0.45); setTimeout(() => burst(innerWidth * 0.7, innerHeight * 0.4), 250); }
+  else if (net > 0 && Math.random() < 0.35) burst(innerWidth * (0.3 + Math.random() * 0.4), innerHeight * 0.5, 18);
+  else if (net < 0 && Math.random() < 0.25) snowball();
+}
+
+// ---------- Зимний «эксперт» и загрузки ----------
+const NY_WIN = [
+  "Дед Мороз подтвердил: подарок по сиду, без блата.", "Выигрыш оприходован. Мандарины — за счёт заведения.",
+  "Касса плачет, но под ёлкой.", "Оливье подождёт. Удача — нет.", "Снегурочка записала вас в список хороших мальчиков и девочек.",
+  "Бухгалтерия срочно ищет, на что списать праздник.",
+];
+const NY_LOSS = [
+  "Деньги ушли на ёлку конторы. Спасибо за вклад в атмосферу.", "Дед Мороз видел. Дед Мороз всё запишет.",
+  "Считайте это подарком кассе. Касса растрогана.", "Минус в декабре не считается — это предновогодняя оптимизация.",
+  "Снежок в лицо от вероятности. Бывает.", "Мандарины не вернут ставку, но поднимут настроение.",
+];
+export function nyLine(net) {
+  if (!nyActive() || Math.random() > 0.35 || net === 0) return null;
+  const list = net > 0 ? NY_WIN : NY_LOSS;
+  return list[Math.floor(Math.random() * list.length)];
+}
+const LOADERS = ["Касса пересчитывает мандарины…", "Дед Мороз сверяет сиды…", "Размораживаем кассу…", "Достаём гирлянду из коробки 1987 года…", "Снегурочка ищет ключ от сейфа…"];
+export function nyLoading() { return nyActive() ? LOADERS[Math.floor(Math.random() * LOADERS.length)] : null; }

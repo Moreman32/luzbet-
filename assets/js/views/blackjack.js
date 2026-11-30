@@ -4,6 +4,7 @@ import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.4.0";
 import { sfx } from "../sound.js?v=2.4.0";
 import { cardEl, bigWin, maybeFunnyEvent } from "./shared.js?v=2.4.0";
 import { fairBadge } from "./game-kit.js?v=2.4.0";
+import { nyCelebrate } from "../newyear.js?v=2.4.0";
 
 const CHIPS = [1, 5, 25, 100, 500, 1000];
 const RESULT = { win: "Выигрыш", lose: "Проигрыш", push: "Ничья", bust: "Перебор", blackjack: "Блэкджек" };
@@ -108,6 +109,7 @@ export async function mount(root, { app }) {
     app.setBalance(r.balance);
     if (net > 0) (ctx === "win.big" ? sfx.bigWin : sfx.win)(); else if (net < 0) sfx.loss();
     if (ctx === "win.big") bigWin(r.payout); else maybeFunnyEvent("bj", net);
+    try { nyCelebrate(net, r.bet); } catch { /* украшение */ }
   }
 
   function apply(r) {

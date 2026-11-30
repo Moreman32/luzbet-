@@ -3,7 +3,7 @@ import { h, clear, icon, fmt, toast, modal, actionButton } from "./ui.js?v=2.4.0
 import { meme, lines } from "./memes.js?v=2.4.0";
 import { supportButton } from "./support.js?v=2.4.0";
 import { switcher, howTo, GAMES } from "./views/game-kit.js?v=2.4.0";
-import { decorateShell, nyActive, NY_TICKER } from "./newyear.js?v=2.4.0";
+import { decorateShell, nyActive, NY_TICKER, nyLoading, placeMandarin, showOrderOnce } from "./newyear.js?v=2.4.0";
 import { sfx } from "./sound.js?v=2.4.0";
 
 const VIEWS = {
@@ -94,7 +94,7 @@ async function route() {
   const seq = ++routeSeq;
   if (app.cleanup) { try { app.cleanup(); } catch { /* ignore */ } app.cleanup = null; }
   const main = shell(key);
-  main.appendChild(h("div", { class: "container muted" }, "Загрузка…"));
+  main.appendChild(h("div", { class: "container muted" }, nyLoading() || "Загрузка…"));
   try {
     const mod = await VIEWS[key]();
     if (seq !== routeSeq) return;
@@ -106,6 +106,7 @@ async function route() {
       if (how) main.firstElementChild.querySelector(".game-head")?.after(how);
     }
     window.scrollTo(0, 0);
+    try { placeMandarin(key, main, toast); } catch { /* украшение — не мешаем разделу */ }
   } catch (e) {
     console.error(e);
     clear(main, h("div", { class: "container" }, h("div", { class: "card" }, h("h3", {}, "Не удалось открыть раздел"),
@@ -189,6 +190,7 @@ async function boot(fresh = false) {
   route();
   if (fresh) toast(meme("welcome"));
   if (app.me.mustChangePassword) passwordChangeDialog({ forced: true });
+  else try { showOrderOnce(modal); } catch { /* праздник не должен ломать вход */ }
 }
 
 sb.auth.onAuthStateChange((event) => {

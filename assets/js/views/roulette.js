@@ -5,6 +5,7 @@ import { sfx } from "../sound.js?v=2.4.0";
 import { colorOf } from "../fair.js?v=2.4.0";
 import { bigWin, maybeFunnyEvent, looseBall } from "./shared.js?v=2.4.0";
 import { fairBadge } from "./game-kit.js?v=2.4.0";
+import { nyCelebrate } from "../newyear.js?v=2.4.0";
 
 const ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 const CHIPS = [1, 5, 25, 100, 500, 1000];
@@ -321,6 +322,7 @@ export async function mount(root, { app }) {
     app.setBalance(r.balance);
     if (r.payout > r.bet) (ctx === "win.big" ? sfx.bigWin : sfx.win)(); else sfx.loss();
     if (ctx === "win.big") bigWin(r.payout); else maybeFunnyEvent("roulette", net);
+    try { nyCelebrate(net, r.bet); } catch { /* украшение */ }
     if (r.balance === 67) toast(meme("balance67"));
     lastBets = pending.bets; store.set("rl-last", lastBets);
     bets.clear(); history = [];
