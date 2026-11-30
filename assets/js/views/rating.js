@@ -1,5 +1,6 @@
-import { rpc } from "../api.js?v=2.4.3";
-import { h, fmt, signed } from "../ui.js?v=2.4.3";
+import { rpc } from "../api.js?v=2.5.0";
+import { h, fmt, signed } from "../ui.js?v=2.5.0";
+import { topBoard } from "../achievements.js?v=2.5.0";
 
 const medals = ["🥇","🥈","🥉"];
 function playerRow(p, i) {
@@ -18,8 +19,15 @@ export async function mount(root) {
   let period = "all";
   const body = h("div", { class: "rating-board card" });
   const note = h("p", { class: "muted rating-note" });
+  const legend = h("div", { class: "rating-legend muted" });
   async function load() {
     body.replaceChildren(h("p", { class: "muted" }, "Бухгалтерия пересчитывает чужие деньги…"));
+    legend.textContent = period === "ach" ? "Место определяется числом ачивок. При равенстве выше тот, кто собрал их раньше." : "Место определяется балансом. При равенстве выше тот, кто убедительнее кормил оборот.";
+    if (period === "ach") {
+      body.replaceChildren(...await topBoard());
+      note.textContent = "Ачивки выдаёт база по настоящим раундам. Купить, выпросить или подделать нельзя — только играть.";
+      return;
+    }
     const r = await rpc("rpc_leaderboard", { p_period: period });
     const players = r.players || [];
     body.replaceChildren(...players.map(playerRow));
@@ -29,7 +37,7 @@ export async function mount(root) {
       : "Пока никто не профинансировал заведение достаточно убедительно. Это поправимо.";
   }
   const seg = h("div", { class: "seg" });
-  [["today","Сегодня"],["7d","7 дней"],["30d","30 дней"],["all","Всё время"]].forEach(([v,label]) => {
+  [["today","Сегодня"],["7d","7 дней"],["30d","30 дней"],["all","Всё время"],["ach","🏅 Ачивки"]].forEach(([v,label]) => {
     const b=h("button",{type:"button",class:v===period?"on":null},label);
     b.onclick=()=>{period=v; [...seg.children].forEach(x=>x.classList.remove("on")); b.classList.add("on"); load();};
     seg.append(b);
@@ -38,7 +46,7 @@ export async function mount(root) {
     h("div",{class:"rating-head"},
       h("div",{},h("div",{class:"eyebrow"},"Отдел сравнительного унижения"),h("h1",{},"Рейтинг"),h("p",{class:"muted"},"Официальная таблица людей, которые решили превратить виртуальные ЛК в вопрос принципа."),h("div",{class:"meme-sticker"},"ФИНАНСОВЫЙ ДАРВИНИЗМ • LIVE")),
       seg),
-    h("div",{class:"rating-legend muted"},"Место определяется балансом. При равенстве выше тот, кто убедительнее кормил оборот."),h("div",{class:"meme-ticker"},"⚠ ВНИМАНИЕ: верх таблицы не доказывает интеллект. Низ таблицы тоже, но там уже есть вопросы."),
+    legend,h("div",{class:"meme-ticker"},"⚠ ВНИМАНИЕ: верх таблицы не доказывает интеллект. Низ таблицы тоже, но там уже есть вопросы."),
     body,note,
     h("div",{class:"card tight rating-disclaimer"},h("strong",{},"Юридический отдел напоминает:")," рейтинг не является инвестиционной рекомендацией. Особенно последнее место.")
   ));

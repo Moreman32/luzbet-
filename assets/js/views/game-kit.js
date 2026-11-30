@@ -1,10 +1,11 @@
 // Shared building blocks for game views. Cosmetic + transport only: every number that matters comes from the server.
-import { rpc, sb, ApiError } from "../api.js?v=2.4.3";
-import { h, clear, fmt, signed, toast, store, newKey, sleep } from "../ui.js?v=2.4.3";
-import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.4.3";
-import { sfx } from "../sound.js?v=2.4.3";
-import { bigWin, maybeFunnyEvent } from "./shared.js?v=2.4.3";
-import { nyCelebrate, nyLine } from "../newyear.js?v=2.4.3";
+import { rpc, sb, ApiError } from "../api.js?v=2.5.0";
+import { afterRound } from "../achievements.js?v=2.5.0";
+import { h, clear, fmt, signed, toast, store, newKey, sleep } from "../ui.js?v=2.5.0";
+import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.5.0";
+import { sfx } from "../sound.js?v=2.5.0";
+import { bigWin, maybeFunnyEvent } from "./shared.js?v=2.5.0";
+import { nyCelebrate, nyLine } from "../newyear.js?v=2.5.0";
 
 export const GAMES = [
   { slug: "roulette", route: "roulette", name: "Рулетка", short: "Рулетка", emoji: "🎡", tag: "97,3%", desc: "Один ноль, 37 чисел и бесконечная вера в красное." },
@@ -95,6 +96,7 @@ export function settle(app, round, { ctx, vars = {}, award = null, memeEl = null
   if (base === "win.big") bigWin(round.payout);
   else maybeFunnyEvent(useCtx.split(".")[0], net);
   try { nyCelebrate(net, round.bet); } catch { /* украшение */ }
+  afterRound();
   if (round.balance === 67) toast(meme("balance67"));
   return { net, line, ctx: useCtx };
 }
