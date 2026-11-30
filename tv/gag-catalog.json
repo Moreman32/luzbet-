@@ -1,0 +1,875 @@
+[
+  {
+    "id": "money-fan",
+    "count": 4,
+    "fps": 4,
+    "loop": true,
+    "when": [
+      "hold",
+      "win"
+    ],
+    "action": "fans out a thick stack of banknotes, smug raised eyebrow",
+    "progress": [
+      "holds banknotes in a narrow fan",
+      "opens the fan wider, smug raised eyebrow",
+      "tilts the wide fan slightly counterclockwise",
+      "returns the wide fan to center"
+    ],
+    "seconds": 6,
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "qualityFallback": "4 frames at 4 fps: generated edits changed face/body details; fixed keyframe regions retained during finalization.",
+    "frames": [
+      {
+        "id": "money-fan",
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-c15b1c4c-add3-46d3-93c6-c35aa8e25039.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. The same adult man from the identity reference, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural skin. No slimming, beautifying or new facial features. Create ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, the first frame of a short animation. Navy suit, white shirt, burgundy tie. Natural detailed skin, cinematic neutral soft broadcast lighting. Medium close-up, same camera distance and framing as input 2: head and upper body, sitting at a low dark desk. The anchor fans out a thick stack of banknotes, smug raised eyebrow. IMPORTANT: a PLAIN uniform medium-gray background, no studio, buildings or scenery. This is a photographic foreground source for later transparent matting. Show ONLY the man, the desk edge and the props the action needs. No animals, no cats. Large clearly legible head/upper body, safe framing, hands and props fully inside the frame, no clipping. Exact small branding «Лузбет» allowed on a relevant prop, no other lettering. Realistic hands with five fingers, realistic objects, no cartoon, no caricature, no watermark. Frame 1: holds banknotes in a narrow fan",
+        "matte": "tools/gag-masks/money-fan/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/money-fan/01.ppm",
+        "output": "assets/gags/money-fan/01.webp",
+        "quality": 80,
+        "bytes": 69616
+      },
+      {
+        "id": "money-fan",
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-0bbe1889-79b2-489b-b52d-0adf7b1115b3.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 3 of 8 of this motion: fans out a thick stack of banknotes, smug raised eyebrow. Progress: opens the fan wider, smug raised eyebrow. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-c15b1c4c-add3-46d3-93c6-c35aa8e25039.png",
+        "matte": "tools/gag-masks/money-fan/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/money-fan/02.ppm",
+        "output": "assets/gags/money-fan/02.webp",
+        "quality": 80,
+        "bytes": 74366
+      },
+      {
+        "id": "money-fan",
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-e1b82d85-1a1f-4bb0-9b20-e1d2ec8ab60e.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 5 of 8 of this motion: fans out a thick stack of banknotes, smug raised eyebrow. Progress: tilts the wide fan slightly counterclockwise. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-c15b1c4c-add3-46d3-93c6-c35aa8e25039.png",
+        "matte": "tools/gag-masks/money-fan/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/money-fan/03.ppm",
+        "output": "assets/gags/money-fan/03.webp",
+        "quality": 80,
+        "bytes": 72010
+      },
+      {
+        "id": "money-fan",
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-08b567b1-d266-48a9-9b7c-314df3356add.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 6 of 8 of this motion: fans out a thick stack of banknotes, smug raised eyebrow. Progress: returns the wide fan to center. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-c15b1c4c-add3-46d3-93c6-c35aa8e25039.png",
+        "matte": "tools/gag-masks/money-fan/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/money-fan/04.ppm",
+        "output": "assets/gags/money-fan/04.webp",
+        "quality": 80,
+        "bytes": 67114
+      }
+    ],
+    "preview": "assets/previews/gags/money-fan.gif",
+    "generationTool": "built-in image_gen",
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; regions defined in tools/gag-matte.mjs"
+  },
+  {
+    "id": "spinner",
+    "count": 4,
+    "fps": 4,
+    "loop": true,
+    "when": [
+      "hold",
+      "gap"
+    ],
+    "action": "spins a fidget spinner on one fingertip, looks into camera",
+    "progress": [
+      "holds a three-lobed burgundy metal spinner balanced horizontally on one raised fingertip at lower chest height, other hand resting low on the desk",
+      "spinner rotates 45 degrees clockwise around its center on the same stationary fingertip",
+      "spinner rotates another 45 degrees clockwise",
+      "spinner rotates another 45 degrees clockwise"
+    ],
+    "seconds": 6,
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "qualityFallback": "4 frames at 4 fps: generated edits changed face/body details; fixed keyframe regions retained during finalization.",
+    "frames": [
+      {
+        "id": "spinner",
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-94c63208-913f-4b24-9132-6ac1bc88bf3e.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. The same adult man from the identity reference, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural skin. No slimming, beautifying or new facial features. Create ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, the first frame of a short animation. Navy suit, white shirt, burgundy tie. Natural detailed skin, cinematic neutral soft broadcast lighting. Medium close-up, same camera distance and framing as input 2: head and upper body, sitting at a low dark desk. The anchor spins a fidget spinner on one fingertip, looks into camera. IMPORTANT: a PLAIN uniform medium-gray background, no studio, buildings or scenery. This is a photographic foreground source for later transparent matting. Show ONLY the man, the desk edge and the props the action needs. No animals, no cats. Large clearly legible head/upper body, safe framing, hands and props fully inside the frame, no clipping. Exact small branding «Лузбет» allowed on a relevant prop, no other lettering. Realistic hands with five fingers, realistic objects, no cartoon, no caricature, no watermark. Frame 1 progress: holds a three-lobed burgundy metal spinner balanced horizontally on one raised fingertip at lower chest height, other hand resting low on the desk. Use only the necessary props. Remove mug, notebook and pen from input 2 unless required by this action.",
+        "matte": "tools/gag-masks/spinner/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/spinner/01.ppm",
+        "output": "assets/gags/spinner/01.webp",
+        "quality": 80,
+        "bytes": 61106
+      },
+      {
+        "id": "spinner",
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-9ccfbfdd-58fb-4437-b549-45fc920092b8.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 2 of 8 of this motion: spins a fidget spinner on one fingertip, looks into camera. Progress: spinner rotates 45 degrees clockwise around its center on the same stationary fingertip. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-94c63208-913f-4b24-9132-6ac1bc88bf3e.png",
+        "matte": "tools/gag-masks/spinner/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/spinner/02.ppm",
+        "output": "assets/gags/spinner/02.webp",
+        "quality": 80,
+        "bytes": 61414
+      },
+      {
+        "id": "spinner",
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-d98794c0-b63f-4b87-af72-7f6a4f0c54ad.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 3 of 8 of this motion: spins a fidget spinner on one fingertip, looks into camera. Progress: spinner rotates another 45 degrees clockwise. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-94c63208-913f-4b24-9132-6ac1bc88bf3e.png",
+        "matte": "tools/gag-masks/spinner/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/spinner/03.ppm",
+        "output": "assets/gags/spinner/03.webp",
+        "quality": 80,
+        "bytes": 61758
+      },
+      {
+        "id": "spinner",
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-49f3c3cb-7ba2-4aa4-ba4f-e0edd7168dac.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 4 of 4 of this motion: spins a fidget spinner on one fingertip, looks into camera. Progress: spinner rotates another 45 degrees clockwise. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-94c63208-913f-4b24-9132-6ac1bc88bf3e.png",
+        "matte": "tools/gag-masks/spinner/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/spinner/04.ppm",
+        "output": "assets/gags/spinner/04.webp",
+        "quality": 80,
+        "bytes": 61178
+      }
+    ],
+    "preview": "assets/previews/gags/spinner.gif",
+    "generationTool": "built-in image_gen",
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; regions defined in tools/gag-matte.mjs"
+  },
+  {
+    "id": "cards-shuffle",
+    "count": 4,
+    "fps": 4,
+    "loop": true,
+    "when": [
+      "hold",
+      "gap"
+    ],
+    "action": "riffle-shuffles a deck of playing cards between hands",
+    "progress": [
+      "holds two halves of a burgundy-backed card deck close together just above the desk, inner short edges touching",
+      "thumbs release the first few cards to interleave the halves",
+      "the remaining cards interleave into one deck",
+      "returns to two halves held close together at the starting position"
+    ],
+    "seconds": 6,
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "qualityFallback": "4 frames at 4 fps: generated edits changed face/body details; fixed keyframe regions retained during finalization.",
+    "frames": [
+      {
+        "id": "cards-shuffle",
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-e2dd769f-eded-44f8-b387-a7509e617102.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. The same adult man from the identity reference, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural skin. No slimming, beautifying or new facial features. Create ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, the first frame of a short animation. Navy suit, white shirt, burgundy tie. Natural detailed skin, cinematic neutral soft broadcast lighting. Medium close-up, same camera distance and framing as input 2: head and upper body, sitting at a low dark desk. The anchor riffle-shuffles a deck of playing cards between hands. IMPORTANT: a PLAIN uniform medium-gray background, no studio, buildings or scenery. This is a photographic foreground source for later transparent matting. Show ONLY the man, the desk edge and the props the action needs. No animals, no cats. Large clearly legible head/upper body, safe framing, hands and props fully inside the frame, no clipping. Exact small branding «Лузбет» allowed on a relevant prop, no other lettering. Realistic hands with five fingers, realistic objects, no cartoon, no caricature, no watermark. Frame 1 progress: holds two halves of a burgundy-backed card deck close together just above the desk, inner short edges touching. Use only the necessary props. Remove mug, notebook and pen from input 2 unless required by this action.",
+        "matte": "tools/gag-masks/cards-shuffle/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/cards-shuffle/01.ppm",
+        "output": "assets/gags/cards-shuffle/01.webp",
+        "quality": 80,
+        "bytes": 68056
+      },
+      {
+        "id": "cards-shuffle",
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-a8f511ec-bd50-4b1a-a47a-4cd2bb28e10e.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 2 of 4 of this motion: riffle-shuffles a deck of playing cards between hands. Progress: thumbs release the first few cards to interleave the halves. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-e2dd769f-eded-44f8-b387-a7509e617102.png",
+        "matte": "tools/gag-masks/cards-shuffle/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/cards-shuffle/02.ppm",
+        "output": "assets/gags/cards-shuffle/02.webp",
+        "quality": 80,
+        "bytes": 64050
+      },
+      {
+        "id": "cards-shuffle",
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-6a287664-0339-478c-94c7-8b898bd0bc16.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 3 of 4 of this motion: riffle-shuffles a deck of playing cards between hands. Progress: the remaining cards interleave into one deck. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-e2dd769f-eded-44f8-b387-a7509e617102.png",
+        "matte": "tools/gag-masks/cards-shuffle/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/cards-shuffle/03.ppm",
+        "output": "assets/gags/cards-shuffle/03.webp",
+        "quality": 80,
+        "bytes": 60706
+      },
+      {
+        "id": "cards-shuffle",
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-81b51bee-b4a4-474b-95a1-77f550ae9766.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 4 of 4 of this motion: riffle-shuffles a deck of playing cards between hands. Progress: returns to two halves held close together at the starting position. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-e2dd769f-eded-44f8-b387-a7509e617102.png",
+        "matte": "tools/gag-masks/cards-shuffle/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/cards-shuffle/04.ppm",
+        "output": "assets/gags/cards-shuffle/04.webp",
+        "quality": 80,
+        "bytes": 67102
+      }
+    ],
+    "preview": "assets/previews/gags/cards-shuffle.gif",
+    "generationTool": "built-in image_gen",
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; regions defined in tools/gag-matte.mjs"
+  },
+  {
+    "id": "dice-throw",
+    "count": 4,
+    "fps": 4,
+    "loop": false,
+    "when": [
+      "hold"
+    ],
+    "action": "tosses two dice onto the desk, leans in to look at the result",
+    "progress": [
+      "holds exactly two white dice loosely cupped in the right hand above the desk, left hand resting on desk",
+      "exactly two dice leave the open palm and are suspended just above the desk",
+      "two dice touch the desk and bounce slightly",
+      "holds final expression inspecting the stationary two dice"
+    ],
+    "seconds": 6,
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "qualityFallback": "4 frames at 4 fps: generated edits changed face/body details; fixed keyframe regions retained during finalization.",
+    "frames": [
+      {
+        "id": "dice-throw",
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-a5e13e2c-7e0f-403d-8a87-36d17ce5e79b.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. The same adult man from the identity reference, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural skin. No slimming, beautifying or new facial features. Create ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, the first frame of a short animation. Navy suit, white shirt, burgundy tie. Natural detailed skin, cinematic neutral soft broadcast lighting. Medium close-up, same camera distance and framing as input 2: head and upper body, sitting at a low dark desk. The anchor tosses two dice onto the desk, leans in to look at the result. IMPORTANT: a PLAIN uniform medium-gray background, no studio, buildings or scenery. This is a photographic foreground source for later transparent matting. Show ONLY the man, the desk edge and the props the action needs. No animals, no cats. Large clearly legible head/upper body, safe framing, hands and props fully inside the frame, no clipping. Exact small branding «Лузбет» allowed on a relevant prop, no other lettering. Realistic hands with five fingers, realistic objects, no cartoon, no caricature, no watermark. Frame 1 progress: holds exactly two white dice loosely cupped in the right hand above the desk, left hand resting on desk. Use only the necessary props. Remove mug, notebook and pen from input 2 unless required by this action.",
+        "matte": "tools/gag-masks/dice-throw/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/dice-throw/01.ppm",
+        "output": "assets/gags/dice-throw/01.webp",
+        "quality": 80,
+        "bytes": 67168
+      },
+      {
+        "id": "dice-throw",
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-b4b4d548-6956-4334-b8c3-f491057b8034.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 2 of 4 of this motion: tosses two dice onto the desk, leans in to look at the result. Progress: exactly two dice leave the open palm and are suspended just above the desk. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-a5e13e2c-7e0f-403d-8a87-36d17ce5e79b.png",
+        "matte": "tools/gag-masks/dice-throw/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/dice-throw/02.ppm",
+        "output": "assets/gags/dice-throw/02.webp",
+        "quality": 80,
+        "bytes": 67252
+      },
+      {
+        "id": "dice-throw",
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-6c8e489b-3c30-4446-bf2a-36f4709df63c.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 3 of 4 of this motion: tosses two dice onto the desk, leans in to look at the result. Progress: two dice touch the desk and bounce slightly. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-a5e13e2c-7e0f-403d-8a87-36d17ce5e79b.png",
+        "matte": "tools/gag-masks/dice-throw/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/dice-throw/03.ppm",
+        "output": "assets/gags/dice-throw/03.webp",
+        "quality": 80,
+        "bytes": 65888
+      },
+      {
+        "id": "dice-throw",
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-a86e296e-c0da-48fd-92e3-d5771fca0fb1.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 4 of 4 of this motion: tosses two dice onto the desk, leans in to look at the result. Progress: holds final expression inspecting the stationary two dice. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-a5e13e2c-7e0f-403d-8a87-36d17ce5e79b.png",
+        "matte": "tools/gag-masks/dice-throw/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/dice-throw/04.ppm",
+        "output": "assets/gags/dice-throw/04.webp",
+        "quality": 80,
+        "bytes": 64856
+      }
+    ],
+    "preview": "assets/previews/gags/dice-throw.gif",
+    "generationTool": "built-in image_gen",
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; regions defined in tools/gag-matte.mjs"
+  },
+  {
+    "id": "chips-stack",
+    "count": 4,
+    "fps": 4,
+    "loop": false,
+    "when": [
+      "gap"
+    ],
+    "action": "builds a tall tower of casino chips, the tower topples over",
+    "progress": [
+      "hands place a burgundy chip on a short stack of casino chips centered on desk, reserve chips beside it",
+      "adds last chip on tall thin tower",
+      "tower tilts further, several top chips start falling",
+      "looks into camera with a sheepish smile, scattered chips motionless"
+    ],
+    "seconds": 6,
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "qualityFallback": "4 frames at 4 fps: generated edits changed face/body details; fixed keyframe regions retained during finalization.",
+    "frames": [
+      {
+        "id": "chips-stack",
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-ffcd432d-07d8-45ce-a0cb-2236731d0fd1.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. The same adult man from the identity reference, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural skin. No slimming, beautifying or new facial features. Create ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, the first frame of a short animation. Navy suit, white shirt, burgundy tie. Natural detailed skin, cinematic neutral soft broadcast lighting. Medium close-up, same camera distance and framing as input 2: head and upper body, sitting at a low dark desk. The anchor builds a tall tower of casino chips, the tower topples over. IMPORTANT: a PLAIN uniform medium-gray background, no studio, buildings or scenery. This is a photographic foreground source for later transparent matting. Show ONLY the man, the desk edge and the props the action needs. No animals, no cats. Large clearly legible head/upper body, safe framing, hands and props fully inside the frame, no clipping. Exact small branding «Лузбет» allowed on a relevant prop, no other lettering. Realistic hands with five fingers, realistic objects, no cartoon, no caricature, no watermark. Frame 1 progress: hands place a burgundy chip on a short stack of casino chips centered on desk, reserve chips beside it. Use only the necessary props. Remove mug, notebook and pen from input 2 unless required by this action.",
+        "matte": "tools/gag-masks/chips-stack/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/chips-stack/01.ppm",
+        "output": "assets/gags/chips-stack/01.webp",
+        "quality": 80,
+        "bytes": 76282
+      },
+      {
+        "id": "chips-stack",
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-0598e988-bebf-4562-8cf0-5bf6120f8945.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 2 of 4 of this motion: builds a tall tower of casino chips, the tower topples over. Progress: adds last chip on tall thin tower. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-ffcd432d-07d8-45ce-a0cb-2236731d0fd1.png",
+        "matte": "tools/gag-masks/chips-stack/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/chips-stack/02.ppm",
+        "output": "assets/gags/chips-stack/02.webp",
+        "quality": 80,
+        "bytes": 74918
+      },
+      {
+        "id": "chips-stack",
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-af506f71-035f-485b-81fc-f36f6951f5af.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 3 of 4 of this motion: builds a tall tower of casino chips, the tower topples over. Progress: tower tilts further, several top chips start falling. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-ffcd432d-07d8-45ce-a0cb-2236731d0fd1.png",
+        "matte": "tools/gag-masks/chips-stack/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/chips-stack/03.ppm",
+        "output": "assets/gags/chips-stack/03.webp",
+        "quality": 80,
+        "bytes": 73698
+      },
+      {
+        "id": "chips-stack",
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-8f91d726-db04-4f31-ba15-e9ae5455977a.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 4 of 4 of this motion: builds a tall tower of casino chips, the tower topples over. Progress: looks into camera with a sheepish smile, scattered chips motionless. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-ffcd432d-07d8-45ce-a0cb-2236731d0fd1.png",
+        "matte": "tools/gag-masks/chips-stack/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/chips-stack/04.ppm",
+        "output": "assets/gags/chips-stack/04.webp",
+        "quality": 80,
+        "bytes": 79580
+      }
+    ],
+    "preview": "assets/previews/gags/chips-stack.gif",
+    "generationTool": "built-in image_gen",
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; regions defined in tools/gag-matte.mjs"
+  },
+  {
+    "id": "coffee-sip",
+    "count": 4,
+    "fps": 4,
+    "loop": false,
+    "when": [
+      "gap"
+    ],
+    "action": "takes a slow sip from a mug, eyes over the rim at camera",
+    "progress": [
+      "mug rim already meets lips, eyes visible above rim",
+      "takes a slow sip, mug stays at lips, eyes look into camera",
+      "lowers mug slightly below mouth",
+      "sets mug on desk, subtle satisfied expression"
+    ],
+    "seconds": 6,
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "qualityFallback": "4 frames at 4 fps: generated edits changed face/body details; fixed keyframe regions retained during finalization.",
+    "frames": [
+      {
+        "id": "coffee-sip",
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-5a86fc24-5804-4baa-b882-50e52d4cfa5d.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. The same adult man from the identity reference, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural skin. No slimming, beautifying or new facial features. Create ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, the first frame of a short animation. Navy suit, white shirt, burgundy tie. Natural detailed skin, cinematic neutral soft broadcast lighting. Medium close-up, same camera distance and framing as input 2: head and upper body, sitting at a low dark desk. The anchor takes a slow sip from a mug, eyes over the rim at camera. IMPORTANT: a PLAIN uniform medium-gray background, no studio, buildings or scenery. This is a photographic foreground source for later transparent matting. Show ONLY the man, the desk edge and the props the action needs. No animals, no cats. Large clearly legible head/upper body, safe framing, hands and props fully inside the frame, no clipping. Exact small branding «Лузбет» allowed on a relevant prop, no other lettering. Realistic hands with five fingers, realistic objects, no cartoon, no caricature, no watermark. Frame 1 progress: holds a plain black mug by handle at lower chest, left hand on desk. Use only the necessary props. Remove mug, notebook and pen from input 2 unless required by this action.",
+        "matte": "tools/gag-masks/coffee-sip/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/coffee-sip/01.ppm",
+        "output": "assets/gags/coffee-sip/01.webp",
+        "quality": 80,
+        "bytes": 58496
+      },
+      {
+        "id": "coffee-sip",
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-848c3225-3f4a-4282-b074-6548b902e939.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 2 of 4 of this motion: takes a slow sip from a mug, eyes over the rim at camera. Progress: takes a slow sip, mug stays at lips, eyes look into camera. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-5a86fc24-5804-4baa-b882-50e52d4cfa5d.png",
+        "matte": "tools/gag-masks/coffee-sip/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/coffee-sip/02.ppm",
+        "output": "assets/gags/coffee-sip/02.webp",
+        "quality": 80,
+        "bytes": 55750
+      },
+      {
+        "id": "coffee-sip",
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-49f91b97-9cb9-4cad-afbf-23ce50702e29.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 3 of 4 of this motion: takes a slow sip from a mug, eyes over the rim at camera. Progress: lowers mug slightly below mouth. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-5a86fc24-5804-4baa-b882-50e52d4cfa5d.png",
+        "matte": "tools/gag-masks/coffee-sip/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/coffee-sip/03.ppm",
+        "output": "assets/gags/coffee-sip/03.webp",
+        "quality": 80,
+        "bytes": 56320
+      },
+      {
+        "id": "coffee-sip",
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-1de96f60-9664-418a-a95f-42dc6fcbce61.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 4 of 4 of this motion: takes a slow sip from a mug, eyes over the rim at camera. Progress: sets mug on desk, subtle satisfied expression. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-5a86fc24-5804-4baa-b882-50e52d4cfa5d.png",
+        "matte": "tools/gag-masks/coffee-sip/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/coffee-sip/04.ppm",
+        "output": "assets/gags/coffee-sip/04.webp",
+        "quality": 80,
+        "bytes": 58386
+      }
+    ],
+    "preview": "assets/previews/gags/coffee-sip.gif",
+    "generationTool": "built-in image_gen",
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; regions defined in tools/gag-matte.mjs"
+  },
+  {
+    "id": "watch-check",
+    "count": 4,
+    "fps": 4,
+    "loop": true,
+    "when": [
+      "gap"
+    ],
+    "action": "checks wristwatch, taps the dial impatiently",
+    "progress": [
+      "raises left wrist displaying a simple wristwatch low at chest height, right index finger held above the dial, looks at watch",
+      "right fingertip touches the watch face lightly",
+      "right fingertip taps the watch face again",
+      "right finger rises to original position, returns expression to frame 1"
+    ],
+    "seconds": 6,
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "qualityFallback": "4 frames at 4 fps: generated edits changed face/body details; fixed keyframe regions retained during finalization.",
+    "frames": [
+      {
+        "id": "watch-check",
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-a24e70d0-c278-4b6a-9481-7b2f482677a0.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. The same adult man from the identity reference, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural skin. No slimming, beautifying or new facial features. Create ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, the first frame of a short animation. Navy suit, white shirt, burgundy tie. Natural detailed skin, cinematic neutral soft broadcast lighting. Medium close-up, same camera distance and framing as input 2: head and upper body, sitting at a low dark desk. The anchor checks wristwatch, taps the dial impatiently. IMPORTANT: a PLAIN uniform medium-gray background, no studio, buildings or scenery. This is a photographic foreground source for later transparent matting. Show ONLY the man, the desk edge and the props the action needs. No animals, no cats. Large clearly legible head/upper body, safe framing, hands and props fully inside the frame, no clipping. Exact small branding «Лузбет» allowed on a relevant prop, no other lettering. Realistic hands with five fingers, realistic objects, no cartoon, no caricature, no watermark. Frame 1 progress: raises left wrist displaying a simple wristwatch low at chest height, right index finger held above the dial, looks at watch. Use only the necessary props. Remove mug, notebook and pen from input 2 unless required by this action.",
+        "matte": "tools/gag-masks/watch-check/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/watch-check/01.ppm",
+        "output": "assets/gags/watch-check/01.webp",
+        "quality": 80,
+        "bytes": 57962
+      },
+      {
+        "id": "watch-check",
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-cc518fee-06b3-4b0d-a325-8bd0ddbc2d97.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 2 of 4 of this motion: checks wristwatch, taps the dial impatiently. Progress: right fingertip touches the watch face lightly. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-a24e70d0-c278-4b6a-9481-7b2f482677a0.png",
+        "matte": "tools/gag-masks/watch-check/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/watch-check/02.ppm",
+        "output": "assets/gags/watch-check/02.webp",
+        "quality": 80,
+        "bytes": 56340
+      },
+      {
+        "id": "watch-check",
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-479a0253-be83-4f40-b2da-d6d1d5e71f37.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 3 of 4 of this motion: checks wristwatch, taps the dial impatiently. Progress: right fingertip taps the watch face again. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-a24e70d0-c278-4b6a-9481-7b2f482677a0.png",
+        "matte": "tools/gag-masks/watch-check/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/watch-check/03.ppm",
+        "output": "assets/gags/watch-check/03.webp",
+        "quality": 80,
+        "bytes": 56588
+      },
+      {
+        "id": "watch-check",
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-c219fd9e-818c-47af-bc70-2f681ece778f.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 4 of 4 of this motion: checks wristwatch, taps the dial impatiently. Progress: right finger rises to original position, returns expression to frame 1. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-a24e70d0-c278-4b6a-9481-7b2f482677a0.png",
+        "matte": "tools/gag-masks/watch-check/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/watch-check/04.ppm",
+        "output": "assets/gags/watch-check/04.webp",
+        "quality": 80,
+        "bytes": 57642
+      }
+    ],
+    "preview": "assets/previews/gags/watch-check.gif",
+    "generationTool": "built-in image_gen",
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; regions defined in tools/gag-matte.mjs"
+  },
+  {
+    "id": "champagne",
+    "count": 4,
+    "fps": 4,
+    "loop": false,
+    "when": [
+      "win"
+    ],
+    "action": "pops a champagne bottle, foam sprays upward, delighted grin",
+    "progress": [
+      "holds a dark green champagne bottle upright at lower chest height, right hand on cork, left hand on bottle, neck safely below face",
+      "cork separates slightly from bottle mouth",
+      "foam sprays upward in a narrow stream entirely inside frame, delighted grin",
+      "holds open bottle, delighted grin, foam settled"
+    ],
+    "seconds": 6,
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "qualityFallback": "4 frames at 4 fps: generated edits changed face/body details; fixed keyframe regions retained during finalization.",
+    "frames": [
+      {
+        "id": "champagne",
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-23e18400-be1b-4ca9-bf95-96fad7b40e57.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, plain gray background, suit, torso and head position, head size and face identity, pixel-aligned. Change ONLY hands, bottle, cork, foam and facial expression. Make frame 1 of 8 of opening champagne: the champagne bottle is CLOSED, cork seated in bottle neck, left hand holds bottle at this exact location, right hand grasps cork just above neck ready to twist. REMOVE ALL airborne cork, foam, spray and droplets; restore plain gray in those regions. Delighted restrained smile, mouth closed. No animals, no cats, no new objects, no text. Keep all hands and bottle fully inside frame. Bottle upright as close to existing angle as possible.",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-c6686daa-6a75-49ed-8749-0884c685196c.png",
+        "matte": "tools/gag-masks/champagne/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/champagne/01.ppm",
+        "output": "assets/gags/champagne/01.webp",
+        "quality": 80,
+        "bytes": 60882
+      },
+      {
+        "id": "champagne",
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-f107f691-9af7-4e2c-b2a9-1666c5f03dd4.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 2 of 4 of this motion: pops a champagne bottle, foam sprays upward, delighted grin. Progress: cork separates slightly from bottle mouth. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. Foam and cork must remain entirely inside the canvas with at least 140 pixels clear margin above. Spray no higher than forehead; cork stays close to the bottle neck.",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-23e18400-be1b-4ca9-bf95-96fad7b40e57.png",
+        "matte": "tools/gag-masks/champagne/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/champagne/02.ppm",
+        "output": "assets/gags/champagne/02.webp",
+        "quality": 80,
+        "bytes": 70374
+      },
+      {
+        "id": "champagne",
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-a9ecc9be-0323-4eb4-a845-3209cf24e4de.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 3 of 4 of this motion: pops a champagne bottle, foam sprays upward, delighted grin. Progress: foam sprays upward in a narrow stream entirely inside frame, delighted grin. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. Foam and cork must remain entirely inside the canvas with at least 140 pixels clear margin above. Spray no higher than forehead; cork stays close to the bottle neck.",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-23e18400-be1b-4ca9-bf95-96fad7b40e57.png",
+        "matte": "tools/gag-masks/champagne/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/champagne/03.ppm",
+        "output": "assets/gags/champagne/03.webp",
+        "quality": 80,
+        "bytes": 67524
+      },
+      {
+        "id": "champagne",
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-f14f4b7a-0367-49bd-9e53-31be520c8506.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, plain gray background, suit, head size, head angle and face identity, pixel-aligned. This is the FINAL resting frame AFTER the champagne has been opened. Change ONLY right arm, cork, bottle mouth, foam and expression: bottle OPEN, held at original angle and position by left hand, right hand lowered holding the cork near desk, NO airborne cork, NO airborne foam, NO spray, NO droplets. Foam has completely settled, only a tiny white ring at bottle neck. Delighted broad grin. Keep torso, shoulders and head motionless. No animals, no cats, no new objects, no text, realistic five-finger hands.",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-23e18400-be1b-4ca9-bf95-96fad7b40e57.png",
+        "matte": "tools/gag-masks/champagne/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/champagne/04.ppm",
+        "output": "assets/gags/champagne/04.webp",
+        "quality": 80,
+        "bytes": 60208
+      }
+    ],
+    "preview": "assets/previews/gags/champagne.gif",
+    "generationTool": "built-in image_gen",
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; regions defined in tools/gag-matte.mjs"
+  },
+  {
+    "id": "calculator-tears",
+    "count": 4,
+    "fps": 4,
+    "loop": true,
+    "when": [
+      "loss"
+    ],
+    "action": "punches numbers on a big calculator, dabs a fake tear with a handkerchief",
+    "progress": [
+      "large calculator on desk under left hand, right hand holds white handkerchief low, concerned sympathetic expression toward the casino accounts, no mockery",
+      "left finger presses another key, eyebrows knit in concern",
+      "handkerchief gently dabs below right eye, expression of sympathy",
+      "returns to first frame hand positions and sympathetic expression"
+    ],
+    "seconds": 6,
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "qualityFallback": "4 frames at 4 fps: generated edits changed face/body details; fixed keyframe regions retained during finalization.",
+    "frames": [
+      {
+        "id": "calculator-tears",
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-a4bae6e0-d2d1-4b38-9dd2-5c436cbf3782.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. The same adult man from the identity reference, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural skin. No slimming, beautifying or new facial features. Create ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, the first frame of a short animation. Navy suit, white shirt, burgundy tie. Natural detailed skin, cinematic neutral soft broadcast lighting. Medium close-up, same camera distance and framing as input 2: head and upper body, sitting at a low dark desk. The anchor punches numbers on a big calculator, dabs a fake tear with a handkerchief. IMPORTANT: a PLAIN uniform medium-gray background, no studio, buildings or scenery. This is a photographic foreground source for later transparent matting. Show ONLY the man, the desk edge and the props the action needs. No animals, no cats. Large clearly legible head/upper body, safe framing, hands and props fully inside the frame, no clipping. Exact small branding «Лузбет» allowed on a relevant prop, no other lettering. Realistic hands with five fingers, realistic objects, no cartoon, no caricature, no watermark. Frame 1 progress: large calculator on desk under left hand, right hand holds white handkerchief low, concerned sympathetic expression toward the casino accounts, no mockery. Use only the necessary props. Remove mug, notebook and pen from input 2 unless required by this action.",
+        "matte": "tools/gag-masks/calculator-tears/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/calculator-tears/01.ppm",
+        "output": "assets/gags/calculator-tears/01.webp",
+        "quality": 80,
+        "bytes": 67434
+      },
+      {
+        "id": "calculator-tears",
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-ce0935b7-8f7e-4af4-a6be-a57019dd6212.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 2 of 4 of this motion: punches numbers on a big calculator, dabs a fake tear with a handkerchief. Progress: left finger presses another key, eyebrows knit in concern. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-a4bae6e0-d2d1-4b38-9dd2-5c436cbf3782.png",
+        "matte": "tools/gag-masks/calculator-tears/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/calculator-tears/02.ppm",
+        "output": "assets/gags/calculator-tears/02.webp",
+        "quality": 80,
+        "bytes": 65528
+      },
+      {
+        "id": "calculator-tears",
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-c2318e8c-3e35-439a-9589-9f5bb92175bb.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 3 of 4 of this motion: punches numbers on a big calculator, dabs a fake tear with a handkerchief. Progress: handkerchief gently dabs below right eye, expression of sympathy. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-a4bae6e0-d2d1-4b38-9dd2-5c436cbf3782.png",
+        "matte": "tools/gag-masks/calculator-tears/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/calculator-tears/03.ppm",
+        "output": "assets/gags/calculator-tears/03.webp",
+        "quality": 80,
+        "bytes": 63628
+      },
+      {
+        "id": "calculator-tears",
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-6c356348-fd26-4324-b8e3-dade6e6c0a08.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 4 of 4 of this motion: punches numbers on a big calculator, dabs a fake tear with a handkerchief. Progress: returns to first frame hand positions and sympathetic expression. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-a4bae6e0-d2d1-4b38-9dd2-5c436cbf3782.png",
+        "matte": "tools/gag-masks/calculator-tears/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/calculator-tears/04.ppm",
+        "output": "assets/gags/calculator-tears/04.webp",
+        "quality": 80,
+        "bytes": 65394
+      }
+    ],
+    "preview": "assets/previews/gags/calculator-tears.gif",
+    "generationTool": "built-in image_gen",
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; regions defined in tools/gag-matte.mjs"
+  },
+  {
+    "id": "tie-adjust",
+    "count": 4,
+    "fps": 4,
+    "loop": false,
+    "when": [
+      "hold"
+    ],
+    "action": "straightens his tie with an awkward \"nothing happened\" look",
+    "progress": [
+      "hands approach burgundy tie knot, awkward neutral smile looking into camera",
+      "nudges tie knot slightly upward",
+      "straightens tie knot to center, awkward raised eyebrow",
+      "hands rest low on desk, composed awkward nothing-happened expression"
+    ],
+    "seconds": 6,
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "qualityFallback": "4 frames at 4 fps: generated edits changed face/body details; fixed keyframe regions retained during finalization.",
+    "frames": [
+      {
+        "id": "tie-adjust",
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-d16fef08-f4d5-4ea8-9d5f-824457856af2.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. The same adult man from the identity reference, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural skin. No slimming, beautifying or new facial features. Create ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, the first frame of a short animation. Navy suit, white shirt, burgundy tie. Natural detailed skin, cinematic neutral soft broadcast lighting. Medium close-up, same camera distance and framing as input 2: head and upper body, sitting at a low dark desk. The anchor straightens his tie with an awkward \"nothing happened\" look. IMPORTANT: a PLAIN uniform medium-gray background, no studio, buildings or scenery. This is a photographic foreground source for later transparent matting. Show ONLY the man, the desk edge and the props the action needs. No animals, no cats. Large clearly legible head/upper body, safe framing, hands and props fully inside the frame, no clipping. Exact small branding «Лузбет» allowed on a relevant prop, no other lettering. Realistic hands with five fingers, realistic objects, no cartoon, no caricature, no watermark. Frame 1 progress: hands approach burgundy tie knot, awkward neutral smile looking into camera. Use only the necessary props. Remove mug, notebook and pen from input 2 unless required by this action.",
+        "matte": "tools/gag-masks/tie-adjust/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/tie-adjust/01.ppm",
+        "output": "assets/gags/tie-adjust/01.webp",
+        "quality": 80,
+        "bytes": 55104
+      },
+      {
+        "id": "tie-adjust",
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-425aebad-6cd4-49f7-b939-9a51d85a327e.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 2 of 4 of this motion: straightens his tie with an awkward \"nothing happened\" look. Progress: nudges tie knot slightly upward. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-d16fef08-f4d5-4ea8-9d5f-824457856af2.png",
+        "matte": "tools/gag-masks/tie-adjust/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/tie-adjust/02.ppm",
+        "output": "assets/gags/tie-adjust/02.webp",
+        "quality": 80,
+        "bytes": 55032
+      },
+      {
+        "id": "tie-adjust",
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-73925214-484b-4e24-964b-dfd62deb8ccf.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 3 of 4 of this motion: straightens his tie with an awkward \"nothing happened\" look. Progress: straightens tie knot to center, awkward raised eyebrow. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-d16fef08-f4d5-4ea8-9d5f-824457856af2.png",
+        "matte": "tools/gag-masks/tie-adjust/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/tie-adjust/03.ppm",
+        "output": "assets/gags/tie-adjust/03.webp",
+        "quality": 80,
+        "bytes": 54912
+      },
+      {
+        "id": "tie-adjust",
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-449a4673-199a-4d7c-a850-5e76de44289c.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 4 of 4 of this motion: straightens his tie with an awkward \"nothing happened\" look. Progress: hands rest low on desk, composed awkward nothing-happened expression. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-d16fef08-f4d5-4ea8-9d5f-824457856af2.png",
+        "matte": "tools/gag-masks/tie-adjust/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/tie-adjust/04.ppm",
+        "output": "assets/gags/tie-adjust/04.webp",
+        "quality": 80,
+        "bytes": 54886
+      }
+    ],
+    "preview": "assets/previews/gags/tie-adjust.gif",
+    "generationTool": "built-in image_gen",
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; regions defined in tools/gag-matte.mjs"
+  },
+  {
+    "id": "yawn",
+    "count": 4,
+    "fps": 4,
+    "loop": false,
+    "when": [
+      "gap"
+    ],
+    "action": "big yawn, covering mouth with a fist",
+    "progress": [
+      "loose fist already in front of partly opened mouth",
+      "big yawn behind fist, eyes gently closed",
+      "yawn begins ending, eyes reopen, fist remains",
+      "right hand rests on desk, sleepy expression"
+    ],
+    "seconds": 6,
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "qualityFallback": "4 frames at 4 fps: generated edits changed face/body details; fixed keyframe regions retained during finalization.",
+    "frames": [
+      {
+        "id": "yawn",
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-4570a611-e0b0-4880-ad96-3c2fac448bf3.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. The same adult man from the identity reference, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural skin. No slimming, beautifying or new facial features. Create ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, the first frame of a short animation. Navy suit, white shirt, burgundy tie. Natural detailed skin, cinematic neutral soft broadcast lighting. Medium close-up, same camera distance and framing as input 2: head and upper body, sitting at a low dark desk. The anchor big yawn, covering mouth with a fist. IMPORTANT: a PLAIN uniform medium-gray background, no studio, buildings or scenery. This is a photographic foreground source for later transparent matting. Show ONLY the man, the desk edge and the props the action needs. No animals, no cats. Large clearly legible head/upper body, safe framing, hands and props fully inside the frame, no clipping. Exact small branding «Лузбет» allowed on a relevant prop, no other lettering. Realistic hands with five fingers, realistic objects, no cartoon, no caricature, no watermark. Frame 1 progress: eyes slightly sleepy, right hand beginning to lift from desk toward mouth. Use only the necessary props. Remove mug, notebook and pen from input 2 unless required by this action.",
+        "matte": "tools/gag-masks/yawn/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/yawn/01.ppm",
+        "output": "assets/gags/yawn/01.webp",
+        "quality": 80,
+        "bytes": 54074
+      },
+      {
+        "id": "yawn",
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-b4751fad-929b-4427-bea6-720cf82e4ee5.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 2 of 4 of this motion: big yawn, covering mouth with a fist. Progress: big yawn behind fist, eyes gently closed. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-4570a611-e0b0-4880-ad96-3c2fac448bf3.png",
+        "matte": "tools/gag-masks/yawn/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/yawn/02.ppm",
+        "output": "assets/gags/yawn/02.webp",
+        "quality": 80,
+        "bytes": 54086
+      },
+      {
+        "id": "yawn",
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-01381d8b-5361-4e65-a296-57ea34347079.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, background, suit, body position, head size and face identity — pixel-aligned with the input. Change ONLY the hands, props and facial expression to show frame 3 of 4 of this motion: big yawn, covering mouth with a fist. Progress: yawn begins ending, eyes reopen, fist remains. Plain medium-gray background, photorealistic, realistic hands, no animals, no cats, no new objects, no text. No head or torso movement, no recrop, no change to head angle. Hands and all props fully inside frame, five fingers per hand. ",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-4570a611-e0b0-4880-ad96-3c2fac448bf3.png",
+        "matte": "tools/gag-masks/yawn/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/yawn/03.ppm",
+        "output": "assets/gags/yawn/03.webp",
+        "quality": 80,
+        "bytes": 51030
+      },
+      {
+        "id": "yawn",
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-0cbf6c32-eba1-4c2d-a0e1-dc9517dc92e3.png",
+        "prompt": "Edit this image. Keep EXACTLY the same camera, framing, lighting, plain gray background, suit, head size, head angle and face identity, pixel-aligned. This is the FINAL resting frame AFTER the yawn has ENDED. Change ONLY right arm, hand, mouth and eyes: right arm now lowered with right hand resting naturally on desk, both hands resting low on desk, mouth CLOSED, eyes open with sleepy expression. There is NO fist near the face. Remove the raised hand from in front of mouth and restore the natural closed-mouth beard and face behind it. Keep torso, shoulders and head absolutely motionless. No animals, no cats, no props, no text, realistic five-finger hands.",
+        "parent": "/Users/moreman32/.codex/generated_images/01a22bdd-730c-7cd0-930c-e0354d5df4cc/exec-4570a611-e0b0-4880-ad96-3c2fac448bf3.png",
+        "matte": "tools/gag-masks/yawn/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-host-gags/tv/.cache/gags/yawn/04.ppm",
+        "output": "assets/gags/yawn/04.webp",
+        "quality": 80,
+        "bytes": 56448
+      }
+    ],
+    "preview": "assets/previews/gags/yawn.gif",
+    "generationTool": "built-in image_gen",
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; regions defined in tools/gag-matte.mjs"
+  }
+]
