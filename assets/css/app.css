@@ -1000,3 +1000,44 @@ body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-sp
 .egg-buh-bar span{flex:1}
 .egg-buh-x{background:#e8e8e8;border:1px solid #888;color:#222;width:26px;height:22px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.hdr .logo.egg-wiggle{animation:none}}
+
+/* ---------- Вылеты и супер редкие события ---------- */
+.lb-loose{z-index:96}
+.lb-trail{position:fixed;left:0;top:0;z-index:95;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(242,193,78,.55),rgba(242,193,78,0) 70%);animation:lb-trail .65s ease-out forwards}
+@keyframes lb-trail{to{opacity:0;scale:.3}}
+.rare-fx{position:fixed;inset:0;z-index:97;pointer-events:none}
+.rare-over{position:absolute;z-index:97;pointer-events:none;overflow:hidden;border-radius:6px}
+.funnyEvent.rare .rare-title{display:block;font-size:18px;margin:4px 0 2px;color:var(--gold-2)}
+.funnyEvent.rare .inner{border:2px solid var(--gold-2);box-shadow:0 0 0 4px rgba(242,193,78,.15),0 18px 40px rgba(0,0,0,.55)}
+.rare-crack-wrap{animation:rare-shake .35s ease}
+.rare-crack{position:absolute;inset:0;width:100%;height:100%}
+.rare-crack path{fill:none;stroke:rgba(235,245,255,.85);stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 0 2px rgba(0,0,0,.9));stroke-dasharray:3000;stroke-dashoffset:3000;animation:rare-draw .5s ease-out forwards,rare-fade 1s ease-in 5s forwards}
+.rare-ball-hit{position:absolute;width:34px;height:34px;border-radius:50%;background:#fbf8f1;box-shadow:0 4px 12px rgba(0,0,0,.6),inset -5px -5px 7px rgba(0,0,0,.25);animation:rare-fade 1s ease-in 5s forwards}
+@keyframes rare-draw{to{stroke-dashoffset:0}}
+@keyframes rare-fade{to{opacity:0}}
+@keyframes rare-shake{0%,100%{transform:none}25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-4px)}75%{transform:translate(-3px,2px)}}
+.rare-rocket{position:fixed;inset:auto;width:80px;height:80px;font-size:68px;line-height:80px;text-align:center;animation:rare-launch 2.6s cubic-bezier(.5,0,.9,.4) forwards}
+@keyframes rare-launch{0%{transform:rotate(-45deg) scale(1)}15%{transform:translate(-4px,4px) rotate(-45deg) scale(1.1)}100%{transform:translate(0,-120vh) rotate(-45deg) scale(.4)}}
+.rare-sat{position:fixed;inset:auto;top:90px;left:-80px;font-size:54px;animation:rare-orbit 6.8s linear forwards}
+@keyframes rare-orbit{to{transform:translateX(calc(100vw + 160px)) rotate(25deg)}}
+.rare-smoke{background:rgba(8,10,16,.78);display:grid;place-items:center;animation:rare-in .4s ease}
+.rare-note{display:flex;flex-direction:column;gap:4px;padding:16px 20px;background:#fdf6dc;color:#2b2b2b;transform:rotate(-3deg);box-shadow:0 10px 24px rgba(0,0,0,.5);font:15px/1.35 "Comic Sans MS","Segoe Print",cursive}
+.rare-note b{font-size:20px}
+.rare-edge{display:grid;place-items:center;background:rgba(8,10,16,.55);animation:rare-in .3s ease}
+.rare-edge-die{font-size:110px;transform:rotate(45deg);animation:rare-wobble 1.1s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+.rare-edge-cap{position:absolute;bottom:14%;font:900 13px var(--f-mono);letter-spacing:.3em;color:var(--gold-2);border:2px solid var(--gold-2);padding:6px 10px;transform:rotate(-4deg)}
+@keyframes rare-wobble{0%,100%{transform:rotate(41deg)}50%{transform:rotate(49deg)}}
+.rare-walk{background:rgba(8,10,16,.25)}
+.rare-walker{position:absolute;bottom:18%;left:-120px;font-size:58px;white-space:nowrap}
+.rare-walk.go .rare-walker{animation:rare-walk 5.6s linear forwards}
+@keyframes rare-walk{0%{transform:translateX(0)}10%,14%{transform:translateX(40%) translateY(-6px)}100%{transform:translateX(calc(100% + 1200px))}}
+.rare-receipt-wrap{display:flex;justify-content:center}
+.rare-receipt{display:flex;flex-direction:column;gap:3px;width:230px;padding:14px 16px 18px;background:#fbfbf6;color:#222;font:13px/1.35 var(--f-mono);box-shadow:0 12px 26px rgba(0,0,0,.55);transform:translateY(-110%);animation:rare-print 1.6s steps(12) .2s forwards;clip-path:polygon(0 0,100% 0,100% 96%,90% 100%,80% 96%,70% 100%,60% 96%,50% 100%,40% 96%,30% 100%,20% 96%,10% 100%,0 96%)}
+.rare-receipt b{text-align:center}.rare-receipt small{text-align:center;margin-top:6px}
+@keyframes rare-print{to{transform:translateY(8px)}}
+.rare-horse{inset:auto;top:42%;right:-110px;font-size:80px;animation:rare-gallop 5.8s linear forwards}
+@keyframes rare-gallop{0%{transform:translateX(0)}100%{transform:translateX(calc(-100vw - 220px))}}
+@keyframes rare-in{from{opacity:0}}
+.egg-rare-head{margin-top:8px}
+@media (prefers-reduced-motion:reduce){.lb-trail,.rare-fx,.rare-over{display:none}}
+.funnyEvent.rare .inner{display:block;max-width:420px}.funnyEvent.rare .inner p{margin-top:6px}

@@ -1,6 +1,6 @@
 // Пасхалки конторы. Без денег, только слава: журнал находок хранится в этом браузере и виден в профиле.
 // 1) SQL в любом поле ввода; 2) семь кликов по логотипу → «Отдел жалоб»; 3) код Konami → «режим главбуха».
-import { h } from "./ui.js?v=2.4.2";
+import { h } from "./ui.js?v=2.4.3";
 
 const KEY = "lb-eggs";
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
@@ -13,6 +13,19 @@ export const EGGS = [
   ["complaint", "Профессиональный жалобщик", "Подал жалобу в отдел жалоб"],
   ["buh", "Заместитель главбуха", "Вспомнил секретный код"],
 ];
+export const RARE = [
+  ["roulette", "Шарик пробил экран"], ["crash", "Ракета вышла на орбиту"], ["bj", "Дилер ушёл на перекур"],
+  ["dice", "Кубик встал на ребро"], ["mines", "Сапёр вынес бомбу"], ["slots", "Автомат выдал чек"],
+  ["plinko", "Шариковый дождь"], ["hl", "Колода взорвалась"], ["horse", "Лошадь перепутала направление"],
+];
+const RARE_KEY = "lb-rare-seen";
+export function rareSeen() { try { const ids = RARE.map(([id]) => id); return JSON.parse(localStorage.getItem(RARE_KEY) || "[]").filter((x) => ids.includes(x)); } catch { return []; } }
+export function recordRare(id) {
+  const list = rareSeen();
+  if (list.includes(id)) return false;
+  try { localStorage.setItem(RARE_KEY, JSON.stringify([...list, id])); } catch { /* приватный режим */ }
+  return true;
+}
 export function eggsFound() { const ids = EGGS.map(([id]) => id); return read().filter((x) => ids.includes(x)); }
 
 let toast = () => {}, modal = null;
@@ -131,5 +144,10 @@ export function eggsCard() {
     h("p", { class: "muted egg-small" }, "Контора спрятала несколько секретов. Подсказки не выдаются, взятки не принимаются."),
     h("ul", { class: "egg-list" }, EGGS.map(([id, name, how]) => got.includes(id)
       ? h("li", { class: "got" }, h("b", {}, "🥚 " + name), h("span", { class: "muted" }, how))
-      : h("li", {}, h("b", {}, "❔ ???"), h("span", { class: "muted" }, "Ещё не найдено")))));
+      : h("li", {}, h("b", {}, "❔ ???"), h("span", { class: "muted" }, "Ещё не найдено")))),
+    h("div", { class: "row between egg-rare-head" }, h("h3", {}, "Журнал редкостей"), h("b", { class: "num" }, rareSeen().length + " из " + RARE.length)),
+    h("p", { class: "muted egg-small" }, "Событие случается примерно раз на 500 раундов. Увидеть все девять — задача на всю зиму."),
+    h("ul", { class: "egg-list" }, RARE.map(([id, name]) => rareSeen().includes(id)
+      ? h("li", { class: "got" }, h("b", {}, "✨ " + name))
+      : h("li", {}, h("b", {}, "❔ ???")))));
 }

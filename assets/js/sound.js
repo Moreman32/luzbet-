@@ -1,5 +1,5 @@
 // Tiny synthesized sound manager (no audio files, no autoplay before user interaction).
-import { store } from "./ui.js?v=2.4.2";
+import { store } from "./ui.js?v=2.4.3";
 
 let ctx = null;
 const state = { muted: store.get("muted", false), volume: store.get("volume", 0.5) };
@@ -40,6 +40,8 @@ export const sfx = {
   loss: () => tone({ f: 220, t: 0.25, type: "sine", g: 0.08, slide: -80 }),
   cash: () => { tone({ f: 988, t: 0.08, type: "square", g: 0.05 }); tone({ f: 1319, t: 0.2, type: "square", g: 0.05, at: 0.08 }); },
   error: () => tone({ f: 180, t: 0.12, type: "sawtooth", g: 0.05 }),
+  bonk: () => { tone({ f: 330 + Math.random() * 120, t: 0.07, type: "triangle", g: 0.06, slide: -120 }); noise(0.03, 0.05); },
+  crack: () => { noise(0.35, 0.25); tone({ f: 90, t: 0.3, type: "sawtooth", g: 0.08, slide: -40 }); },
 };
 export const soundSettings = {
   get: () => ({ ...state }),

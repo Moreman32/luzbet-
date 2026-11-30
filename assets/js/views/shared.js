@@ -1,18 +1,21 @@
-import { h, fmt, reducedMotion } from "../ui.js?v=2.4.2";
-import { meme } from "../memes.js?v=2.4.2";
+import { h, fmt, reducedMotion } from "../ui.js?v=2.4.3";
+import { meme } from "../memes.js?v=2.4.3";
+import { sfx } from "../sound.js?v=2.4.3";
+import { maybeRare } from "../rare.js?v=2.4.3";
 
 const BIG_WIN_IMAGES = ["assets/img/big-win.png", "assets/img/big-win1.png", "assets/img/big-win2.png"];
 const GAME_EMOJI = { roulette: "🎡", bj: "🃏", dice: "🎲", mines: "💣", crash: "🚀", slots: "🎰", plinko: "🔵", horse: "🐎", hl: "🔮" };
 // Games where the rare event also spawns a real object that escapes onto the whole page — not just
-// the small note card. roulette/slots/horse already have their own bespoke escape gags wired by hand
-// (looseBall from the wheel, reel glitch, race quirks), so they're intentionally left out here.
+// the small note card. Roulette has its own escape (looseBall from the wheel, see roulette.js).
 const ESCAPE_MAP = {
   bj: { selector: ".bj-table", content: "🃏", className: "lb-emoji" },
   dice: { selector: ".dice-stage", content: "🎲", className: "lb-emoji" },
   crash: { selector: ".gk-stage", content: "🚀", className: "lb-emoji" },
   mines: { selector: ".gk-stage", content: "💣", className: "lb-emoji" },
-  plinko: { selector: ".gk-stage", className: "pl-loose-ball" },
+  plinko: { selector: ".gk-stage", className: "pl-loose-ball", size: 34 },
   hl: { selector: ".hl-table", content: "🃏", className: "lb-emoji" },
+  slots: { selector: ".sl-stage", content: "🍒", className: "lb-emoji" },
+  horse: { selector: ".hr-stage", content: "🐎", className: "lb-emoji" },
 };
 
 // Rare (≈4% per round), purely cosmetic flourish shown after the real result is already credited —
@@ -21,6 +24,7 @@ const ESCAPE_MAP = {
 // from any game unconditionally. For games in ESCAPE_MAP it also sends a real object bouncing
 // across the whole page (see looseObject) — actual out-of-the-ordinary behavior, not just a toast.
 export function maybeFunnyEvent(game, net) {
+  try { if (maybeRare(game, net)) return; } catch { /* редкость — украшение */ }
   if (!net || Math.random() >= 0.04) return;
   const kind = net > 0 ? "rareWin" : "rareLoss";
   const line = meme(`${game}.${kind}`);
@@ -60,30 +64,41 @@ export function bigWin(amount) {
 // around the WHOLE page — not just the game card — for a couple of seconds, then fades. Fire-and-
 // forget: it never blocks or delays the real game animation, and it plays no part in the actual
 // result, which is already decided server-side by the time this is called.
-export function looseObject(originEl, { content = "", className = "", size = 26 } = {}) {
+export function looseObject(originEl, { content = "", className = "", size = 64, duration = 4000, trail = true } = {}) {
   if (reducedMotion() || !originEl) return;
   const r = originEl.getBoundingClientRect();
   const el = document.createElement("div");
   el.className = "lb-loose " + className;
-  if (content) { el.textContent = content; el.style.fontSize = size + "px"; }
+  el.style.width = el.style.height = size + "px";
+  if (content) { el.textContent = content; el.style.fontSize = Math.round(size * 0.85) + "px"; }
   document.body.appendChild(el);
   const half = size / 2;
-  let x = r.left + r.width / 2, y = r.top + r.height / 2;
-  let vx = (Math.random() * 2 - 1) * 10, vy = -(Math.random() * 5 + 9);
-  const gravity = 0.55, bounce = 0.68, t0 = performance.now(), duration = 2300;
+  let x = r.left + r.width / 2, y = r.top + Math.min(r.height / 2, innerHeight / 2);
+  let vx = (Math.random() < 0.5 ? -1 : 1) * (7 + Math.random() * 7), vy = -(Math.random() * 5 + 13);
+  const gravity = 0.55, bounce = 0.72, t0 = performance.now();
+  let n = 0, lastBonk = 0;
+  const bonk = (now) => { if (now - lastBonk > 140) { lastBonk = now; try { sfx.bonk(); } catch { /* звук — украшение */ } } };
   function frame(now) {
     vy += gravity; x += vx; y += vy;
     const w = window.innerWidth, hgt = window.innerHeight, remaining = duration - (now - t0);
-    if (x < half) { x = half; vx = Math.abs(vx) * bounce; } else if (x > w - half) { x = w - half; vx = -Math.abs(vx) * bounce; }
-    if (y > hgt - half) { y = hgt - half; vy = -Math.abs(vy) * bounce; if (remaining > 250 && Math.abs(vy) < 3) vy = -(6 + Math.random() * 4); }
-    el.style.transform = `translate(${x - half}px, ${y - half}px) rotate(${x * 3}deg)`;
+    if (x < half) { x = half; vx = Math.abs(vx) * bounce; bonk(now); } else if (x > w - half) { x = w - half; vx = -Math.abs(vx) * bounce; bonk(now); }
+    if (y > hgt - half) { y = hgt - half; vy = -Math.abs(vy) * bounce; bonk(now); if (remaining > 400 && Math.abs(vy) < 4) vy = -(9 + Math.random() * 5); }
+    el.style.transform = `translate(${x - half}px, ${y - half}px) rotate(${x * 2}deg)`;
+    if (trail && n++ % 2 === 0) {
+      const t = document.createElement("i");
+      t.className = "lb-trail";
+      t.style.width = t.style.height = Math.max(8, size * 0.35) + "px";
+      t.style.transform = `translate(${x - size * 0.175}px, ${y - size * 0.175}px)`;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 650);
+    }
     if (remaining > 0) requestAnimationFrame(frame);
     else { el.classList.add("fade"); setTimeout(() => el.remove(), 300); }
   }
   requestAnimationFrame(frame);
 }
 // Roulette's own ball uses a dedicated round style rather than an emoji; thin wrapper kept for its call site.
-export function looseBall(originEl) { looseObject(originEl, { className: "rl-loose-ball", size: 14 }); }
+export function looseBall(originEl) { looseObject(originEl, { className: "rl-loose-ball", size: 34 }); }
 
 const SUITS = ["♠", "♥", "♦", "♣"];
 const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
