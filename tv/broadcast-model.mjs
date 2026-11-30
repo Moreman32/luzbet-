@@ -5,7 +5,7 @@ export function dashboardPosition(frame,serverNow,seconds=180){
  const start=Date.parse(frame.segment_started_at||frame.started_at);
  return (frame.page||0)+Math.max(0,Math.floor((serverNow-start+(frame.page_offset||0)*1000)/(seconds*1000)));
 }
-export function validFrame(f){return f&&typeof f.id==='string'&&['dashboard','news','breaking','special','replay'].includes(f.kind)&&Number.isFinite(Date.parse(f.ends_at))&&Number.isFinite(Date.parse(f.started_at))&&(!['news','breaking','special'].includes(f.kind)||(typeof f.script?.headline==='string'&&f.script.headline.length<=90&&typeof f.script.body==='string'&&f.script.body.length<=520))}
+export function validFrame(f){return f&&typeof f.id==='string'&&['dashboard','news','breaking','special','replay'].includes(f.kind)&&Number.isFinite(Date.parse(f.ends_at))&&Number.isFinite(Date.parse(f.started_at))&&(!['news','breaking','special'].includes(f.kind)||(typeof f.script?.headline==='string'&&f.script.headline.length<=(f.kind==='news'?65:90)&&typeof f.script.body==='string'&&f.script.body.length<=(f.kind==='news'?250:520)))}
 export function hostState(now,{introUntil=0,blinkAt=Infinity,reactionUntil=0,reduced=false}={}){
  if(reduced)return 'idle';if(now>=blinkAt&&now<blinkAt+180)return 'blink';
  if(now<introUntil)return ['talk','idle','talkWide','talk'][Math.floor(now/240)%4];
