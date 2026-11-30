@@ -1,10 +1,11 @@
-import { rpc, logout, sb } from "../api.js?v=2.4.1";
-import { h, clear, fmt, toast, actionButton } from "../ui.js?v=2.4.1";
-import { soundSettings, sfx } from "../sound.js?v=2.4.1";
-import { passwordChangeDialog } from "../app.js?v=2.4.1";
-import { mfaCard, mfaStatus } from "./mfa.js?v=2.4.1";
-import { sessionAwards } from "../memes.js?v=2.4.1";
-import { nyActive, mandarins, mandarinRank, mandarinPrize } from "../newyear.js?v=2.4.1";
+import { rpc, logout, sb } from "../api.js?v=2.4.2";
+import { h, clear, fmt, toast, actionButton } from "../ui.js?v=2.4.2";
+import { soundSettings, sfx } from "../sound.js?v=2.4.2";
+import { passwordChangeDialog } from "../app.js?v=2.4.2";
+import { mfaCard, mfaStatus } from "./mfa.js?v=2.4.2";
+import { sessionAwards } from "../memes.js?v=2.4.2";
+import { eggsCard } from "../eggs.js?v=2.4.2";
+import { nyActive, mandarins, mandarinRank, mandarinPrize } from "../newyear.js?v=2.4.2";
 
 const ROLE = { player: "Игрок", moderator: "Модератор", admin: "Администратор", owner: "Владелец" };
 
@@ -32,6 +33,7 @@ export async function mount(root, { app }) {
     h("div", { class: "game-head" }, h("div", {}, h("div", { class: "eyebrow" }, ROLE[me.role] || me.role), h("h1", {}, me.displayName)),
       h("div", { class: "spacer" }), h("span", { class: "badge gold" }, "@" + me.username)),
     nyActive() ? yearCertificate(me) : null,
+    eggsCard(),
     h("div", { class: "grid", style: { gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" } },
       h("div", { class: "card stack" },
         h("div", { class: "eyebrow" }, "Личное дело подозреваемого"),

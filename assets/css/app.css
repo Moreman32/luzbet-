@@ -982,3 +982,21 @@ select.input { appearance: auto; }
 .ng1-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 10px; font-size: 12px; color: #6b5d43; font-style: italic; }
 @media (max-width: 640px) { .ng1-head { flex-direction: column; } .ng1-row { flex-wrap: wrap; } .ng1-row i { display: none; } .ng1-row b { margin-left: auto; } .ny-order { padding: 20px 18px; } }
 @media (prefers-reduced-motion: reduce) { .ny-mandarin-find { animation: none; } }
+
+/* ---------- Пасхалки ---------- */
+@keyframes egg-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.hdr .logo.egg-wiggle{animation:egg-wiggle .35s ease}
+.egg-complaint-head small{display:block;font:800 9px var(--f-mono);letter-spacing:.14em;color:var(--gold-3)}
+.egg-complaint textarea{resize:vertical;min-height:70px}
+.egg-small{font-size:12px}
+.egg-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.egg-list li{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border:1px dashed rgba(190,119,48,.25);border-radius:4px}
+.egg-list li.got{border-style:solid;background:rgba(190,119,48,.06)}
+body.egg-buh>:not(.egg-buh-bar):not(.toasts):not(.modal-bg){filter:grayscale(1) contrast(1.05)}
+body.egg-buh{font-family:Tahoma,"MS Sans Serif",Verdana,sans-serif}
+body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-spacing:0!important}
+.egg-buh-bar{position:fixed;left:0;right:0;bottom:0;z-index:9999;display:flex;gap:12px;align-items:center;padding:8px 14px;background:#fbed9e;color:#222;border-top:2px solid #d4b94a;font:13px Tahoma,Verdana,sans-serif}
+.egg-buh-bar b{color:#b30000}
+.egg-buh-bar span{flex:1}
+.egg-buh-x{background:#e8e8e8;border:1px solid #888;color:#222;width:26px;height:22px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.hdr .logo.egg-wiggle{animation:none}}
