@@ -43,3 +43,9 @@ body.panel{margin:0;background:#0a1322;color:#e9eff7;font-family:Inter,Arial,san
 .p-form{display:flex;flex-direction:column;gap:12px}
 details summary{cursor:pointer;color:#9fb0c5}
 @media(max-width:900px){.p-grid{grid-template-columns:1fr}.p-top{flex-direction:column;align-items:flex-start}}
+.p-people{display:flex;flex-direction:column;gap:8px;max-height:560px;overflow:auto}
+.p-person{display:grid;grid-template-columns:210px minmax(0,1fr) auto;gap:10px;align-items:center}
+.p-person .p-check{padding-bottom:0}
+.p-joke .p-row{margin-top:6px}
+@media(max-width:900px){.p-person{grid-template-columns:1fr}}
+.p-card.wide{grid-column:1/-1}
