@@ -1,11 +1,13 @@
 // API layer. The browser is untrusted: it only sends intents; every number that matters comes back from the DB.
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=2.4.0";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=2.4.1";
 
 export const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "luzbet2-auth" },
 });
 
 const MESSAGES = {
+  not_season: "Мандарины ещё не завезли: сезон открывается 1 декабря.",
+  too_fast: "Слишком быстро. Склад принимает мандарины не чаще одного раза в 15 секунд.",
   invalid_credentials: "Неверный логин или пароль.",
   too_many_attempts: "Слишком много попыток. Отдел безопасности предлагает выдохнуть 15 минут.",
   service_unavailable: "Касса временно недоступна. Попробуйте чуть позже.",

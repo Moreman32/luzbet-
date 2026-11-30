@@ -1,10 +1,10 @@
-import { rpc, logout, sb } from "../api.js?v=2.4.0";
-import { h, clear, fmt, toast, actionButton } from "../ui.js?v=2.4.0";
-import { soundSettings, sfx } from "../sound.js?v=2.4.0";
-import { passwordChangeDialog } from "../app.js?v=2.4.0";
-import { mfaCard, mfaStatus } from "./mfa.js?v=2.4.0";
-import { sessionAwards } from "../memes.js?v=2.4.0";
-import { nyActive, mandarins, mandarinRank } from "../newyear.js?v=2.4.0";
+import { rpc, logout, sb } from "../api.js?v=2.4.1";
+import { h, clear, fmt, toast, actionButton } from "../ui.js?v=2.4.1";
+import { soundSettings, sfx } from "../sound.js?v=2.4.1";
+import { passwordChangeDialog } from "../app.js?v=2.4.1";
+import { mfaCard, mfaStatus } from "./mfa.js?v=2.4.1";
+import { sessionAwards } from "../memes.js?v=2.4.1";
+import { nyActive, mandarins, mandarinRank, mandarinPrize } from "../newyear.js?v=2.4.1";
 
 const ROLE = { player: "Игрок", moderator: "Модератор", admin: "Администратор", owner: "Владелец" };
 
@@ -111,7 +111,8 @@ function yearCertificate(me) {
         worst && worst.n < 0 ? line("Самый поучительный раунд", "−" + fmt(-worst.n) + " ЛК · " + NAMES[worst.g], "loss") : null,
         fav ? line("Любимая игра", NAMES[fav[0]] + " · " + fmt(fav[1]) + " раунд.") : null,
         day ? line("Самый азартный день", new Date(day[0]).toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) + " · " + fmt(day[1]) + " раунд.") : null,
-        line("Мандаринов найдено", mc + " из 12" + (rank ? " · " + rank : ""))),
+        line("Мандаринов найдено", mc + " из 12" + (rank ? " · " + rank : "")),
+        mandarinPrize() ? line("Мандариновая премия", "+" + fmt(mandarinPrize().prize) + " ЛК · " + mandarinPrize().place + "-е место", "win") : null),
       h("div", { class: "ng1-verdict" },
         h("small", {}, "Решение комиссии"),
         h("b", {}, verdictTitle(rows.length, net) + (fav ? ". " + FAV[fav[0]] + "." : ""))),
