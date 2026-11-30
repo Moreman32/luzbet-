@@ -1,28 +1,29 @@
-import { sb, rpc, login, logout, ApiError } from "./api.js?v=2.3.8";
-import { h, clear, icon, fmt, toast, modal, actionButton } from "./ui.js?v=2.3.8";
-import { meme, lines } from "./memes.js?v=2.3.8";
-import { supportButton } from "./support.js?v=2.3.8";
-import { switcher, howTo, GAMES } from "./views/game-kit.js?v=2.3.8";
-import { sfx } from "./sound.js?v=2.3.8";
+import { sb, rpc, login, logout, ApiError } from "./api.js?v=2.4.0";
+import { h, clear, icon, fmt, toast, modal, actionButton } from "./ui.js?v=2.4.0";
+import { meme, lines } from "./memes.js?v=2.4.0";
+import { supportButton } from "./support.js?v=2.4.0";
+import { switcher, howTo, GAMES } from "./views/game-kit.js?v=2.4.0";
+import { decorateShell, nyActive, NY_TICKER } from "./newyear.js?v=2.4.0";
+import { sfx } from "./sound.js?v=2.4.0";
 
 const VIEWS = {
-  lobby: () => import("./views/lobby.js?v=2.3.8"),
-  roulette: () => import("./views/roulette.js?v=2.3.8"),
-  blackjack: () => import("./views/blackjack.js?v=2.3.8"),
-  slots: () => import("./views/slots.js?v=2.3.8"),
-  crash: () => import("./views/crash.js?v=2.3.8"),
-  dice: () => import("./views/dice.js?v=2.3.8"),
-  mines: () => import("./views/mines.js?v=2.3.8"),
-  higher_lower: () => import("./views/higher-lower.js?v=2.3.8"),
-  plinko: () => import("./views/plinko.js?v=2.3.8"),
-  horse: () => import("./views/horse.js?v=2.3.8"),
-  rating: () => import("./views/rating.js?v=2.3.8"),
-  line: () => import("./views/line.js?v=2.3.8"),
-  office: () => import("./views/office.js?v=2.3.8"),
-  history: () => import("./views/history.js?v=2.3.8"),
-  fairness: () => import("./views/fairness.js?v=2.3.8"),
-  profile: () => import("./views/profile.js?v=2.3.8"),
-  admin: () => import("./views/admin.js?v=2.3.8"),
+  lobby: () => import("./views/lobby.js?v=2.4.0"),
+  roulette: () => import("./views/roulette.js?v=2.4.0"),
+  blackjack: () => import("./views/blackjack.js?v=2.4.0"),
+  slots: () => import("./views/slots.js?v=2.4.0"),
+  crash: () => import("./views/crash.js?v=2.4.0"),
+  dice: () => import("./views/dice.js?v=2.4.0"),
+  mines: () => import("./views/mines.js?v=2.4.0"),
+  higher_lower: () => import("./views/higher-lower.js?v=2.4.0"),
+  plinko: () => import("./views/plinko.js?v=2.4.0"),
+  horse: () => import("./views/horse.js?v=2.4.0"),
+  rating: () => import("./views/rating.js?v=2.4.0"),
+  line: () => import("./views/line.js?v=2.4.0"),
+  office: () => import("./views/office.js?v=2.4.0"),
+  history: () => import("./views/history.js?v=2.4.0"),
+  fairness: () => import("./views/fairness.js?v=2.4.0"),
+  profile: () => import("./views/profile.js?v=2.4.0"),
+  admin: () => import("./views/admin.js?v=2.4.0"),
 };
 const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", businka: "slots", businka_slots: "slots" };
 const GAME_ROUTES = new Set(["roulette", "blackjack", "slots", "crash", "dice", "mines", "higher_lower", "plinko", "horse"]);
@@ -76,9 +77,10 @@ function shell(active) {
   const tabs = [["lobby","Игры","grid"],["line","Линия","trophy"],["rating","Рейтинг","history"],["office","Контора","office"],["profile","Профиль","user"]].map(([k, label, ic]) =>
     h("a", { href: "#/" + k, class: cur === k ? "active" : null }, icon(ic), label));
   const main = h("main", { class: "page", id: "main" });
-  const tick = lines("office.ticker").sort(() => Math.random() - 0.5).slice(0, 12);   // cosmetic order only
+  const tick = [...(nyActive() ? NY_TICKER : []), ...lines("office.ticker")].sort(() => Math.random() - 0.5).slice(0, 12);   // cosmetic order only
   const ticker = h("div", { class: "ticker", "aria-hidden": "true" }, h("div", { class: "ticker-track" }, [...tick, ...tick].map((t) => h("span", {}, t))));
   clear(app.root, header, ticker, main, h("nav", { class: "tabbar", "aria-label": "Меню" }, tabs), supportButton(app));
+  try { decorateShell(header); } catch (e) { console.warn("ny", e); }
   return main;
 }
 

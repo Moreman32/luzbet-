@@ -1,9 +1,9 @@
 // Shared building blocks for game views. Cosmetic + transport only: every number that matters comes from the server.
-import { rpc, sb, ApiError } from "../api.js?v=2.3.8";
-import { h, clear, fmt, signed, toast, store, newKey, sleep } from "../ui.js?v=2.3.8";
-import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.3.8";
-import { sfx } from "../sound.js?v=2.3.8";
-import { bigWin, maybeFunnyEvent } from "./shared.js?v=2.3.8";
+import { rpc, sb, ApiError } from "../api.js?v=2.4.0";
+import { h, clear, fmt, signed, toast, store, newKey, sleep } from "../ui.js?v=2.4.0";
+import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.4.0";
+import { sfx } from "../sound.js?v=2.4.0";
+import { bigWin, maybeFunnyEvent } from "./shared.js?v=2.4.0";
 
 export const GAMES = [
   { slug: "roulette", route: "roulette", name: "Рулетка", short: "Рулетка", emoji: "🎡", tag: "97,3%", desc: "Один ноль, 37 чисел и бесконечная вера в красное." },
@@ -97,6 +97,16 @@ export function settle(app, round, { ctx, vars = {}, award = null, memeEl = null
   return { net, line, ctx: useCtx };
 }
 
+// Пломба честности после каждого раунда: отпечаток секрета, показанный ДО ставки, и ссылка на проверку.
+export function fairBadge(round) {
+  if (!round?.id || !round?.serverSeedHash) return null;
+  return h("a", { class: "fair-badge", href: "#/fairness/verify?round=" + round.id,
+    title: "Исход раунда был зафиксирован до вашей ставки: казино показало отпечаток секрета заранее. Нажмите, чтобы пересчитать раунд самостоятельно." },
+    h("span", { class: "fair-seal", "aria-hidden": "true" }, "✓"),
+    h("span", {}, "Честно · пломба ", h("code", {}, String(round.serverSeedHash).slice(0, 8)), " · раунд №" + (Number(round.nonce) + 1)),
+    h("b", {}, "проверить →"));
+}
+
 // Big, unambiguous verdict: headline + net result + one line explaining WHY.
 export function resultTag(round, why = "") {
   const net = round.payout - round.bet;
@@ -106,7 +116,8 @@ export function resultTag(round, why = "") {
     h("span", { class: "gk-verdict" }, head),
     h("b", { class: "num" }, (net === 0 ? "0" : signed(net)) + " ЛК"),
     h("small", { class: "muted" }, `ставка ${fmt(round.bet)} · вернулось ${fmt(round.payout)}`),
-    why ? h("span", { class: "gk-why" }, why) : null);
+    why ? h("span", { class: "gk-why" }, why) : null,
+    fairBadge(round));
 }
 
 // Brief coloured pulse on the game stage so the outcome is visible even at a glance.

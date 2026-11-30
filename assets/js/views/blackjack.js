@@ -1,8 +1,9 @@
-import { rpc, sb, ApiError } from "../api.js?v=2.3.8";
-import { h, clear, fmt, signed, toast, store, newKey } from "../ui.js?v=2.3.8";
-import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.3.8";
-import { sfx } from "../sound.js?v=2.3.8";
-import { cardEl, bigWin, maybeFunnyEvent } from "./shared.js?v=2.3.8";
+import { rpc, sb, ApiError } from "../api.js?v=2.4.0";
+import { h, clear, fmt, signed, toast, store, newKey } from "../ui.js?v=2.4.0";
+import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.4.0";
+import { sfx } from "../sound.js?v=2.4.0";
+import { cardEl, bigWin, maybeFunnyEvent } from "./shared.js?v=2.4.0";
+import { fairBadge } from "./game-kit.js?v=2.4.0";
 
 const CHIPS = [1, 5, 25, 100, 500, 1000];
 const RESULT = { win: "Выигрыш", lose: "Проигрыш", push: "Ничья", bust: "Перебор", blackjack: "Блэкджек" };
@@ -94,7 +95,7 @@ export async function mount(root, { app }) {
     clear(outcome, h("div", {}, h("div", { class: "gk-verdict " + (net > 0 ? "win" : net < 0 ? "loss" : "push") }, net > 0 ? "ВЫИГРЫШ" : net < 0 ? "ПРОИГРЫШ" : "ПРИ СВОИХ"),
       h("div", { class: ["big", net > 0 ? "win" : net < 0 ? "loss" : ""] }, (net === 0 ? "0" : signed(net)) + " ЛК"),
       h("div", { class: "muted", style: { fontSize: "13px" } }, `Ставка ${fmt(r.bet)} · выплата ${fmt(r.payout)}`),
-      h("ul", { class: "bj-explain" }, explain.map((t) => h("li", {}, t)))));
+      h("ul", { class: "bj-explain" }, explain.map((t) => h("li", {}, t))), fairBadge(r)));
     outcome.classList.remove("gk-flash-win", "gk-flash-loss"); void outcome.offsetWidth; if (net) outcome.classList.add(net > 0 ? "gk-flash-win" : "gk-flash-loss");
     const res = st.hands.map((x) => x.result);
     let ctx = outcomeContext({ bet: r.bet, payout: r.payout });
