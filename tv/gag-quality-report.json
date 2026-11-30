@@ -1,0 +1,108 @@
+{
+  "gags": [
+    {
+      "id": "money-fan",
+      "frames": 4,
+      "fps": 4,
+      "maxFrameBytes": 74366,
+      "fixedTopStrip": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "spinner",
+      "frames": 4,
+      "fps": 4,
+      "maxFrameBytes": 61758,
+      "fixedTopStrip": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "cards-shuffle",
+      "frames": 4,
+      "fps": 4,
+      "maxFrameBytes": 68056,
+      "fixedTopStrip": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "dice-throw",
+      "frames": 4,
+      "fps": 4,
+      "maxFrameBytes": 67252,
+      "fixedTopStrip": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "chips-stack",
+      "frames": 4,
+      "fps": 4,
+      "maxFrameBytes": 79580,
+      "fixedTopStrip": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "coffee-sip",
+      "frames": 4,
+      "fps": 4,
+      "maxFrameBytes": 58496,
+      "fixedTopStrip": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "watch-check",
+      "frames": 4,
+      "fps": 4,
+      "maxFrameBytes": 57962,
+      "fixedTopStrip": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "champagne",
+      "frames": 4,
+      "fps": 4,
+      "maxFrameBytes": 70374,
+      "fixedTopStrip": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "calculator-tears",
+      "frames": 4,
+      "fps": 4,
+      "maxFrameBytes": 67434,
+      "fixedTopStrip": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "tie-adjust",
+      "frames": 4,
+      "fps": 4,
+      "maxFrameBytes": 55104,
+      "fixedTopStrip": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "yawn",
+      "frames": 4,
+      "fps": 4,
+      "maxFrameBytes": 56448,
+      "fixedTopStrip": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    }
+  ],
+  "totalFrames": 44,
+  "totalWebpBytes": 2772146,
+  "browser": "gags.html: all 11 new gags rendered over studio, zero .bad warnings",
+  "generation": "Built-in image_gen; subsequent frames edit the key, no animals",
+  "fallback": "4 frames at 4 fps to limit edit drift; fixed regions copied from key"
+}

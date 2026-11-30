@@ -142,5 +142,175 @@
     "talk": "assets/host/disappointed-talk.webp",
     "talkWide": "assets/host/disappointed-talk-wide.webp",
     "blink": "assets/host/disappointed-blink.webp"
-  }
+  },
+  "gags": [
+    {
+      "id": "money-fan",
+      "frames": [
+        "assets/gags/money-fan/01.webp",
+        "assets/gags/money-fan/02.webp",
+        "assets/gags/money-fan/03.webp",
+        "assets/gags/money-fan/04.webp"
+      ],
+      "fps": 4,
+      "seconds": 6,
+      "loop": true,
+      "when": [
+        "hold",
+        "win"
+      ]
+    },
+    {
+      "id": "spinner",
+      "frames": [
+        "assets/gags/spinner/01.webp",
+        "assets/gags/spinner/02.webp",
+        "assets/gags/spinner/03.webp",
+        "assets/gags/spinner/04.webp"
+      ],
+      "fps": 4,
+      "seconds": 6,
+      "loop": true,
+      "when": [
+        "hold",
+        "gap"
+      ]
+    },
+    {
+      "id": "cards-shuffle",
+      "frames": [
+        "assets/gags/cards-shuffle/01.webp",
+        "assets/gags/cards-shuffle/02.webp",
+        "assets/gags/cards-shuffle/03.webp",
+        "assets/gags/cards-shuffle/04.webp"
+      ],
+      "fps": 4,
+      "seconds": 6,
+      "loop": true,
+      "when": [
+        "hold",
+        "gap"
+      ]
+    },
+    {
+      "id": "dice-throw",
+      "frames": [
+        "assets/gags/dice-throw/01.webp",
+        "assets/gags/dice-throw/02.webp",
+        "assets/gags/dice-throw/03.webp",
+        "assets/gags/dice-throw/04.webp"
+      ],
+      "fps": 4,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "hold"
+      ]
+    },
+    {
+      "id": "chips-stack",
+      "frames": [
+        "assets/gags/chips-stack/01.webp",
+        "assets/gags/chips-stack/02.webp",
+        "assets/gags/chips-stack/03.webp",
+        "assets/gags/chips-stack/04.webp"
+      ],
+      "fps": 4,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "gap"
+      ]
+    },
+    {
+      "id": "coffee-sip",
+      "frames": [
+        "assets/gags/coffee-sip/01.webp",
+        "assets/gags/coffee-sip/02.webp",
+        "assets/gags/coffee-sip/03.webp",
+        "assets/gags/coffee-sip/04.webp"
+      ],
+      "fps": 4,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "gap"
+      ]
+    },
+    {
+      "id": "watch-check",
+      "frames": [
+        "assets/gags/watch-check/01.webp",
+        "assets/gags/watch-check/02.webp",
+        "assets/gags/watch-check/03.webp",
+        "assets/gags/watch-check/04.webp"
+      ],
+      "fps": 4,
+      "seconds": 6,
+      "loop": true,
+      "when": [
+        "gap"
+      ]
+    },
+    {
+      "id": "champagne",
+      "frames": [
+        "assets/gags/champagne/01.webp",
+        "assets/gags/champagne/02.webp",
+        "assets/gags/champagne/03.webp",
+        "assets/gags/champagne/04.webp"
+      ],
+      "fps": 4,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "win"
+      ]
+    },
+    {
+      "id": "calculator-tears",
+      "frames": [
+        "assets/gags/calculator-tears/01.webp",
+        "assets/gags/calculator-tears/02.webp",
+        "assets/gags/calculator-tears/03.webp",
+        "assets/gags/calculator-tears/04.webp"
+      ],
+      "fps": 4,
+      "seconds": 6,
+      "loop": true,
+      "when": [
+        "loss"
+      ]
+    },
+    {
+      "id": "tie-adjust",
+      "frames": [
+        "assets/gags/tie-adjust/01.webp",
+        "assets/gags/tie-adjust/02.webp",
+        "assets/gags/tie-adjust/03.webp",
+        "assets/gags/tie-adjust/04.webp"
+      ],
+      "fps": 4,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "hold"
+      ]
+    },
+    {
+      "id": "yawn",
+      "frames": [
+        "assets/gags/yawn/01.webp",
+        "assets/gags/yawn/02.webp",
+        "assets/gags/yawn/03.webp",
+        "assets/gags/yawn/04.webp"
+      ],
+      "fps": 4,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "gap"
+      ]
+    }
+  ]
 }
