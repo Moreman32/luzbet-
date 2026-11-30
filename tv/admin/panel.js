@@ -6,6 +6,7 @@ import { SUPABASE_URL, SUPABASE_KEY } from "../../assets/js/config.js?v=2.3.8";
 
 const root = document.getElementById("root");
 const ERR = {
+  traits_too_long: "Черты — не длиннее 300 символов.",
   password_too_short: "Пароль телевизора — минимум 6 символов.",
   mfa_required: "Подтвердите второй фактор.",
   forbidden: "Нужна роль администратора LuzBet.",
@@ -189,23 +190,42 @@ function render() {
     h("div", { class: "p-row" }, label("Пароль телевизора (вход на /tv/?office=private)", tvPass), setPass));
 
   // ── Шутки
+  const KINDS = { anekdot: "анекдот", office: "нелепость", colleague: "про коллегу", library: "из библиотеки" };
+  const rateBtn = (j, v, label) => h("button", { class: "btn sm" + (j.rating === v ? " primary" : ""), title: v > 0 ? "Смешно — брать за образец" : "Не смешно — убрать и так не писать",
+    onclick: (e) => act(e.currentTarget, async () => { await api("rate", { id: j.id, rating: j.rating === v ? 0 : v }); return api("status"); }, v > 0 ? "Запомнили как образец." : "Учтём.") }, label);
   const jokes = h("section", { class: "p-card" },
     h("h2", {}, "Шутки"),
-    h("p", { class: "p-hint" }, "В очереди от нейросети: " + st.stock.ai + ". Если очередь пуста, ведущий берёт одну из " + st.stock.library + " авторских шуток."),
+    h("p", { class: "p-hint" }, "В очереди от нейросети: " + st.stock.ai + ". 👍 — шутка станет образцом для следующих, 👎 — уберётся из очереди и так писать не будут."),
     h("div", { class: "p-jokes" }, st.jokes.map((j) => h("div", { class: "p-joke " + j.status },
-      h("small", {}, (j.status === "ready" ? "В очереди" : "Показана " + fmtTime(j.aired_at)) + " · «" + j.show_title + "»" + (j.source === "library" ? " · из библиотеки" : "")),
+      h("small", {}, (j.status === "ready" ? "В очереди" : "Показана " + fmtTime(j.aired_at)) + " · «" + j.show_title + "» · " + (KINDS[j.kind] || "")),
       h("b", {}, j.headline),
       ...j.parts.map((p, i) => h("p", {}, h("i", {}, i + 1 + "."), " " + p)),
-      j.status === "ready" ? h("button", { class: "btn sm", onclick: (e) => act(e.currentTarget, () => api("reject", { id: j.id }), "Шутка убрана.") }, "Убрать") : null))),
-    st.log.some((l) => !l.ok) ? h("details", {}, h("summary", {}, "Последние ошибки генерации"),
+      j.source === "ai" ? h("div", { class: "p-row" }, rateBtn(j, 1, "👍"), rateBtn(j, -1, "👎")) : null))),
+    st.log.some((l) => !l.ok) ? h("details", {}, h("summary", {}, "Последние отказы автопроверки"),
       st.log.filter((l) => !l.ok).map((l) => h("p", { class: "p-hint" }, fmtTime(l.at) + " — " + l.error))) : null);
+
+  // ── Ребята
+  const peopleBox = h("div", { class: "p-people" }, h("p", { class: "p-hint" }, "Загружаем список…"));
+  const people = h("section", { class: "p-card wide" },
+    h("h2", {}, "Ребята"),
+    h("p", { class: "p-hint" }, "Нейросеть шутит только про отмеченных и только про их черты (1–2 безобидные вещи, на которые человек сам согласен). Один человек — не чаще раза в сутки. Внешность, здоровье, семья и проигрыши — никогда."),
+    peopleBox);
+  void api("people").then(({ people: list }) => clear(peopleBox, list.map((pp) => {
+    const on = h("input", { type: "checkbox", checked: pp.enabled });
+    const traits = h("input", { class: "input", maxlength: 300, value: pp.traits, placeholder: "Например: вечно чинит репликацию в пятницу; не верит индексам" });
+    const save = h("button", { class: "btn sm", onclick: (e) => act(e.currentTarget, async () => {
+      if (on.checked && traits.value.trim().length < 3) throw Error("Для " + pp.name + " опишите черты, иначе шутить не о чем.");
+      await api("person_save", { id: pp.id, enabled: on.checked, traits: traits.value });
+    }, "Сохранено: " + pp.name) }, "Сохранить");
+    return h("div", { class: "p-person" }, h("label", { class: "p-check" }, on, " " + pp.name), traits, save);
+  }))).catch((e) => clear(peopleBox, h("p", { class: "p-error" }, e.message)));
 
   clear(root, h("main", { class: "p-main" },
     h("header", { class: "p-top" }, h("div", {}, h("div", { class: "p-eyebrow" }, "LUZBET TV"), h("h1", {}, "Пульт")),
       h("div", { class: "p-links" }, h("a", { href: "/tv/?office=private", target: "_blank" }, "Открыть эфир"), h("a", { href: "/#/admin" }, "Бэк-офис"),
         h("button", { class: "btn sm", onclick: () => void sb.auth.signOut({ scope: "local" }).then(() => loginForm()) }, "Выйти"))),
     h("p", { id: "p-note", class: "p-note" }),
-    h("div", { class: "p-grid" }, air, ai, cfg, jokes)));
+    h("div", { class: "p-grid" }, air, ai, cfg, jokes, people)));
 }
 
 void start();

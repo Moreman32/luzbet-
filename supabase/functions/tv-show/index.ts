@@ -6,39 +6,51 @@ import { corsHeaders, json, readJson, env } from "../_shared/http.ts";
 const PROGRAMS = ["news", "times", "finance", "science", "weather", "investigation", "court", "shopping", "awards", "sport", "evening"];
 const service = () => createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false, autoRefreshToken: false } });
 
-const SYSTEM = `Ты — главный автор юмористической телепередачи LuzBet TV. Её показывают на телевизоре в офисе отдела баз данных: DBA и бэкенд-разработчики (MySQL, хранимые процедуры, репликация мастер-мастер, InnoDB, блокировки, EXPLAIN, ClickHouse, Greenplum, PMM, Zabbix, дежурства, релизы, совещания, дедлайны). Ведущий — Стас: невозмутимый, сухой, саркастичный, сообщает абсурд с каменным лицом.
-Пиши по-русски. Смешно, умно, коротко, как хорошая сатирическая новость или стендап. Конкретная нелепость важнее общих слов. Без пошлости, мата, политики, реальных стран, политиков, компаний и реальных имён людей. Не упоминай кошек, котов и президента Бусинку. Не объясняй шутку, не морализируй, без канцелярита ради канцелярита и без бесконечных «министерств».
-Шутка показывается в три захода с паузой в шесть минут: 1) завязка — цепляет и понятна сама по себе; 2) развитие — абсурд нарастает; 3) панчлайн — неожиданный поворот, ради которого стоило ждать.
-Ответ — только JSON-объект без пояснений.`;
+const SYSTEM = `Ты — лучший автор шуток для офисного телевизора LuzBet TV. Зрители — DBA и бэкенд-разработчики (MySQL, хранимые процедуры, репликация мастер-мастер, InnoDB, дедлоки, EXPLAIN, индексы, бэкапы, ClickHouse, Greenplum, PMM, Zabbix, ночные дежурства, релизы, совещания, дедлайны). Ведущий — невозмутимый телеведущий, сообщает чушь с каменным лицом.
+Твоя цель — чтобы офис реально засмеялся вслух. Хорошая шутка: узнаваемая боль айтишника + неожиданный поворот в самом конце. Игра слов, абсурд, точная деталь — да. Канцелярит, «министерства», «ведомства», объяснение шутки, мораль — нет.
+Нельзя: политика, реальные страны и политики, реальные компании, пошлость, мат, кошки и коты, насмешки над внешностью, здоровьем, семьёй, деньгами или проигрышами людей.
+Каждая шутка показывается частями: ведущий говорит часть, текст висит 5 минут, потом пауза минута и следующая часть. Поэтому 2–3 части: первые — подводка, которая сама по себе интригует, последняя — панчлайн. Каждая часть — одно-два предложения, 30–150 символов.
+Ответ — только JSON без пояснений.`;
+
+const KIND: Record<string, string> = {
+  anekdot: `Тип: ПЕРЕДЕЛАННЫЙ АНЕКДОТ. Возьми известный классический русский анекдот (Штирлиц, Вовочка, «приходит мужик к врачу», Чапаев и Петька, армянское радио, «встречаются два…», «программист и жена», «сидят два…», поручик Ржевский без пошлости и т.п.) и переделай его в мир MySQL, баз данных и офиса так, чтобы сохранилась механика панчлайна. Узнаваемость оригинала — плюс. Все 5 вариантов — на основе РАЗНЫХ анекдотов.`,
+  office: `Тип: НЕЛЕПОСТЬ ИЗ ЖИЗНИ ОТДЕЛА. Бытовой абсурд, который каждый узнает: релиз в пятницу вечером, DELETE без WHERE, ALTER TABLE на проде, «у меня локально работает», совещание о совещании, бэкап, который никто не проверял, реплика отстала на 3 часа, дедлок в час ночи, джун и права root, «временный» костыль из 2016 года. Можно короткий диалог или новостную подачу. Все 5 вариантов — про разные ситуации.`,
+  colleague: `Тип: ПРО КОЛЛЕГУ. Герой — {NAME}. Он сам разрешил шутить только про это: {TRAITS}. Шути по-доброму и строго в рамках этих черт, так, чтобы ему самому было смешно и не обидно. Упоминай его по имени (как написано), других реальных людей не упоминай. Все 5 вариантов — разные.`,
+};
 
 function userPrompt(ctx: any) {
   const s = ctx.settings || {};
+  const kind = KIND[ctx.kind] || KIND.office;
   const lines = [
-    ctx.topic ? `Тема: «${ctx.topic.name}». Заготовка-идея (можно уйти от неё): ${ctx.topic.body}` : "Тема: свободная, из жизни отдела баз данных.",
-    ctx.style ? `Стиль юмора: ${ctx.style}.` : "",
-    ctx.guest ? `Можно (не обязательно) задействовать вымышленного героя: ${ctx.guest.name} — ${ctx.guest.body}` : "",
+    ctx.kind === "colleague" && ctx.person ? kind.replace("{NAME}", ctx.person.name).replace("{TRAITS}", ctx.person.traits) : kind,
+    ctx.kind === "office" && ctx.topic ? `Можно оттолкнуться от темы «${ctx.topic.name}», но не обязательно.` : "",
     s.style ? `Пожелание владельца эфира: ${String(s.style).slice(0, 500)}` : "",
-    ctx.recent?.length ? `Не повторяй эти недавние сюжеты: ${ctx.recent.slice(0, 25).join(" | ")}` : "",
-    `Формат ответа:
-{"show_title":"смешное название передачи, 2–4 слова, до 30 символов","program":"одно из: ${PROGRAMS.join(", ")} — под настроение шутки","headline":"заголовок новости до 60 символов","parts":["завязка 60–150 символов","развитие 60–150 символов","панчлайн 40–150 символов"]}
-Каждая часть — одно-два коротких предложения, без слов длиннее 30 букв.`,
+    ctx.liked?.length ? `Эти шутки зрителям понравились — ориентируйся на такой уровень и юмор (не повторяй их):\n${ctx.liked.map((j: any) => "— " + j.headline + ": " + j.parts.join(" / ")).join("\n")}` : "",
+    ctx.disliked?.length ? `Эти не понравились — так не надо: ${ctx.disliked.join(" | ")}` : "",
+    ctx.recent?.length ? `Уже были сюжеты (не повторяй): ${ctx.recent.slice(0, 30).join(" | ")}` : "",
+    `Напиши 5 РАЗНЫХ шуток. Формат ответа:
+{"jokes":[{"show_title":"смешное название передачи, 2–4 слова, до 30 символов","program":"одно из: ${PROGRAMS.join(", ")}","headline":"заголовок до 60 символов, не раскрывает панчлайн","parts":["подводка","развитие (можно без него)","панчлайн"]}, …]}
+Без слов длиннее 30 букв.`,
   ];
-  return lines.filter(Boolean).join("\n");
+  return lines.filter(Boolean).join("\n\n");
 }
 
-function parseJoke(text: string) {
+const EDITOR = `Ты — строгий редактор юмора офисного ТВ для команды DBA. Тебе дают пронумерованные шутки. Отсортируй их от самой смешной к самой слабой: от какой офис реально засмеётся вслух. Критерии: неожиданный панчлайн, узнаваемость для айтишников, нет натяжки и канцелярита, читается легко. Ответ — только JSON: {"order":[номера через запятую]}.`;
+
+function parseJokes(text: string) {
   const m = text.match(/\{[\s\S]*\}/);
   if (!m) throw Error("Модель вернула не JSON");
   const j = JSON.parse(m[0]);
-  return {
-    show_title: String(j.show_title || "").trim(),
-    program: PROGRAMS.includes(j.program) ? j.program : "news",
-    headline: String(j.headline || "").trim(),
-    parts: Array.isArray(j.parts) ? j.parts.map((x: unknown) => String(x).trim()).filter(Boolean).slice(0, 3) : [],
-  };
+  const list = Array.isArray(j.jokes) ? j.jokes : [j];
+  return list.slice(0, 6).map((x: any) => ({
+    show_title: String(x.show_title || "").trim(),
+    program: PROGRAMS.includes(x.program) ? x.program : "news",
+    headline: String(x.headline || "").trim(),
+    parts: Array.isArray(x.parts) ? x.parts.map((y: unknown) => String(y).trim()).filter(Boolean).slice(0, 3) : [],
+  }));
 }
 
-async function callModel(s: any, system: string, user: string) {
+async function callModel(s: any, system: string, user: string, maxTokens = 2600) {
   const key = Deno.env.get("TV_AI_OPENROUTER_KEY");
   if (!key) throw Error("Не задан ключ TV_AI_OPENROUTER_KEY");
   const r = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -47,8 +59,8 @@ async function callModel(s: any, system: string, user: string) {
     body: JSON.stringify({
       model: s.model,
       messages: [{ role: "system", content: system }, { role: "user", content: user }],
-      max_tokens: 900,
-      temperature: 1,
+      max_tokens: maxTokens,
+      temperature: system === EDITOR ? 0.2 : 1,
       response_format: { type: "json_object" },
       usage: { include: true },
       reasoning: { enabled: false },
@@ -64,34 +76,47 @@ async function callModel(s: any, system: string, user: string) {
   return { text: String(data.choices?.[0]?.message?.content || ""), cost };
 }
 
-// Одна попытка: контекст → модель → автопроверка в БД (лучше из двух вариантов при отказе).
+// Генерация: 5 вариантов → редактор сортирует → в очередь первый, прошедший автопроверку.
 async function generate(db: any) {
   const { data: ctx, error } = await db.rpc("svc_tv_show_context");
   if (error) throw Error("context_unavailable");
   const s = ctx.settings;
   if (Number(ctx.spent_today) >= Number(s.daily_budget)) return { ok: false, error: "Дневной бюджет исчерпан" };
-  let res: any = { ok: false, error: "не запускалось" };
-  for (let attempt = 0; attempt < 2; attempt++) {
-    let call;
-    try {
-      call = await callModel(s, SYSTEM, userPrompt(ctx) + (attempt ? `\nПредыдущий вариант отклонён: ${res.error}. Исправь.` : ""));
-    } catch (e) {
-      await db.rpc("svc_tv_show_fail", { p_model: s.model, p_cost: 0, p_error: String((e as Error).message) });
-      return { ok: false, error: String((e as Error).message) };
-    }
-    let joke;
-    try {
-      joke = parseJoke(call.text);
-    } catch (e) {
-      await db.rpc("svc_tv_show_fail", { p_model: s.model, p_cost: call.cost, p_error: String((e as Error).message) });
-      res = { ok: false, error: String((e as Error).message) };
-      continue;
-    }
-    const ing = await db.rpc("svc_tv_show_ingest", { p: { ...joke, model: s.model, cost: call.cost } });
-    res = ing.error ? { ok: false, error: "Ошибка записи" } : { ...ing.data, joke };
-    if (res.ok) return res;
+  let cost = 0, jokes: any[] = [];
+  try {
+    const call = await callModel(s, SYSTEM, userPrompt(ctx));
+    cost += call.cost;
+    jokes = parseJokes(call.text).filter((j: any) => j.parts.length);
+    if (!jokes.length) throw Error("Пустой ответ модели");
+  } catch (e) {
+    await db.rpc("svc_tv_show_fail", { p_model: s.model, p_cost: cost, p_error: String((e as Error).message) });
+    return { ok: false, error: String((e as Error).message) };
   }
-  return res;
+  let order = jokes.map((_, i) => i);
+  if (jokes.length > 1) {
+    try {
+      const list = jokes.map((j, i) => `${i + 1}. ${j.headline}\n${j.parts.join("\n")}`).join("\n\n");
+      const ed = await callModel(s, EDITOR, list, 200);
+      cost += ed.cost;
+      const m = ed.text.match(/\{[\s\S]*\}/);
+      const ranked = (m ? JSON.parse(m[0]).order : []).map((n: unknown) => Number(n) - 1).filter((n: number) => Number.isInteger(n) && n >= 0 && n < jokes.length);
+      order = [...new Set([...ranked, ...order])];
+    } catch { /* без редактора — в исходном порядке */ }
+  }
+  let last: any = { ok: false, error: "нет вариантов" };
+  for (const [i, idx] of order.entries()) {
+    const joke = jokes[idx];
+    const ing = await db.rpc("svc_tv_show_ingest", { p: { ...joke, kind: ctx.kind, person_id: ctx.person?.id || null, model: s.model, cost: i === 0 ? cost : 0 } });
+    last = ing.error ? { ok: false, error: "Ошибка записи" } : { ...ing.data, joke: { ...joke, kind: ctx.kind } };
+    if (last.ok) return last;
+  }
+  return last;
+}
+
+async function withJokes(db: any, st: any) {
+  if (!st || !st.settings) return st;
+  const j = await db.rpc("rpc_tv_show_jokes");
+  return j.error ? st : { ...st, jokes: j.data };
 }
 
 const loginHits = new Map<string, { at: number; n: number }>();
@@ -171,7 +196,12 @@ Deno.serve(async (req) => {
     if (body.action === "test") {
       const r = await generate(db);
       const st = await caller.rpc("rpc_tv_show", { p_action: "status", p: {} });
-      return json(req, { result: r, status: st.data });
+      return json(req, { result: r, status: await withJokes(db, st.data) });
+    }
+    if (["rate", "people", "person_save"].includes(body.action)) {
+      const r2 = await caller.rpc("rpc_tv_show_v2", { p_action: body.action, p });
+      if (r2.error) return json(req, { error: r2.error.message.includes("traits_too_long") ? "traits_too_long" : "invalid_request" }, 400);
+      return json(req, body.action === "people" ? { people: r2.data } : r2.data);
     }
     if (body.action === "key_status") return json(req, { configured: !!Deno.env.get("TV_AI_OPENROUTER_KEY") });
     if (!["status", "save", "power", "show_now", "breaking_test", "reject", "tv_password"].includes(body.action)) return json(req, { error: "unknown_action" }, 400);
@@ -180,7 +210,7 @@ Deno.serve(async (req) => {
       const known = ["breaking_active", "no_rounds", "password_too_short", "forbidden", "mfa_required"].find((x) => r.error.message.includes(x));
       return json(req, { error: known || "invalid_request" }, known === "forbidden" || known === "mfa_required" ? 403 : 400);
     }
-    return json(req, r.data);
+    return json(req, await withJokes(db, r.data));
   } catch (e) {
     return json(req, { error: String((e as Error).message || "unavailable").slice(0, 200) }, 503);
   }
