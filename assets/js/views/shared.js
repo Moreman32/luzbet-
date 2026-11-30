@@ -1,5 +1,5 @@
-import { h, fmt, reducedMotion } from "../ui.js?v=2.4.1";
-import { meme } from "../memes.js?v=2.4.1";
+import { h, fmt, reducedMotion } from "../ui.js?v=2.4.2";
+import { meme } from "../memes.js?v=2.4.2";
 
 const BIG_WIN_IMAGES = ["assets/img/big-win.png", "assets/img/big-win1.png", "assets/img/big-win2.png"];
 const GAME_EMOJI = { roulette: "🎡", bj: "🃏", dice: "🎲", mines: "💣", crash: "🚀", slots: "🎰", plinko: "🔵", horse: "🐎", hl: "🔮" };
