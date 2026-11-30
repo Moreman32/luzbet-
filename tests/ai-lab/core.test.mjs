@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {mockScript,validateScript,parseScript,usageCost,buildMessages,maskSnapshot,RESOURCES} from '../../supabase/functions/_shared/tv-ai-core.mjs';
+import {mockScript,assembleScriptBody,validateScript,parseScript,usageCost,buildMessages,maskSnapshot,RESOURCES} from '../../supabase/functions/_shared/tv-ai-core.mjs';
 import {invokeProvider,endpointFor,configuration} from '../../supabase/functions/_shared/tv-ai-providers.mjs';
 const base=()=>({model:{provider:'mock',endpoint_key:'mock',model_id:'mock-v1',input_limit:64000,output_limit:1200,temperature:null,top_p:null,timeout_ms:1000,input_price:1,cached_price:.1,output_price:2},format:{data:{}},context:{audience:'public',employees:[],facts:[]},prompt:{body:'Системные правила',data:{}},topic:'Синтетический тест',humor:{},pseudonymize:true});
 test('mock successful response meets full script contract',async()=>{const s=base(),r=await invokeProvider(s,()=>''),j=parseScript(r.text);assert.equal(validateScript(j,s).valid,true);assert.equal(r.actual_cost,0);assert.equal(r.usage.reasoning_tokens,0)});
@@ -29,5 +29,11 @@ test('provider rejection preserves bounded HTTP diagnostics without credentials 
 });
 test('compact prompt preserves required fields and scalar schema literals without weakening validation',async()=>{
  const {SCRIPT_SCHEMA}=await import('../../supabase/functions/_shared/tv-ai-core.mjs');const s=base(),system=buildMessages(s).system,contract=JSON.parse(system.split('Схема:\n')[1].split('\n')[0]);
- assert.equal(contract.schema_version,1);assert.equal(contract.fiction,true);assert.deepEqual(Object.keys(contract).sort(),[...SCRIPT_SCHEMA.required].sort());assert.equal(validateScript(mockScript(s),s).valid,true);assert.equal(validateScript({...mockScript(s),schema_version:[1],fiction:[true]},s).valid,false);
+ assert.equal(contract.schema_version,1);assert.equal(contract.fiction,true);assert.deepEqual(Object.keys(contract).sort(),SCRIPT_SCHEMA.required.filter(k=>k!=='body').sort());assert.equal(validateScript(mockScript(s),s).valid,true);assert.equal(validateScript({...mockScript(s),schema_version:[1],fiction:[true]},s).valid,false);
+});
+
+test('server body joins segments exactly while preserving all validation failures',()=>{
+ const s=base(),draft=mockScript(s);delete draft.body;draft.segments=[{text:'Первая реплика.',fact_ids:[]},{text:'Вторая реплика.',fact_ids:[]}];
+ const result=assembleScriptBody(draft);assert.equal(result.body,'Первая реплика.\nВторая реплика.');assert.equal(validateScript(result,s).valid,true);assert.equal(draft.body,undefined);assert.equal(assembleScriptBody({...draft,body:'Старый дубль'}).body,result.body);
+ for(const patch of [{schema_version:2},{fiction:false},{segments:[{text:42,fact_ids:[]}]},{segments:[{text:'<script>alert(1)</script>',fact_ids:[]}]},{segments:[{text:'Текст',fact_ids:['unknown']}]},{segments:[]},{segments:[{text:'x'.repeat(2401),fact_ids:[]}]}])assert.equal(validateScript(assembleScriptBody({...draft,...patch}),s).valid,false);
 });

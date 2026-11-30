@@ -1,5 +1,5 @@
 import {qualityReport} from './tv-humor-core.mjs';
-import {parseScript,validateScript,usageCost} from './tv-ai-core.mjs';
+import {parseScript,assembleScriptBody,validateScript,usageCost} from './tv-ai-core.mjs';
 import {invokeProvider} from './tv-ai-providers.mjs';
 const getEnv=(name:string)=>Deno.env.get(name)||'';
 export async function executeAIExperiment(db:any,experiment_id:string){
@@ -10,7 +10,7 @@ export async function executeAIExperiment(db:any,experiment_id:string){
  try{
  const gate=await db.rpc('rpc_tv_editorial_dispatch_guard',{p:{id:j.id}});if(gate.error||gate.data!==true)throw Error('editorial_stopped');
  const r=await invokeProvider(j.snapshot,getEnv);let script=null,checks;
- try{script=parseScript(r.text);checks=validateScript(script,j.snapshot);if(j.snapshot.editorial_humor?.version===2){const quality=qualityReport(script,{reference:j.snapshot.quality_reference||''});checks={...checks,valid:checks.valid&&quality.valid,humor_quality:quality};}}catch{checks={valid:false,errors:['Провайдер вернул некорректный JSON']};}
+ try{script=assembleScriptBody(parseScript(r.text));checks=validateScript(script,j.snapshot);if(j.snapshot.editorial_humor?.version===2){const quality=qualityReport(script,{reference:j.snapshot.quality_reference||''});checks={...checks,valid:checks.valid&&quality.valid,humor_quality:quality};}}catch{checks={valid:false,errors:['Провайдер вернул некорректный JSON']};}
  if(!checks.valid)checks={...checks,rejected_response:String(r.text||'').slice(0,20000),response_truncated:String(r.text||'').length>20000};
  const mock=j.snapshot.model.provider==='mock';const known=mock||r.usage_known;
  finish={...finish,status:checks.valid?'succeeded':'invalid',script:checks.valid?script:null,checks,usage:r.usage,
