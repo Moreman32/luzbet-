@@ -6,6 +6,7 @@ import { SUPABASE_URL, SUPABASE_KEY } from "../../assets/js/config.js?v=2.3.8";
 
 const root = document.getElementById("root");
 const ERR = {
+  password_too_short: "Пароль телевизора — минимум 6 символов.",
   mfa_required: "Подтвердите второй фактор.",
   forbidden: "Нужна роль администратора LuzBet.",
   unauthorized: "Сессия истекла — войдите снова.",
@@ -173,6 +174,8 @@ function render() {
   const names = h("input", { type: "checkbox", checked: s.show_names });
   const style = h("textarea", { class: "input", rows: 2, maxlength: 500, placeholder: "Например: больше про репликацию и пятничные релизы, меньше про кофе" }, s.style);
   const autoShow = h("input", { type: "checkbox", checked: s.auto_show });
+  const tvPass = h("input", { class: "input", type: "text", minlength: 6, maxlength: 100, placeholder: s.tv_password_set ? "Пароль задан — введите новый, чтобы сменить" : "Придумайте пароль телевизора", autocomplete: "off" });
+  const setPass = h("button", { class: "btn", onclick: (e) => act(e.currentTarget, async () => { const r = await api("tv_password", { password: tvPass.value }); tvPass.value = ""; return r; }, "Пароль телевизора обновлён.") }, "Сменить пароль ТВ");
   const save = h("button", { class: "btn primary", onclick: (e) => act(e.currentTarget, () => api("save", {
     starts: Number(from.value), ends: Number(to.value), weekdays: days.map((d) => d.querySelector("input")).filter((x) => x.checked).map((x) => Number(x.value)),
     breaking_enabled: bEn.checked, breaking_min: Number(bMin.value), show_names: names.checked, style: style.value, auto_show: autoShow.checked,
@@ -182,7 +185,8 @@ function render() {
     h("div", { class: "p-row" }, h("label", { class: "p-check" }, autoShow, " Ведущий каждый час"), label("с", from), label("до (последний выпуск)", to), h("div", { class: "p-days" }, days)),
     h("div", { class: "p-row" }, h("label", { class: "p-check" }, bEn, " Breaking News"), label("от, ЛК", bMin, "|выплата − ставка| за раунд"), h("label", { class: "p-check" }, names, " Имена игроков (только /tv/?office=private)")),
     label("Пожелание к юмору", style),
-    h("div", { class: "p-row" }, save));
+    h("div", { class: "p-row" }, save),
+    h("div", { class: "p-row" }, label("Пароль телевизора (вход на /tv/?office=private)", tvPass), setPass));
 
   // ── Шутки
   const jokes = h("section", { class: "p-card" },

@@ -7,7 +7,7 @@ const PROGRAMS = ["news", "times", "finance", "science", "weather", "investigati
 const service = () => createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false, autoRefreshToken: false } });
 
 const SYSTEM = `Ты — главный автор юмористической телепередачи LuzBet TV. Её показывают на телевизоре в офисе отдела баз данных: DBA и бэкенд-разработчики (MySQL, хранимые процедуры, репликация мастер-мастер, InnoDB, блокировки, EXPLAIN, ClickHouse, Greenplum, PMM, Zabbix, дежурства, релизы, совещания, дедлайны). Ведущий — Стас: невозмутимый, сухой, саркастичный, сообщает абсурд с каменным лицом.
-Пиши по-русски. Смешно, умно, коротко, как хорошая сатирическая новость или стендап. Конкретная нелепость важнее общих слов. Без пошлости, мата, политики, реальных стран, политиков, компаний и реальных имён людей. Не объясняй шутку, не морализируй, без канцелярита ради канцелярита и без бесконечных «министерств».
+Пиши по-русски. Смешно, умно, коротко, как хорошая сатирическая новость или стендап. Конкретная нелепость важнее общих слов. Без пошлости, мата, политики, реальных стран, политиков, компаний и реальных имён людей. Не упоминай кошек, котов и президента Бусинку. Не объясняй шутку, не морализируй, без канцелярита ради канцелярита и без бесконечных «министерств».
 Шутка показывается в три захода с паузой в шесть минут: 1) завязка — цепляет и понятна сама по себе; 2) развитие — абсурд нарастает; 3) панчлайн — неожиданный поворот, ради которого стоило ждать.
 Ответ — только JSON-объект без пояснений.`;
 
@@ -94,6 +94,7 @@ async function generate(db: any) {
   return res;
 }
 
+const loginHits = new Map<string, { at: number; n: number }>();
 let catalog: { at: number; models: any[] } | null = null;
 async function models() {
   if (catalog && Date.now() - catalog.at < 6 * 3600e3) return catalog.models;
@@ -120,6 +121,22 @@ Deno.serve(async (req) => {
   if (!body || typeof body.action !== "string") return json(req, { error: "invalid_payload" }, 400);
   const p = body.payload && typeof body.payload === "object" ? body.payload : {};
   const db = service();
+
+  // Телевизор: вход по одному паролю → ограниченный токен устройства.
+  if (body.action === "tv_login") {
+    const ip = (req.headers.get("x-forwarded-for") || "?").split(",")[0].slice(0, 64);
+    const now = Date.now(), hit = loginHits.get(ip);
+    if (hit && now - hit.at < 600000 && hit.n >= 8) return json(req, { error: "too_many_attempts" }, 429);
+    const install = typeof p.installation_id === "string" && /^[0-9a-f-]{36}$/i.test(p.installation_id) ? p.installation_id : null;
+    const r = await db.rpc("svc_tv_password_login", { p_password: String(p.password || "").slice(0, 200), p_installation: install });
+    if (r.error) return json(req, { error: "unavailable" }, 503);
+    if (!r.data?.ok) {
+      loginHits.set(ip, hit && now - hit.at < 600000 ? { at: hit.at, n: hit.n + 1 } : { at: now, n: 1 });
+      if (loginHits.size > 5000) loginHits.clear();
+      return json(req, { error: r.data?.error || "invalid_password" }, r.data?.error === "too_many_attempts" ? 429 : 401);
+    }
+    return json(req, { token: r.data.token });
+  }
 
   // Cron: пополнение запаса.
   const worker = req.headers.get("x-tv-show-worker");
@@ -157,10 +174,10 @@ Deno.serve(async (req) => {
       return json(req, { result: r, status: st.data });
     }
     if (body.action === "key_status") return json(req, { configured: !!Deno.env.get("TV_AI_OPENROUTER_KEY") });
-    if (!["status", "save", "power", "show_now", "breaking_test", "reject"].includes(body.action)) return json(req, { error: "unknown_action" }, 400);
+    if (!["status", "save", "power", "show_now", "breaking_test", "reject", "tv_password"].includes(body.action)) return json(req, { error: "unknown_action" }, 400);
     const r = await caller.rpc("rpc_tv_show", { p_action: body.action, p });
     if (r.error) {
-      const known = ["breaking_active", "no_rounds", "forbidden", "mfa_required"].find((x) => r.error.message.includes(x));
+      const known = ["breaking_active", "no_rounds", "password_too_short", "forbidden", "mfa_required"].find((x) => r.error.message.includes(x));
       return json(req, { error: known || "invalid_request" }, known === "forbidden" || known === "mfa_required" ? 403 : 400);
     }
     return json(req, r.data);

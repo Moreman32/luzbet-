@@ -12,7 +12,7 @@ const ACCENTS = {
 };
 const TICKER_LINES = [
   "Все суммы — виртуальные ЛК",
-  "Президент Бусинка напоминает: корм — это тоже ликвидность",
+  "Бухгалтерия напоминает: обед — это тоже инвестиция",
   "Курс ЛК стабилен, как реплика после рестарта",
   "Синоптики обещают ясную погоду в кластере",
   "Бухгалтерия просит не стучать по телевизору",
@@ -25,7 +25,6 @@ const DEFAULT_GAGS = [
   { id: "phone", frames: ["assets/reactions/phone.webp"], seconds: 6, when: ["hold", "gap"] },
   { id: "thinking", frames: ["assets/reactions/thinking.webp"], seconds: 5, when: ["hold", "gap"] },
   { id: "reading", frames: ["assets/reactions/reading.webp"], seconds: 6, when: ["gap"] },
-  { id: "cat-assistant", frames: ["assets/reactions/cat-assistant.webp"], seconds: 7, when: ["gap", "hold"] },
   { id: "confused", frames: ["assets/reactions/confused.webp"], seconds: 5, when: ["hold", "loss"] },
   { id: "office-chaos", frames: ["assets/reactions/office-chaos.webp"], seconds: 5, when: ["gap"] },
   { id: "sleeping", frames: ["assets/reactions/sleeping.webp"], seconds: 6, when: ["gap"] },
@@ -38,7 +37,8 @@ let typedPart = -1, gapGagDone = -1, blinkAt = 0, office = false;
 
 export function configureShow(hostJson, nowFn, isOffice) {
   poses = hostJson || {};
-  if (Array.isArray(hostJson?.gags) && hostJson.gags.length) gags = hostJson.gags.filter(validGag).concat(DEFAULT_GAGS.filter((d) => !hostJson.gags.some((g) => g.id === d.id)));
+  // Временно без кошки: гэги с котом не показываются, даже если их добавят в host.json.
+  if (Array.isArray(hostJson?.gags) && hostJson.gags.length) gags = hostJson.gags.filter(validGag).filter((g) => !/cat|businka|kitten/.test(g.id + g.frames.join())).concat(DEFAULT_GAGS.filter((d) => !hostJson.gags.some((g) => g.id === d.id)));
   serverNow = nowFn || serverNow;
   office = !!isOffice;
 }

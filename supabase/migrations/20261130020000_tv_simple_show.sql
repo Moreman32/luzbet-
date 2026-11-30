@@ -61,6 +61,10 @@ create table if not exists public.tv_show_log (
 );
 create index if not exists tv_show_log_at on public.tv_show_log(at);
 
+alter table public.tv_show_settings add column if not exists tv_password_hash text;
+create table if not exists public.tv_show_login_attempts (at timestamptz not null default now(), ok boolean not null);
+alter table public.tv_show_login_attempts enable row level security;
+revoke all on public.tv_show_login_attempts from anon, authenticated;
 alter table public.tv_broadcast_history add column if not exists round_id uuid;
 alter table public.tv_broadcast_history add column if not exists joke_id uuid references public.tv_show_jokes(id) on delete set null;
 create index if not exists tv_broadcast_history_round on public.tv_broadcast_history(round_id) where round_id is not null;
@@ -97,7 +101,7 @@ language sql volatile set search_path = '' as $$
   select (case program
     when 'news'          then array['Новости с репликой','Вечерний SELECT','Час транзакций','Главное за коммит']
     when 'times'         then array['Обзор прессы LuzBet Times','Свежий номер','Газета без индекса']
-    when 'finance'       then array['Курс виртуального ЛК','Бюджет и мяу','Финансовое недоумение']
+    when 'finance'       then array['Курс виртуального ЛК','Бюджет без дна','Финансовое недоумение']
     when 'science'       then array['Наука и NULL','Академия бесполезных наук','Лаборатория абсурда']
     when 'weather'       then array['Прогноз нагрузки','Погода в кластере','Синоптик реплики']
     when 'investigation' then array['Следствие ведут индексы','Инспектор Запятая','Дело о пропавшем WHERE']
@@ -117,6 +121,12 @@ language sql immutable set search_path = '' as $$
     when 'evening' then 'evening' when 'breaking' then 'breaking-news' else 'news' end
 $$;
 
+-- Временно без кошки Бусинки и вообще кошек: ни в генерации, ни в библиотеке.
+create or replace function private.tv_show_has_cat(v text) returns boolean
+language sql immutable set search_path = '' as $$
+  select lower(coalesce(v, '')) ~ '(бусин|кошк|кошач|котик|котён|котен|котэ|мяу|мурр|рэгдол|регдол|(^|[^а-яё])кот(а|у|ом|е|ы|ов)?([^а-яё]|$))'
+$$;
+
 -- Берёт давно не показанный авторский резерв и превращает его в шутку из трёх частей.
 create or replace function private.tv_show_from_library() returns uuid
 language plpgsql security definer set search_path = '' as $$
@@ -124,6 +134,7 @@ declare n public.tv_universe_nodes; prog text; jid uuid;
 begin
   select x.* into n from public.tv_universe_nodes x
   where x.kind = 'lore' and x.data->>'editorial_kind' = 'fallback' and x.status = 'active' and x.approval = 'approved'
+    and not private.tv_show_has_cat(x.name || ' ' || coalesce(x.data::text, ''))
   order by (select max(j.created_at) from public.tv_show_jokes j where j.library_node = x.id) asc nulls first, random()
   limit 1;
   if n.id is null then return null; end if;
@@ -194,14 +205,14 @@ begin
   amount := replace(to_char(abs(net), 'FM999G999G999'), ',', ' ');
   quip := case when win then (array[
       'Бухгалтерия срочно ищет, куда это записать.',
-      'Президент Бусинка уже потребовала свою долю кормом.',
+      'Финансовый отдел срочно ищет валидол.',
       'Казино выражает глубокую обеспокоенность и пересчитывает фишки.',
       'Министерство финансового недоумения объявило минуту молчания.',
       'Аналитики строят по этому событию отдельный индекс.',
       'Касса LuzBet ушла пить валерьянку.'])[1 + floor(random() * 6)::int]
     else (array[
       'Виртуальные ЛК отправились в долгий отпуск. Обещали писать.',
-      'Касса LuzBet благодарит за щедрый вклад в фонд Бусинки.',
+      'Касса LuzBet благодарит за щедрый вклад в фонд развития кассы.',
       'Фишки покинули чат. Причины уточняются.',
       'Бухгалтерия выражает соболезнования и тихо открывает шампанское.',
       'Эксперты называют это смелой инвестицией в опыт.',
@@ -361,7 +372,7 @@ begin
     select * into ss from public.tv_show_settings where id;
     select * into c from public.tv_broadcast_channel where id;
     return jsonb_build_object(
-      'settings', to_jsonb(ss) - 'id',
+      'settings', (to_jsonb(ss) - 'id' - 'tv_password_hash') || jsonb_build_object('tv_password_set', ss.tv_password_hash is not null),
       'channel', jsonb_build_object('enabled', c.enabled, 'control', c.control, 'version', c.version,
         'current', case when c.current is null then null else jsonb_build_object('kind', c.current->>'kind', 'started_at', c.current->'started_at',
           'ends_at', c.current->'ends_at', 'title', c.current->'show'->>'title', 'headline', c.current->'show'->>'headline') end,
@@ -426,6 +437,10 @@ begin
   elsif p_action = 'reject' then
     update public.tv_show_jokes set status = 'rejected' where id = (p->>'id')::uuid and status = 'ready';
     return public.rpc_tv_show('status', '{}');
+  elsif p_action = 'tv_password' then
+    if length(coalesce(p->>'password', '')) < 6 then raise exception 'password_too_short'; end if;
+    update public.tv_show_settings set tv_password_hash = extensions.crypt(p->>'password', extensions.gen_salt('bf')), updated_at = now() where id;
+    return public.rpc_tv_show('status', '{}');
   elsif p_action = 'auth' then
     return jsonb_build_object('ok', true);
   end if;
@@ -437,12 +452,14 @@ end $$;
 create or replace function public.svc_tv_show_context() returns jsonb
 language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
-    'settings', (select to_jsonb(s) from public.tv_show_settings s where id),
+    'settings', (select to_jsonb(s) - 'tv_password_hash' from public.tv_show_settings s where id),
     'topic', (select jsonb_build_object('name', name, 'body', body) from public.tv_universe_nodes
-              where kind = 'lore' and data->>'editorial_kind' = 'topic' and status = 'active' order by random() limit 1),
+              where kind = 'lore' and data->>'editorial_kind' = 'topic' and status = 'active'
+                and not private.tv_show_has_cat(name || ' ' || coalesce(body, '')) order by random() limit 1),
     'style', (select name from public.tv_universe_nodes where kind = 'lore' and data->>'editorial_kind' = 'humor_style' and status = 'active' order by random() limit 1),
     'guest', (select jsonb_build_object('name', name, 'body', body) from public.tv_universe_nodes
-              where kind in ('character','organization') and status = 'active' and random() < 0.5 order by random() limit 1),
+              where kind in ('character','organization') and status = 'active' and random() < 0.5
+                and not private.tv_show_has_cat(name || ' ' || coalesce(body, '')) order by random() limit 1),
     'recent', (select coalesce(jsonb_agg(headline), '[]') from (select headline from public.tv_show_jokes where source = 'ai' order by created_at desc limit 25) x),
     'stock', (select count(*) from public.tv_show_jokes where status = 'ready' and source = 'ai'),
     'spent_today', (select coalesce(sum(cost), 0) from public.tv_show_log where at >= date_trunc('day', now() at time zone 'Asia/Nicosia') at time zone 'Asia/Nicosia'),
@@ -465,6 +482,7 @@ begin
   elsif cardinality(parts) < 1 or cardinality(parts) > 3 then err := 'Нужно 1–3 части';
   elsif exists(select 1 from unnest(parts) q where length(q) < 15 or length(q) > 170) then err := 'Каждая часть: 15–170 символов';
   elsif (title || ' ' || head || ' ' || array_to_string(parts, ' ')) ~ '[^[:space:]]{31}' then err := 'Слишком длинное слово';
+  elsif private.tv_show_has_cat(title || ' ' || head || ' ' || array_to_string(parts, ' ')) then err := 'Про кошек пока не шутим';
   elsif cardinality(private.tv_universe_detect_mentions(title || ' ' || head || ' ' || array_to_string(parts, ' '))) > 0 then err := 'Упомянут сотрудник';
   elsif exists(select 1 from public.tv_show_jokes j where j.status <> 'rejected' and j.created_at > now() - interval '60 days'
                and (j.normalized = norm or private.tv_universe_similarity(j.normalized, norm) >= 0.6)) then err := 'Повтор уже показанной шутки';
@@ -482,6 +500,34 @@ create or replace function public.svc_tv_show_fail(p_model text, p_cost numeric,
 language sql security definer set search_path = '' as $$
   insert into public.tv_show_log(ok, model, cost, error) values (false, left(p_model, 120), coalesce(p_cost, 0), left(p_error, 200))
 $$;
+
+
+-- Вход телевизора по одному паролю: обмен на ограниченный токен устройства (как у штатного подключения).
+create or replace function public.svc_tv_password_login(p_password text, p_installation uuid) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare h text; owner uuid; tok text;
+begin
+  if (select count(*) from public.tv_show_login_attempts where not ok and at > now() - interval '10 minutes') >= 10 then
+    return jsonb_build_object('ok', false, 'error', 'too_many_attempts');
+  end if;
+  select tv_password_hash into h from public.tv_show_settings where id;
+  if h is null or p_password is null or length(p_password) > 200 or extensions.crypt(p_password, h) <> h then
+    insert into public.tv_show_login_attempts(ok) values (false);
+    return jsonb_build_object('ok', false, 'error', 'invalid_password');
+  end if;
+  insert into public.tv_show_login_attempts(ok) values (true);
+  select coalesce(c.owner_id, (select id from public.profiles where role = 'owner' and status = 'active' order by created_at limit 1))
+    into owner from public.tv_broadcast_channel c where id;
+  if p_installation is not null then
+    update public.tv_broadcast_devices set revoked_at = now() where installation_id = p_installation and revoked_at is null and bound_user is null;
+  end if;
+  tok := encode(extensions.gen_random_bytes(32), 'hex');
+  insert into public.tv_broadcast_devices(name, token_hash, created_by, expires_at, installation_id)
+  values ('Телевизор (по паролю)', encode(extensions.digest(tok, 'sha256'), 'hex'), owner, now() + interval '3650 days', p_installation);
+  return jsonb_build_object('ok', true, 'token', tok);
+end $$;
+revoke all on function public.svc_tv_password_login(text, uuid) from public, anon, authenticated;
+grant execute on function public.svc_tv_password_login(text, uuid) to service_role;
 
 -- Cron: пополняет запас AI-шуток, только если он меньше цели и бюджет не исчерпан.
 create or replace function public.tv_show_cron() returns jsonb

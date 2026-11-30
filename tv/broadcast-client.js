@@ -1,4 +1,4 @@
-import { SUPABASE_URL, SUPABASE_KEY, officeRequested, deviceToken, forgetDevice, ensureOfficeConnection } from "./office-auth.js?v=4";
+import { SUPABASE_URL, SUPABASE_KEY, officeRequested, deviceToken, forgetDevice, ensureOfficeConnection } from "./office-auth.js?v=5";
 import { CLIENT_VERSION, validFrame, dashboardPosition, hostState, randomBetween, previewState } from "./broadcast-model.mjs?v=3";
 export async function broadcastRequest(action, payload = {}, token = deviceToken()) {
   const res = await fetch(SUPABASE_URL + "/functions/v1/tv-broadcast", {
