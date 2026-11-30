@@ -1,7 +1,8 @@
 // Новогоднее оформление «Советский Новый год»: гирлянда, ёлочные игрушки, снег, открытка в лобби.
 // Включается само с 1 декабря по 14 января. Чисто декоративное: pointer-events:none, игры и вёрстку не трогает.
 // Принудительно: ?ny=1 / ?ny=0 в адресе (запоминается). Снег отключается кнопкой ❄ в шапке.
-import { h } from "./ui.js?v=2.4.0";
+import { h } from "./ui.js?v=2.4.1";
+import { rpc } from "./api.js?v=2.4.1";
 
 const KEY = "lb-ny", SNOW_KEY = "lb-ny-snow";
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -160,7 +161,7 @@ export function showOrderOnce(modal) {
     h("p", { class: "ny-order-cmd" }, "ПРИКАЗЫВАЮ:"),
     h("ol", {},
       h("li", {}, "Считать декабрь месяцем повышенной праздничности. Грусть допускается только по служебной записке."),
-      h("li", {}, "Выдавать мандарины по одному в одни руки. Двенадцать мандаринов спрятаны в разделах конторы — найти и сдать на склад."),
+      h("li", {}, "Выдавать мандарины по одному в одни руки. Двенадцать мандаринов спрятаны в разделах конторы — найти и сдать на склад. За полный комплект — денежная премия и срочный выпуск LuzBet TV."),
       h("li", {}, "Слово «дедлайн» до 9 января заменить словом «куранты»."),
       h("li", {}, "Кассе не подкручивать исходы даже в честь праздника. Проверку возложить на каждого (раздел «Честность»)."),
       h("li", {}, "Контроль за исполнением приказа возложить на Деда Мороза (внештатно, без оплаты, но с подарками).")),
@@ -171,8 +172,8 @@ export function showOrderOnce(modal) {
     { onClose: () => write(ORDER_KEY, "1") });
 }
 
-// ---------- Мандарины: 12 штук по разделам, сбор — только в этом браузере ----------
-const MAND_KEY = "lb-ny-mandarins";
+// ---------- Мандарины: 12 штук по разделам. Учёт — на сервере (rpc_ny_mandarin), здесь только кэш ----------
+const MAND_KEY = "lb-ny-mandarins", MAND_WON_KEY = "lb-ny-mandarin-won";
 const MAND_ROUTES = ["lobby", "line", "rating", "history", "fairness", "office", "profile", "roulette", "blackjack", "slots", "crash", "dice"];
 const RANKS = [[1, "Стажёр по цитрусовым"], [3, "Младший инспектор мандаринов"], [6, "Старший кладовщик праздника"], [9, "Заведующий цитрусовым складом"], [12, "Главный мандариновый аудитор конторы"]];
 const FOUND_LINES = [
@@ -181,23 +182,53 @@ const FOUND_LINES = [
 ];
 export function mandarins() { try { return JSON.parse(read(MAND_KEY) || "[]").filter((x) => Number.isInteger(x)); } catch { return []; } }
 export function mandarinRank(n = mandarins().length) { return [...RANKS].reverse().find(([k]) => n >= k)?.[1] || null; }
-export function placeMandarin(view, main, toast) {
+function saveMandarins(st) {
+  if (Array.isArray(st?.spots)) write(MAND_KEY, JSON.stringify(st.spots));
+  if (st && "won" in st) write(MAND_WON_KEY, st.won ? JSON.stringify(st.won) : null);
+}
+// Сверяет кэш с сервером (вход, смена браузера). Ошибки молча: это украшение.
+export async function syncMandarins() {
+  if (!nyActive()) return;
+  try { saveMandarins(await rpc("rpc_ny_mandarins")); } catch { /* без связи живём на кэше */ }
+}
+export function mandarinPrize() { try { return JSON.parse(read(MAND_WON_KEY) || "null"); } catch { return null; } }
+const money = (n) => Number(n).toLocaleString("ru-RU").replace(/,/g, " ");
+
+export function placeMandarin(view, main, toast, app) {
   if (!nyActive() || !main) return;
   const id = MAND_ROUTES.indexOf(view);
   const got = mandarins();
-  if (id < 0 || got.includes(id) || Math.random() > 0.55) return;
+  if (id < 0 || got.includes(id) || got.length >= 12 || Math.random() > 0.55) return;
   const m = h("button", { class: "ny-mandarin-find", type: "button", title: "Что это там оранжевое?", "aria-label": "Спрятанный мандарин" });
   m.style.top = 30 + Math.random() * 55 + "%";
   m.style[Math.random() < 0.5 ? "left" : "right"] = 4 + Math.random() * 10 + "px";
-  m.addEventListener("click", () => {
-    const list = [...new Set([...mandarins(), id])];
-    write(MAND_KEY, JSON.stringify(list));
-    m.classList.add("taken");
-    setTimeout(() => m.remove(), 500);
-    const n = list.length, rank = RANKS.find(([k]) => k === n);
-    toast(`🍊 ${FOUND_LINES[Math.floor(Math.random() * FOUND_LINES.length)]} Собрано ${n} из 12.` + (rank ? ` Присвоено звание: «${rank[1]}».` : ""), "ok");
-    if (n === 12) burst(innerWidth / 2, innerHeight / 3, 70);
-  }, { once: true });
+  const drop = () => { m.classList.add("taken"); setTimeout(() => m.remove(), 500); };
+  m.addEventListener("click", async () => {
+    if (m.disabled) return;
+    m.disabled = true;
+    let st;
+    try { st = await rpc("rpc_ny_mandarin", { p_spot: id }); }
+    catch (e) {
+      saveMandarins(e?.extra);
+      if (e?.code === "too_fast") { drop(); return toast("🍊 Мандарин выскользнул: склад принимает не чаще одного раза в 15 секунд. Он ещё вернётся.", ""); }
+      if (e?.code === "not_season") { drop(); return toast("🍊 Мандарины ещё не завезли: сезон открывается 1 декабря.", ""); }
+      m.disabled = false;
+      return toast(e?.message || "Склад не отвечает. Мандарин подождёт.", "error");
+    }
+    saveMandarins(st);
+    drop();
+    const n = st.spots.length, rank = RANKS.find(([k]) => k === n);
+    if (st.awarded && st.won) {
+      if (Number.isFinite(Number(st.balance))) app?.setBalance?.(Number(st.balance));
+      toast(`🍊 Все 12 мандаринов! Премия ${money(st.won.prize)} ЛК зачислена на счёт` +
+        (st.won.place === 1 ? " — вы первый в конторе." : ` — вы ${st.won.place}-й в конторе.`) +
+        ` Звание: «${RANKS[RANKS.length - 1][1]}». Срочный выпуск LuzBet TV уже готовится.`, "ok");
+      burst(innerWidth * 0.3, innerHeight / 3, 70); setTimeout(() => burst(innerWidth * 0.7, innerHeight / 3, 70), 300);
+      return;
+    }
+    toast(`🍊 ${FOUND_LINES[Math.floor(Math.random() * FOUND_LINES.length)]} Собрано ${n} из 12.` + (rank ? ` Присвоено звание: «${rank[1]}».` : "") +
+      (n === 11 ? " Остался последний — за полный комплект положена премия." : ""), "ok");
+  });
   main.style.position ||= "relative";
   main.appendChild(m);
 }

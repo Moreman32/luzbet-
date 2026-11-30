@@ -222,6 +222,7 @@ function headlineFor(f) {
   if (f.kind !== "breaking") return s.headline;
   const name = office && f.office?.name ? String(f.office.name).slice(0, 40) : null;
   if (!name) return s.headline;
+  if (s.mandarins) return name + ": 12 из 12 мандаринов! +" + s.amount + " ЛК";
   return name + ": " + (s.win ? "+" : "−") + s.amount + " ЛК";
 }
 const rand = (a, b) => a + Math.random() * (b - a);

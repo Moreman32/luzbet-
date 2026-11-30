@@ -1,5 +1,5 @@
-import { rpc } from "../api.js?v=2.4.0";
-import { h, fmt, signed } from "../ui.js?v=2.4.0";
+import { rpc } from "../api.js?v=2.4.1";
+import { h, fmt, signed } from "../ui.js?v=2.4.1";
 
 const medals = ["🥇","🥈","🥉"];
 function playerRow(p, i) {
