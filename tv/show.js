@@ -148,6 +148,8 @@ export function dashboardIntro(f) {
 
 // ── Отрисовка кадра ─────────────────────────────────────────────────────────
 export async function renderShow(f) {
+  // Офисный экран: в срочной новости вместо «Игрок» — имя героя.
+  if (office && f.kind === "breaking" && Array.isArray(f.office?.parts) && f.office.parts.length) f = { ...f, show: { ...f.show, parts: f.office.parts } };
   frame = f;
   const s = f.show, breaking = f.kind === "breaking";
   const pose = s.pose || "desk";
