@@ -1,12 +1,12 @@
-import { rpc, logout, sb } from "../api.js?v=2.5.1";
-import { h, clear, fmt, toast, actionButton } from "../ui.js?v=2.5.1";
-import { soundSettings, sfx } from "../sound.js?v=2.5.1";
-import { passwordChangeDialog } from "../app.js?v=2.5.1";
-import { mfaCard, mfaStatus } from "./mfa.js?v=2.5.1";
-import { sessionAwards } from "../memes.js?v=2.5.1";
-import { achievementsCard } from "../achievements.js?v=2.5.1";
-import { eggsCard } from "../eggs.js?v=2.5.1";
-import { nyActive, mandarins, mandarinRank, mandarinPrize } from "../newyear.js?v=2.5.1";
+import { rpc, logout, sb } from "../api.js?v=2.5.2";
+import { h, clear, fmt, toast, actionButton } from "../ui.js?v=2.5.2";
+import { soundSettings, sfx } from "../sound.js?v=2.5.2";
+import { passwordChangeDialog } from "../app.js?v=2.5.2";
+import { mfaCard, mfaStatus } from "./mfa.js?v=2.5.2";
+import { sessionAwards } from "../memes.js?v=2.5.2";
+import { achievementsCard } from "../achievements.js?v=2.5.2";
+import { eggsCard } from "../eggs.js?v=2.5.2";
+import { nyActive, mandarins, mandarinRank, mandarinPrize } from "../newyear.js?v=2.5.2";
 
 const ROLE = { player: "Игрок", moderator: "Модератор", admin: "Администратор", owner: "Владелец" };
 

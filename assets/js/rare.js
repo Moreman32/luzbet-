@@ -1,10 +1,10 @@
 // Супер редкие события: примерно 1 раунд из 500. Чисто визуальные, показываются уже после того,
 // как результат раунда засчитан сервером. Каждое увиденное событие попадает в журнал в профиле.
 // Проверка: ?rare=1 в адресе включает события на каждом раунде (?rare=0 — выключает).
-import { h, reducedMotion } from "./ui.js?v=2.5.1";
-import { sfx } from "./sound.js?v=2.5.1";
-import { looseObject } from "./views/shared.js?v=2.5.1";
-import { recordRare } from "./eggs.js?v=2.5.1";
+import { h, reducedMotion } from "./ui.js?v=2.5.2";
+import { sfx } from "./sound.js?v=2.5.2";
+import { looseObject } from "./views/shared.js?v=2.5.2";
+import { recordRare } from "./eggs.js?v=2.5.2";
 
 const CHANCE = 1 / 500, TEST_KEY = "lb-rare-test";
 (() => {

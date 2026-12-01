@@ -1,5 +1,8 @@
 import { SUPABASE_URL, SUPABASE_KEY } from "../assets/js/config.js?v=2.3.8";
 import { sb, login, logout } from "../assets/js/api.js?v=2.3.8";
+// Открыли по http:// — переходим на https:// (иначе браузер отключает crypto.randomUUID и прочее).
+if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash);
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
 export { SUPABASE_URL, SUPABASE_KEY };
 export const officeRequested = new URLSearchParams(location.search).get("office") === "private";
 export const tvAuth = officeRequested ? sb : null;
@@ -70,7 +73,7 @@ export function ensureOfficeConnection() {
         try {
           let installation = localStorage.getItem(installKey);
           if (!installation) {
-            installation = crypto.randomUUID();
+            installation = newId();
             localStorage.setItem(installKey, installation);
           }
           const res = await fetch(SUPABASE_URL + "/functions/v1/tv-show", {
@@ -113,7 +116,7 @@ export function ensureOfficeConnection() {
         panel.append(el("p", "Проверяем доступ LuzBet. Это займёт несколько секунд."));
         let installation = localStorage.getItem(installKey);
         if (!installation) {
-          installation = crypto.randomUUID();
+          installation = newId();
           localStorage.setItem(installKey, installation);
         }
         const res = await fetch(SUPABASE_URL + "/functions/v1/tv-broadcast", {
