@@ -1041,3 +1041,18 @@ body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-sp
 .egg-rare-head{margin-top:8px}
 @media (prefers-reduced-motion:reduce){.lb-trail,.rare-fx,.rare-over{display:none}}
 .funnyEvent.rare .inner{display:block;max-width:420px}.funnyEvent.rare .inner p{margin-top:6px}
+
+/* ---------- Ачивки ---------- */
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.ach{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px dashed rgba(190,119,48,.25);border-radius:6px;opacity:.62}
+.ach.got{opacity:1;border-style:solid;border-color:var(--gold-3);background:rgba(190,119,48,.07)}
+.ach-icon{font-size:30px;text-align:center;filter:grayscale(1)}
+.ach.got .ach-icon{filter:none}
+.ach-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ach-text span{font-size:12px;line-height:1.3}
+.ach-date{color:var(--win);font-size:11px}
+.ach-bar{height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:4px}
+.ach-bar i{display:block;height:100%;background:var(--gold-2)}
+.ach-reward{font-weight:800;color:var(--gold-2);font-size:13px;white-space:nowrap}
+.ach-reward::after{content:" ЛК";font-size:10px;opacity:.7}
+.ach-icons{letter-spacing:2px}
