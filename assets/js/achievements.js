@@ -1,8 +1,8 @@
 // Ачивки: выполнение проверяет база (rpc_achievements_check), награда в ЛК приходит один раз.
 // Сайт только просит «проверь меня» после раунда и при входе — подделать ачивку из браузера нельзя.
-import { rpc } from "./api.js?v=2.5.1";
-import { h, fmt } from "./ui.js?v=2.5.1";
-import { avatarEl } from "./avatars.js?v=2.5.1";
+import { rpc } from "./api.js?v=2.5.2";
+import { h, fmt } from "./ui.js?v=2.5.2";
+import { avatarEl } from "./avatars.js?v=2.5.2";
 
 let app = null, toast = () => {}, timer = 0, running = false, again = false, last = null;
 
