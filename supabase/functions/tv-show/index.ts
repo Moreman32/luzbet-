@@ -113,6 +113,40 @@ async function generate(db: any) {
   return last;
 }
 
+// Срочные новости: запас смешных фраз по играм (выигрыш/проигрыш). Сумму и игру подставляет база.
+const BREAKING = `Ты пишешь одну короткую фразу-комментарий для срочной новости офисного телевизора LuzBet TV. Зрители — DBA и бэкенд-разработчики (MySQL, репликация, InnoDB, дедлоки, EXPLAIN, индексы, бэкапы, релизы, дежурства, совещания). LuzBet — шуточная офисная букмекерская контора на виртуальных монетах ЛК.
+Перед твоей фразой диктор уже сказал: «В игре «<игра>» выиграно/проиграно <сумма> ЛК.» Твоя фраза — реакция редакции: неожиданная, смешная, с поворотом в конце. Обыгрывай саму игру (её механику: шарик, карты, ракета, мины, кости, лошади, барабаны, доска с шариком) и офисную/айтишную жизнь. Выигрыш — страдает и паникует касса. Проигрыш — шутим над кассой, игрой и ЛК, а не над человеком.
+Нельзя: имена людей, конкретные суммы и числа больше 99, политика, реальные компании, пошлость, мат, кошки и коты, насмешки над человеком.
+Каждая фраза — одно-два предложения, 40–160 символов, все фразы разные по идее, не начинаются одинаково. Ответ — только JSON.`;
+
+async function refillBreaking(db: any) {
+  const { data: ctx, error } = await db.rpc("svc_tv_breaking_context");
+  if (error || !ctx) return "context_unavailable";
+  const s = ctx.settings;
+  if (!s?.auto_generate) return "off";
+  if (!ctx.need?.length) return "full";
+  if (Number(ctx.spent_today) >= Number(s.daily_budget)) return "budget";
+  const buckets = ctx.need.slice(0, 6);
+  const user = [
+    `Напиши по 6 фраз для каждой ситуации:\n${buckets.map((b: any, i: number) => `${i + 1}. игра «${b.name}» (код ${b.game}), ${b.win ? "крупный ВЫИГРЫШ игрока" : "крупный ПРОИГРЫШ игрока"}`).join("\n")}`,
+    ctx.recent?.length ? `Такие фразы уже были — не повторяй идеи и формулировки:\n${ctx.recent.slice(0, 40).map((l: string) => "— " + l).join("\n")}` : "",
+    `Формат: {"lines":[{"game":"код игры","win":true|false,"text":"фраза"}, …]}`,
+  ].filter(Boolean).join("\n\n");
+  let cost = 0;
+  try {
+    const call = await callModel(s, BREAKING, user, 3000);
+    cost = call.cost;
+    const m = call.text.match(/\{[\s\S]*\}/);
+    if (!m) throw Error("Модель вернула не JSON");
+    const lines = (JSON.parse(m[0]).lines || []).filter((x: any) => x && typeof x.text === "string");
+    const r = await db.rpc("svc_tv_breaking_ingest", { p: { model: s.model, cost, lines } });
+    return r.error ? "ingest_error" : "breaking+" + r.data?.added;
+  } catch (e) {
+    await db.rpc("svc_tv_show_fail", { p_model: s.model, p_cost: cost, p_error: "Срочные: " + String((e as Error).message) });
+    return String((e as Error).message);
+  }
+}
+
 async function withJokes(db: any, st: any) {
   if (!st || !st.settings) return st;
   const j = await db.rpc("rpc_tv_show_jokes");
@@ -176,6 +210,7 @@ Deno.serve(async (req) => {
       out.push(r.ok ? "ok" : r.error);
       if (!r.ok && /бюджет|ключ|ошибкой/.test(r.error)) break;
     }
+    out.push(await refillBreaking(db));
     return json(req, { done: out });
   }
 
