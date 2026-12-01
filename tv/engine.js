@@ -614,3 +614,19 @@ void bootstrap();
 setInterval(tick, 1000);
 setInterval(animate, 240);
 tick();
+
+// Автообновление: раз в 5 минут сверяем tv/version.json. Новая версия → перезагрузка,
+// но только в паузе между выпусками (на дашборде), чтобы не обрывать шутку.
+(() => {
+  if (new URLSearchParams(location.search).has("preview")) return;
+  let loaded = null;
+  const check = async () => {
+    try {
+      const v = (await (await fetch("./version.json?ts=" + Date.now(), { cache: "no-store" })).json()).v;
+      if (!loaded) { loaded = v; return; }
+      if (v && v !== loaded && !document.body.classList.contains("show") && !document.body.classList.contains("breaking")) location.reload();
+    } catch { /* сеть моргнула — проверим позже */ }
+  };
+  void check();
+  setInterval(check, 5 * 60 * 1000);
+})();
