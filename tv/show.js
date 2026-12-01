@@ -174,6 +174,8 @@ export async function renderShow(f) {
   cap.hidden = false;
   cap.classList.remove("fading", "gone");
   $("headline").textContent = headlineFor(f);
+  personBadge(f);
+  $("headline").hidden = !!document.getElementById("showPerson");
   $("speech").textContent = "";
   $("kicker").textContent = "";
   const rp = $("show-replay");
@@ -210,12 +212,43 @@ export function stopShow() {
   $("nextchip")?.setAttribute("hidden", "");
   $("show-replay")?.remove();
   document.body.classList.remove("show");
+  document.getElementById("showPerson")?.remove();
   const cap = $("caption");
   if (cap) cap.classList.remove("fading", "gone", "compact");
 }
 
 function studioFor(program) {
   return { times: "newspaper", finance: "finance", science: "laboratory", weather: "weather", investigation: "investigation", court: "director", shopping: "news", awards: "awards", sport: "sports", evening: "evening" }[program] || "news";
+}
+// Фото героя срочной новости: файлы сайта assets/avatars, список — index.json (по имени из профиля).
+let avatarIndex = null;
+fetch("../assets/avatars/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).then((m) => { avatarIndex = m || {}; }).catch(() => { avatarIndex = {}; });
+function personBadge(f) {
+  document.getElementById("showPerson")?.remove();
+  const name = f.kind === "breaking" && office && f.office?.name ? String(f.office.name).slice(0, 40) : null;
+  if (!name) return;
+  const s = f.show, entry = Object.values(avatarIndex || {}).find((a) => a && a.name === name);
+  const el = document.createElement("div");
+  el.id = "showPerson";
+  el.className = s.mandarins ? "mandarins" : s.win ? "win" : "loss";
+  const ph = document.createElement("div");
+  ph.className = "sp-photo";
+  ph.textContent = name.split(/\s+/).slice(0, 2).map((x) => x[0] || "").join("").toUpperCase();
+  if (entry?.file) {
+    const im = new Image();
+    im.alt = ""; im.decoding = "async";
+    im.onerror = () => im.remove();
+    im.src = "../assets/avatars/" + entry.file + "?v=" + (entry.v || 1);
+    ph.append(im);
+  }
+  const txt = document.createElement("div");
+  txt.className = "sp-text";
+  const nm = document.createElement("b"); nm.textContent = name;
+  const tag = document.createElement("span");
+  tag.textContent = s.mandarins ? "🍊 12 из 12 · +" + s.amount + " ЛК" : (s.win ? "+" : "−") + s.amount + " ЛК" + (s.game_name ? " · " + s.game_name : "");
+  txt.append(nm, tag);
+  el.append(ph, txt);
+  $("caption").prepend(el);
 }
 function headlineFor(f) {
   const s = f.show;

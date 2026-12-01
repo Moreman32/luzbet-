@@ -1,12 +1,14 @@
-import { rpc } from "../api.js?v=2.5.0";
-import { h, fmt, signed } from "../ui.js?v=2.5.0";
-import { topBoard } from "../achievements.js?v=2.5.0";
+import { rpc } from "../api.js?v=2.5.1";
+import { h, fmt, signed } from "../ui.js?v=2.5.1";
+import { avatarEl } from "../avatars.js?v=2.5.1";
+import { topBoard } from "../achievements.js?v=2.5.1";
 
 const medals = ["🥇","🥈","🥉"];
 function playerRow(p, i) {
   const rank = Number(p.balanceRank || i + 1);
   return h("div", { class: "rating-row" },
     h("div", { class: "rating-rank" }, medals[rank - 1] || "#" + rank),
+    avatarEl(p.username, p.displayName || p.username, "md"),
     h("div", { class: "rating-person" },
       h("strong", {}, p.displayName || p.username),
       h("span", { class: "muted" }, p.title || "Квалифицированный инвестор в ЛК")),

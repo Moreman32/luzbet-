@@ -1,31 +1,32 @@
-import { sb, rpc, login, logout, ApiError } from "./api.js?v=2.5.0";
-import { h, clear, icon, fmt, toast, modal, actionButton } from "./ui.js?v=2.5.0";
-import { meme, lines } from "./memes.js?v=2.5.0";
-import { supportButton } from "./support.js?v=2.5.0";
-import { switcher, howTo, GAMES } from "./views/game-kit.js?v=2.5.0";
-import { initAchievements, checkNow } from "./achievements.js?v=2.5.0";
-import { installEggs } from "./eggs.js?v=2.5.0";
-import { decorateShell, nyActive, NY_TICKER, nyLoading, placeMandarin, showOrderOnce, syncMandarins } from "./newyear.js?v=2.5.0";
-import { sfx } from "./sound.js?v=2.5.0";
+import { sb, rpc, login, logout, ApiError } from "./api.js?v=2.5.1";
+import { h, clear, icon, fmt, toast, modal, actionButton } from "./ui.js?v=2.5.1";
+import { meme, lines } from "./memes.js?v=2.5.1";
+import { supportButton } from "./support.js?v=2.5.1";
+import { switcher, howTo, GAMES } from "./views/game-kit.js?v=2.5.1";
+import { avatarEl } from "./avatars.js?v=2.5.1";
+import { initAchievements, checkNow } from "./achievements.js?v=2.5.1";
+import { installEggs } from "./eggs.js?v=2.5.1";
+import { decorateShell, nyActive, NY_TICKER, nyLoading, placeMandarin, showOrderOnce, syncMandarins } from "./newyear.js?v=2.5.1";
+import { sfx } from "./sound.js?v=2.5.1";
 
 const VIEWS = {
-  lobby: () => import("./views/lobby.js?v=2.5.0"),
-  roulette: () => import("./views/roulette.js?v=2.5.0"),
-  blackjack: () => import("./views/blackjack.js?v=2.5.0"),
-  slots: () => import("./views/slots.js?v=2.5.0"),
-  crash: () => import("./views/crash.js?v=2.5.0"),
-  dice: () => import("./views/dice.js?v=2.5.0"),
-  mines: () => import("./views/mines.js?v=2.5.0"),
-  higher_lower: () => import("./views/higher-lower.js?v=2.5.0"),
-  plinko: () => import("./views/plinko.js?v=2.5.0"),
-  horse: () => import("./views/horse.js?v=2.5.0"),
-  rating: () => import("./views/rating.js?v=2.5.0"),
-  line: () => import("./views/line.js?v=2.5.0"),
-  office: () => import("./views/office.js?v=2.5.0"),
-  history: () => import("./views/history.js?v=2.5.0"),
-  fairness: () => import("./views/fairness.js?v=2.5.0"),
-  profile: () => import("./views/profile.js?v=2.5.0"),
-  admin: () => import("./views/admin.js?v=2.5.0"),
+  lobby: () => import("./views/lobby.js?v=2.5.1"),
+  roulette: () => import("./views/roulette.js?v=2.5.1"),
+  blackjack: () => import("./views/blackjack.js?v=2.5.1"),
+  slots: () => import("./views/slots.js?v=2.5.1"),
+  crash: () => import("./views/crash.js?v=2.5.1"),
+  dice: () => import("./views/dice.js?v=2.5.1"),
+  mines: () => import("./views/mines.js?v=2.5.1"),
+  higher_lower: () => import("./views/higher-lower.js?v=2.5.1"),
+  plinko: () => import("./views/plinko.js?v=2.5.1"),
+  horse: () => import("./views/horse.js?v=2.5.1"),
+  rating: () => import("./views/rating.js?v=2.5.1"),
+  line: () => import("./views/line.js?v=2.5.1"),
+  office: () => import("./views/office.js?v=2.5.1"),
+  history: () => import("./views/history.js?v=2.5.1"),
+  fairness: () => import("./views/fairness.js?v=2.5.1"),
+  profile: () => import("./views/profile.js?v=2.5.1"),
+  admin: () => import("./views/admin.js?v=2.5.1"),
 };
 const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", businka: "slots", businka_slots: "slots" };
 const GAME_ROUTES = new Set(["roulette", "blackjack", "slots", "crash", "dice", "mines", "higher_lower", "plinko", "horse"]);
@@ -69,13 +70,12 @@ function shell(active) {
   const cur = GAME_ROUTES.has(active) ? "lobby" : active;
   const nav = NAV.map(([k, label]) => h("a", { href: "#/" + k, class: cur === k ? "active" : null }, label));
   if (["admin", "owner"].includes(app.me.role)) nav.push(h("a", { href: "#/admin", class: active === "admin" ? "active" : null }, "Бэк-офис"));
-  const initials = (app.me.displayName || app.me.username || "?").trim().slice(0, 1).toUpperCase();
   const header = h("header", { class: "hdr" }, h("div", { class: "container" },
     h("a", { class: "logo", href: "#/lobby", "aria-label": "LuzBet" }, "ЛУЗ", h("b", {}, "БЕТ"), h("small", {}, "КОНТОРА")),
     h("nav", { class: "nav", "aria-label": "Главное меню" }, nav),
     h("div", { class: "spacer" }),
     bal,
-    h("a", { class: "avatar-btn", href: "#/profile", title: "Профиль", "aria-label": "Профиль" }, initials)));
+    h("a", { class: "avatar-btn", href: "#/profile", title: "Профиль", "aria-label": "Профиль" }, avatarEl(app.me.username, app.me.displayName, "btn"))));
   const tabs = [["lobby","Игры","grid"],["line","Линия","trophy"],["rating","Рейтинг","history"],["office","Контора","office"],["profile","Профиль","user"]].map(([k, label, ic]) =>
     h("a", { href: "#/" + k, class: cur === k ? "active" : null }, icon(ic), label));
   const main = h("main", { class: "page", id: "main" });
