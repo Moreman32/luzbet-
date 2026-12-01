@@ -1,7 +1,7 @@
 import { nextReplay, showReplay, clearReplay, officeEnabled, replayAccess } from "./replay.js?v=4";
 import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen } from "./dashboard.js?v=5";
-import { startBroadcast } from "./broadcast-client.js?v=6";
-import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor } from "./show.js?v=3";
+import { startBroadcast } from "./broadcast-client.js?v=7";
+import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor } from "./show.js?v=4";
 import { officeRequested } from "./office-auth.js?v=6";
 import { setDashboardBroadcastPosition } from "./dashboard.js?v=5";
 import { ensureOfficeConnection, deviceToken } from "./office-auth.js?v=6";
@@ -614,3 +614,19 @@ void bootstrap();
 setInterval(tick, 1000);
 setInterval(animate, 240);
 tick();
+
+// Автообновление: раз в 5 минут сверяем tv/version.json. Новая версия → перезагрузка,
+// но только в паузе между выпусками (на дашборде), чтобы не обрывать шутку.
+(() => {
+  if (new URLSearchParams(location.search).has("preview")) return;
+  let loaded = null;
+  const check = async () => {
+    try {
+      const v = (await (await fetch("./version.json?ts=" + Date.now(), { cache: "no-store" })).json()).v;
+      if (!loaded) { loaded = v; return; }
+      if (v && v !== loaded && !document.body.classList.contains("show") && !document.body.classList.contains("breaking")) location.reload();
+    } catch { /* сеть моргнула — проверим позже */ }
+  };
+  void check();
+  setInterval(check, 5 * 60 * 1000);
+})();

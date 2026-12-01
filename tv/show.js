@@ -191,9 +191,16 @@ export async function renderShow(f) {
   // Проверка, что самый длинный текст помещается; иначе — компактный шрифт.
   cap.classList.remove("compact");
   const longest = s.parts.reduce((a, b) => (b.length > a.length ? b : a), "");
-  $("speech").textContent = longest;
+  const sp = $("speech");
+  sp.style.fontSize = "";
+  sp.textContent = longest;
   if (cap.scrollHeight > cap.clientHeight + 2) cap.classList.add("compact");
-  $("speech").textContent = "";
+  // Шутка на одном экране: уменьшаем шрифт ступенями, пока весь текст не поместится.
+  for (const size of [2.8, 2.5, 2.3, 2.1, 1.9, 1.75, 1.6]) {
+    if (cap.scrollHeight <= cap.clientHeight + 2) break;
+    sp.style.fontSize = size + "cqw";
+  }
+  sp.textContent = "";
   typedPart = -1;
   gapGagDone = -1;
   gag = null;
@@ -284,7 +291,8 @@ function step() {
       $("nextchip")?.setAttribute("hidden", "");
       $("kicker").textContent = breaking
         ? "СРОЧНО · " + (s.game_name || "LuzBet")
-        : s.title + (s.parts.length > 1 ? " · часть " + (tl.index + 1) + " из " + s.parts.length : "");
+        : s.title + (s.parts.length > 1 ? (Array.isArray(s.headlines) ? " · шутка " : " · часть ") + (tl.index + 1) + " из " + s.parts.length : "");
+      if (!breaking && Array.isArray(s.headlines) && s.headlines[tl.index]) $("headline").textContent = s.headlines[tl.index];
       lastKey = key;
     }
     const text = s.parts[tl.index] || "";

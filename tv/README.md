@@ -29,3 +29,4 @@ The dashboard rotates every 25 seconds within the existing 8-minute analytical b
 See [TV-STATS.md](TV-STATS.md) for API, data provenance, financial limitations, authorization and validation. Presenter assets and newsroom appearance are documented in [ASSETS_README.md](ASSETS_README.md).
 
 Run analytics tests with `node --test tests/tv/*.test.mjs`. Serve the repository with `python3 -m http.server 4173 --bind 127.0.0.1` to preview against the live read-only API. Stress fixtures are available using `python3 tests/tv/preview-server.py`; they are local and explicitly fictional.
+- При каждом изменении ТВ поднимайте tv/version.json — телевизоры перезагрузятся сами в паузе между выпусками.

@@ -13,7 +13,7 @@ export function validShow(s) {
     typeof s.title === "string" && s.title.length >= 2 && s.title.length <= 40 &&
     typeof s.headline === "string" && s.headline.length <= 90 &&
     Array.isArray(s.parts) && s.parts.length >= 1 && s.parts.length <= 3 &&
-    s.parts.every((x) => typeof x === "string" && x.length > 0 && x.length <= 240) &&
+    s.parts.every((x) => typeof x === "string" && x.length > 0 && x.length <= 600) &&
     [s.title_seconds, s.part_seconds, s.gap_seconds].every((n) => Number.isFinite(n) && n >= 0)
   );
 }
