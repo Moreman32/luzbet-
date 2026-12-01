@@ -95,29 +95,26 @@ function ticker(message) {
     ]
       .filter(Boolean)
       .join("    •    ") + "    •    ";
-  for (const id of ["ticker", "tickerCopy"]) {
-    const el = $(id);
-    if (el) {
-      el.textContent = line;
-      el.style.animation = "none";
-      void el.offsetWidth;
-      el.style.animation = "";
-    }
-  }
+  writeTicker(line, true);
   const el = $("ticker");
   $("screen").style.setProperty("--ticker-duration", Math.max(30, (el.scrollWidth / Math.max(1, $("screen").clientWidth)) * 42) + "s");
 }
 
-function setTicker(line) {
-  for (const id of ["ticker", "tickerCopy"]) {
-    const el = $(id);
-    if (el && el.textContent !== line) {
-      el.textContent = line;
-      el.style.animation = "none";
-      void el.offsetWidth;
-      el.style.animation = "";
-    }
+// Обе копии текста лежат в одной дорожке и едут вместе — разъехаться и наложиться не могут.
+function writeTicker(line, force) {
+  const a = $("ticker"), b = $("tickerCopy"), track = $("tickerTrack");
+  if (!a || (!force && a.textContent === line && b?.textContent === line)) return;
+  a.textContent = line;
+  if (b) b.textContent = line;
+  if (track) {
+    track.style.animation = "none";
+    void track.offsetWidth;
+    track.style.animation = "";
   }
+}
+
+function setTicker(line) {
+  writeTicker(line, false);
 }
 const serverNow = () => broadcastController?.serverNow?.() ?? Date.now();
 async function getJSON(path) {
