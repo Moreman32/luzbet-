@@ -66,3 +66,21 @@
 .show.broadcast.breaking #caption.compact #showPerson{margin-bottom:.8cqw}
 .show.broadcast.breaking #caption.compact #showPerson .sp-photo{width:7cqw;height:7cqw}
 .show.broadcast.breaking #caption.compact .sr{margin-top:.9cqw}
+
+/* «Ставка ведущего»: статистика, повтор ставки, виджет в шапке */
+.show.broadcast.hostbet #caption{justify-content:flex-start;top:13%;bottom:10%;padding:1.8cqw 2.2cqw}
+.show.broadcast.hostbet #headline{font-size:2.6cqw;color:#fff;margin-bottom:1cqw}
+.show.broadcast.hostbet #speech{font-size:2.3cqw}
+#hbStats{display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr;gap:.6cqw;margin:0 0 1.2cqw}
+#hbStats div{background:#ffffff0d;border-top:.2cqw solid #ffffff22;padding:.5cqw .8cqw}
+#hbStats span{display:block;font-size:.95cqw;color:#c8d1dc;letter-spacing:.06em;text-transform:uppercase}
+#hbStats b{display:block;font-size:1.65cqw;font-variant-numeric:tabular-nums;white-space:nowrap}
+#hbStats .up{border-top-color:#3ecf8e}#hbStats .up b{color:#7be0a3}
+#hbStats .down{border-top-color:#e0566b}#hbStats .down b{color:#ff8a94}
+.hostbet .sr{border-color:color-mix(in srgb,var(--accent) 45%,transparent);margin-top:1.1cqw}
+.hostbet .sr-head{color:var(--accent)}
+.sr-stats.sr-hidden{visibility:hidden}
+#hostWidget{display:flex;align-items:center;gap:.6cqw;padding:.3cqw .8cqw;background:#0b1525cc;border:1px solid #ffffff22;font-size:1.05cqw;font-weight:750;letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums;text-shadow:none}
+#hostWidget i{font-style:normal;color:#c8d1dc;font-weight:650}
+#hostWidget .up{color:#7be0a3}#hostWidget .down{color:#ff8a94}
+.hostbet #hostWidget{display:none}

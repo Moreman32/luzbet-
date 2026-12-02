@@ -1,7 +1,7 @@
 import { nextReplay, showReplay, clearReplay, officeEnabled, replayAccess } from "./replay.js?v=4";
 import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen } from "./dashboard.js?v=6";
 import { startBroadcast } from "./broadcast-client.js?v=7";
-import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor } from "./show.js?v=5";
+import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor } from "./show.js?v=6";
 import { officeRequested } from "./office-auth.js?v=6";
 import { setDashboardBroadcastPosition } from "./dashboard.js?v=6";
 import { ensureOfficeConnection, deviceToken } from "./office-auth.js?v=6";
@@ -425,8 +425,27 @@ window.addEventListener("resize", () => {
     showPage();
   }
 });
+// Виджет «как дела у ведущего» в шапке: баланс и неделя аккаунта ведущего (settings.host с сервера).
+function hostWidget(h) {
+  let el = $("hostWidget");
+  if (!h || typeof h.balance !== "number") { el?.remove(); return; }
+  if (!el) {
+    el = document.createElement("span");
+    el.id = "hostWidget";
+    document.querySelector("header").append(el);
+  }
+  const fmt = (n) => Math.round(Math.abs(n)).toLocaleString("ru-RU");
+  const w = Number(h.week) || 0;
+  el.replaceChildren();
+  const add = (cls, text) => { const x = document.createElement(cls === "i" ? "i" : "b"); if (cls !== "i") x.className = cls; x.textContent = text; el.append(x); };
+  add("i", "Ведущий:");
+  add("", fmt(h.balance) + " ЛК");
+  add("i", "неделя");
+  add(w > 0 ? "up" : w < 0 ? "down" : "", (w > 0 ? "+" : w < 0 ? "−" : "") + fmt(w));
+}
 async function renderBroadcast(f, data) {
   const token = ++transition;
+  hostWidget(data?.settings?.host);
   $("screen").dataset.materialId = f.id;
   if ((f.kind === "news" || f.kind === "breaking") && f.show) {
     clearReplay();

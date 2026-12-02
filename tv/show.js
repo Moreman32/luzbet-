@@ -1,6 +1,6 @@
 // LuzBet TV — простой эфир: заставка шоу, печатная машинка, затухание, паузы, Breaking + повтор, гэги ведущего.
 // Время задаёт сервер (started_at/ends_at кадра); клиент только рисует.
-import { drawReplay } from "./show-replay.js?v=1";
+import { drawReplay } from "./show-replay.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -166,6 +166,8 @@ export async function renderShow(f) {
   document.body.classList.add("show");
   document.body.classList.toggle("breaking", breaking);
   document.body.classList.toggle("news", !breaking);
+  document.body.classList.toggle("hostbet", !!s.hostbet);
+  hbKey = "";
   $("screen").style.setProperty("--accent", ACCENTS[breaking ? "breaking" : s.program] || ACCENTS.news);
   setSrc($("studio"), "assets/studios/" + (breaking ? "breaking" : studioFor(s.program)) + ".webp");
   setSrc($("host"), posePath(pose, "idle"));
@@ -182,6 +184,7 @@ export async function renderShow(f) {
   $("kicker").textContent = "";
   const rp = $("show-replay");
   if (rp) rp.remove();
+  $("hbStats")?.remove();
   if (breaking && f.replay) {
     const box = document.createElement("div");
     box.id = "show-replay";
@@ -242,8 +245,9 @@ export function stopShow() {
   hideGag(false);
   $("nextchip")?.setAttribute("hidden", "");
   $("show-replay")?.remove();
-  document.body.classList.remove("show");
+  document.body.classList.remove("show", "hostbet");
   document.getElementById("showPerson")?.remove();
+  $("hbStats")?.remove();
   const cap = $("caption");
   if (cap) cap.classList.remove("fading", "gone", "compact");
   for (const id of ["speech", "headline"]) { const el = $(id); if (el) el.style.fontSize = ""; }
@@ -294,6 +298,7 @@ const rand = (a, b) => a + Math.random() * (b - a);
 
 function step() {
   if (!frame) return;
+  if (frame.show.hostbet) return hostbetStep();
   const f = frame, s = f.show, now = serverNow(), tl = timeline(f, now), breaking = f.kind === "breaking";
   const cap = $("caption");
   // Заставка
@@ -444,4 +449,142 @@ function hideGag(fade) {
   el.classList.remove("on");
   if (!fade) el.hidden = true;
   else setTimeout(() => !el.classList.contains("on") && (el.hidden = true), 450);
+}
+
+// ── «Ставка ведущего»: 5 ставок в одной игре, ~5 минут ─────────────────────
+// Ставки уже сыграны на сервере; экран раскрывает их по таймлайну:
+// заставка → вступление → по каждой ставке: мысль (0–20 с, на 14-й с — анимация раунда),
+// реакция (20 с), мысль вслух (35 с, не в каждой) → итог выпуска. Статистика ведущего видна всё время.
+const BET_REPLAY = 14, BET_REACT = 20, BET_MUSE = 35;
+let hbKey = "";
+export function hostbetTimeline(f, now) {
+  const s = f.show, hb = s.hostbet, tm = hb.timing || {};
+  const intro = tm.intro || 24, bet = tm.bet || 50, n = hb.bets.length;
+  const t = Math.max(0, f.duration - (Date.parse(f.ends_at) - now) / 1000);
+  if (t < s.title_seconds) return { phase: "title", t };
+  let x = t - s.title_seconds;
+  if (x < intro) return { phase: "intro", t: x };
+  x -= intro;
+  if (x < bet * n) {
+    const i = Math.floor(x / bet), tb = x - i * bet;
+    const b = hb.bets[i];
+    const sub = tb < BET_REACT ? "think" : b.musing && tb >= BET_MUSE ? "musing" : "reaction";
+    const from = sub === "think" ? 0 : sub === "reaction" ? BET_REACT : BET_MUSE;
+    return { phase: "bet", i, t: tb, sub, st: tb - from, betStart: now - tb * 1000 };
+  }
+  x -= bet * n;
+  return { phase: "outro", t: x };
+}
+const signed = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + money(Math.abs(n)) + " ЛК";
+const money = (n) => Math.round(Number(n) || 0).toLocaleString("ru-RU").replace(/[ ,]/g, " ");
+// Статистика ведущего на момент, когда раскрыто k ставок.
+export function hostbetStats(hb, k) {
+  const done = hb.bets.slice(0, k), seg = done.reduce((a, b) => a + (Number(b.net) || 0), 0);
+  const b0 = hb.before || {}, last = done[done.length - 1];
+  return {
+    balance: Number(last ? last.balance : b0.balance) || 0,
+    segment: seg,
+    week: (Number(b0.week) || 0) + seg,
+    wins: done.filter((b) => b.net > 0).length,
+    played: k,
+    total: hb.bets.length,
+  };
+}
+function hbStatsEl(st) {
+  let el = $("hbStats");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "hbStats";
+    $("headline").after(el);
+  }
+  const cells = [
+    ["Баланс", money(st.balance) + " ЛК", ""],
+    ["В этом выпуске", signed(st.segment), st.segment > 0 ? "up" : st.segment < 0 ? "down" : ""],
+    ["За неделю", signed(st.week), st.week > 0 ? "up" : st.week < 0 ? "down" : ""],
+    ["Ставки", st.played + " из " + st.total + " · побед " + st.wins, ""],
+  ];
+  const html = cells.map(([k, v, c]) => `<div class="${c}"><span>${k}</span><b>${v}</b></div>`).join("");
+  if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
+}
+function typeInto(text, t) {
+  const sp = $("speech");
+  const shown = reduced ? text.length : Math.min(text.length, Math.floor(Math.max(0, t - 0.4) * CPS));
+  if (sp.dataset.full === text && sp.dataset.n === String(shown)) return shown < text.length;
+  sp.dataset.full = text;
+  sp.dataset.n = String(shown);
+  sp.textContent = text.slice(0, shown);
+  if (shown < text.length) {
+    const c = document.createElement("i");
+    c.className = "caret";
+    const ghost = document.createElement("span");
+    ghost.className = "ghost";
+    ghost.textContent = text.slice(shown);
+    sp.append(c, ghost);
+  }
+  return shown < text.length;
+}
+function hostbetStep() {
+  const f = frame, s = f.show, hb = s.hostbet, now = serverNow(), tl = hostbetTimeline(f, now), cap = $("caption");
+  const game = (hb.game_name || "").toUpperCase();
+  if (tl.phase === "title") {
+    if (hbKey !== "title") {
+      titleCard(s.title, s.intro, "LUZBET TV · ВЕДУЩИЙ ИГРАЕТ НА СВОИ");
+      cap.classList.add("gone");
+      hbKey = "title";
+    }
+    host("idle");
+    return;
+  }
+  hideTitle();
+  let key, text, t, kicker, headline, revealed, context = "hold";
+  if (tl.phase === "intro") {
+    key = "intro"; text = hb.intro || s.parts[0] || ""; t = tl.t; revealed = 0;
+    kicker = "СТАВКА ВЕДУЩЕГО · " + game + (hb.rescued ? " · ФОНД СПАСЕНИЯ +" + money(hb.rescued) + " ЛК" : "");
+    headline = hb.bets.length ? hb.bets.length + " " + (hb.bets.length === 1 ? "ставка" : hb.bets.length < 5 ? "ставки" : "ставок") + " · " + (hb.game_name || "") : "Сегодня без ставок";
+  } else if (tl.phase === "bet") {
+    const b = hb.bets[tl.i];
+    key = "bet" + tl.i + ":" + tl.sub;
+    text = (tl.sub === "think" ? b.think : tl.sub === "reaction" ? b.reaction : b.musing) || "";
+    t = tl.st;
+    revealed = tl.t >= BET_REACT ? tl.i + 1 : tl.i;
+    kicker = game + " · СТАВКА " + b.n + " ИЗ " + hb.bets.length + " · «" + (b.strategy || "") + "»";
+    headline = b.bet_text || "";
+    if (tl.sub !== "think") context = b.net > 0 ? "win" : b.net < 0 ? "loss" : "hold";
+    if (!$("show-replay") || $("show-replay").dataset.bet !== String(tl.i)) {
+      $("show-replay")?.remove();
+      if (b.replay) {
+        const box = document.createElement("div");
+        box.id = "show-replay";
+        box.dataset.bet = String(tl.i);
+        cap.append(box);
+        drawReplay(box, b.replay, serverNow, { once: true, startAt: tl.betStart + BET_REPLAY * 1000, head: "СТАВКА " + b.n + " · " + (b.replay.game_name || hb.game_name || "") });
+      }
+    }
+  } else if (tl.phase === "outro") {
+    key = "outro"; text = hb.outro || ""; t = tl.t; revealed = hb.bets.length;
+    kicker = "СТАВКА ВЕДУЩЕГО · ИТОГ ВЫПУСКА";
+    headline = "Выпуск: " + signed(hb.segment_net) + " · баланс " + money(hb.after?.balance) + " ЛК";
+    if ($("show-replay")) $("show-replay").remove();
+    context = hb.segment_net > 0 ? "win" : hb.segment_net < 0 ? "loss" : "hold";
+  } else {
+    cap.classList.add("fading");
+    host("idle");
+    return;
+  }
+  hbStatsEl(hostbetStats(hb, revealed));
+  if (hbKey !== key) {
+    cap.classList.remove("gone", "fading");
+    $("nextchip")?.setAttribute("hidden", "");
+    $("kicker").textContent = kicker;
+    $("headline").textContent = headline;
+    const sp = $("speech");
+    sp.dataset.full = sp.dataset.n = "";
+    fitCaption(text);
+    if (context !== "hold") nextGagAt = now + (text.length / CPS + 1.5) * 1000;
+    hbKey = key;
+  }
+  const typing = typeInto(text, t);
+  if (tl.phase === "outro" && tl.t > (hb.timing?.outro || 20) - 3) cap.classList.add("fading");
+  if (typing) host("talk");
+  else gagOrIdle(context === "hold" ? null : context, now);
 }
