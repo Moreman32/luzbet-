@@ -1,6 +1,6 @@
 import {gameInfo} from './games.js?v=2';
 import {tvAuth,officeRequested,SUPABASE_URL,SUPABASE_KEY,deviceToken,forgetDevice} from './office-auth.js?v=6';
-import {fmt,money,signed,sign,esc,dateLabel,pageItems,screenPlan,validSnapshot,barChart,financialChart} from './dashboard-model.js?v=2';
+import {fmt,money,signed,sign,esc,dateLabel,pageItems,screenPlan,validSnapshot,barChart,financialChart} from './dashboard-model.js?v=3';
 const holder=document.getElementById('dashboard'),endpoint=SUPABASE_URL+'/functions/v1/tv-stats-v2';
 let broadcastPage=null,broadcastPageSeconds=180;
 let snapshot=null,publicSnapshot=null,authorized=false,expiresAt=0,requesting=false,failed=false,index=0,screenAt=Date.now(),plan=[],revision=0,lastMarkup='',lastScreenKey='',numberFrame=0;

@@ -10,7 +10,7 @@ export function validSnapshot(d){return d?.ok===true&&d.version===2&&d.timezone=
 export function screenPlan(data,office){
  const groups=[[{kind:'overview'}],[],[],[],[{kind:'events'}]];
  for(let p=0;p<Math.max(1,Math.ceil((data?.games?.today?.length||0)/5));p++)groups[1].push({kind:'games',page:p});
- if(office&&data?.participants)for(const period of ['today','last_24h'])for(let p=0;p<Math.max(1,Math.ceil((data.participants[period]?.length||0)/5));p++)groups[2].push({kind:'participants',period,page:p});
+ if(office&&data?.participants)for(const period of ['today','all_time'])for(let p=0;p<Math.max(1,Math.ceil((data.participants[period]?.length||0)/5));p++)groups[2].push({kind:'participants',period,page:p});
  for(const period of ['week','month','all_time'])for(let p=0;p<Math.max(1,Math.ceil((data?.games?.[period]?.length||0)/5));p++)groups[3].push({kind:'history',period,page:p});
  // Interleave categories so even a very large participant list cannot delay events past the news break.
  const plan=[];for(let i=0;i<Math.max(...groups.map(g=>g.length));i++)for(const group of groups)if(group[i])plan.push(group[i]);

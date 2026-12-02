@@ -17,7 +17,7 @@ window.fetch=async(url,options)=>{
  if(String(url).includes('/functions/v1/tv-stats-v2')){
   if(qaOffline)throw Error('Local test: offline');
   const office=String(url).includes('office=1')&&!qaSignedOut;
-  const d={ok:true,version:2,timezone:'Asia/Nicosia',generated_at:new Date().toISOString(),data_version:'LOCAL TEST FIXTURE',personal_data:office,participants:office?{today:people,last_24h:people}:null,today:metric(),last_24h:metric(),week:metric(),month:metric(),all_time:metric(),hourly:Array.from({length:24},(_,hour)=>({hour,...metric(hour%4===0?0:hour*100, hour*1000000000, hour%2?hour*1500000000:hour*500000000)})),daily:Array.from({length:14},(_,i)=>({day:'2026-11-'+String(i+15).padStart(2,'0'),...metric(i*100)})),games:{today:games,last_24h:games,week:games,month:games,all_time:games},editorial_events:[{kind:'round_completed',count:100},{kind:'activity_digest',count:2}]};
+  const d={ok:true,version:2,timezone:'Asia/Nicosia',generated_at:new Date().toISOString(),data_version:'LOCAL TEST FIXTURE',personal_data:office,participants:office?{today:people,last_24h:people,all_time:people}:null,today:metric(),last_24h:metric(),week:metric(),month:metric(),all_time:metric(),hourly:Array.from({length:24},(_,hour)=>({hour,...metric(hour%4===0?0:hour*100, hour*1000000000, hour%2?hour*1500000000:hour*500000000)})),daily:Array.from({length:14},(_,i)=>({day:'2026-11-'+String(i+15).padStart(2,'0'),...metric(i*100)})),games:{today:games,last_24h:games,week:games,month:games,all_time:games},editorial_events:[{kind:'round_completed',count:100},{kind:'activity_digest',count:2}]};
   return new Response(JSON.stringify(d),{status:200});
  }
  return originalFetch(url,options);

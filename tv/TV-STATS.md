@@ -22,7 +22,7 @@ Observed aggregate: 21,065 finished rounds (20,512 legacy, 553 modern), matching
 
 ## Office privacy
 
-`GET .../tv-stats-v2?office=1` requires a Supabase access token in `Authorization: Bearer ...`. Each request validates the user with Auth and checks enabled `tv_office_viewers` plus an active profile in SQL. Participants require enabled `tv_participant_consent` and active profiles. Names and avatars come only from `profiles.display_name` and `profiles.avatar`. The response contains participants for today and the last 24 hours; no balances, usernames, raw ledger, seeds or raw event payloads are returned.
+`GET .../tv-stats-v2?office=1` requires a Supabase access token in `Authorization: Bearer ...`. Each request validates the user with Auth and checks enabled `tv_office_viewers` plus an active profile in SQL. Participants require enabled `tv_participant_consent` and active profiles. Names and avatars come only from `profiles.display_name` and `profiles.avatar`. The response contains participants for today, the last 24 hours (kept for old clients) and all time; the TV shows today and all time; no balances, usernames, raw ledger, seeds or raw event payloads are returned.
 
 Office responses use `private, no-store`. Shared server caching contains anonymous aggregates only. Browser storage persists only a sanitized anonymous projection with `participants: null`; office participant results exist only in memory. Sign-out, session expiry, auth rejection, connectivity loss and reappearance after hiding remove personal results and return to the anonymous feed. Preview does not bypass authorization. All new SQL functions are revoked from PUBLIC, anon and authenticated and granted only to service_role; the normalized view is private.
 
