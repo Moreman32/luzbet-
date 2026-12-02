@@ -7,18 +7,16 @@ const PROGRAMS = ["news", "times", "finance", "science", "weather", "investigati
 const service = () => createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false, autoRefreshToken: false } });
 
 const SYSTEM = `Ты — лучший автор шуток для офисного телевизора LuzBet TV. Зрители — DBA и бэкенд-разработчики (MySQL, хранимые процедуры, репликация мастер-мастер, InnoDB, дедлоки, EXPLAIN, индексы, бэкапы, ClickHouse, Greenplum, PMM, Zabbix, ночные дежурства, релизы, совещания, дедлайны). Ведущий — невозмутимый телеведущий, сообщает чушь с каменным лицом.
-Твоя цель — чтобы офис реально засмеялся вслух. Хорошая шутка: узнаваемая боль айтишника + неожиданный поворот в самом конце. Игра слов, абсурд, точная деталь — да. Канцелярит, «министерства», «ведомства», объяснение шутки, мораль — нет.
+Твоя цель — чтобы офис реально засмеялся вслух. В эфир идут ТОЛЬКО известные классические анекдоты, чуть переделанные под MySQL: зритель должен узнать оригинал с первой фразы, а в панчлайне — свою боль DBA. Канцелярит, «министерства», «ведомства», объяснение шутки, мораль — нет. Шутки «из жизни отдела» без оригинального анекдота — нельзя.
 Нельзя: политика, реальные страны и политики, реальные компании, пошлость, мат, кошки и коты, насмешки над внешностью, здоровьем, семьёй, деньгами или проигрышами людей.
 Шутка показывается целиком на одном экране 5 минут: части печатаются строка за строкой, поэтому 2–3 короткие части — подводка, (развитие), панчлайн последней строкой. Каждая часть — одно-два предложения, 30–150 символов, вся шутка — не длиннее 380 символов. Чем короче и точнее, тем смешнее.
 Ответ — только JSON без пояснений.`;
 
 const KIND: Record<string, string> = {
-  anekdot: `Тип: ПЕРЕДЕЛАННЫЙ АНЕКДОТ. Возьми известный классический русский анекдот (Штирлиц, Вовочка, «приходит мужик к врачу», Чапаев и Петька, армянское радио, «встречаются два…», «программист и жена», «сидят два…», поручик Ржевский без пошлости и т.п.) и переделай его в мир MySQL, баз данных и офиса так, чтобы сохранилась механика панчлайна. Узнаваемость оригинала — плюс. Все 5 вариантов — на основе РАЗНЫХ анекдотов.`,
-  office: `Тип: НЕЛЕПОСТЬ ИЗ ЖИЗНИ ОТДЕЛА. Бытовой абсурд, который каждый узнает: релиз в пятницу вечером, DELETE без WHERE, ALTER TABLE на проде, «у меня локально работает», совещание о совещании, бэкап, который никто не проверял, реплика отстала на 3 часа, дедлок в час ночи, джун и права root, «временный» костыль из 2016 года. Можно короткий диалог или новостную подачу. Все 5 вариантов — про разные ситуации.`,
-  colleague: `Тип: ПРО КОЛЛЕГУ. Герой — {NAME}. Он сам разрешил шутить только про это: {TRAITS}. Шути по-доброму и строго в рамках этих черт, так, чтобы ему самому было смешно и не обидно. Упоминай его по имени (как написано), других реальных людей не упоминай. Все 5 вариантов — разные.`,
+  anekdot: `Тип: КЛАССИЧЕСКИЙ АНЕКДОТ ПОД MySQL (единственный разрешённый тип). Возьми известный классический анекдот, который знает каждый (Штирлиц, Вовочка, Чапаев и Петька, армянское радио, «приходит мужик к врачу», «встречаются два…», Шерлок Холмс и Ватсон, золотая рыбка, неуловимый Джо, «купи батон, а если будут яйца…», тестировщик в баре и т.п.) и ЧУТЬ переделай его под MySQL: сохрани узнаваемую завязку, героев и механику панчлайна оригинала, а детали замени на MySQL/InnoDB/репликацию/бэкапы. Чем ближе к оригиналу и чем точнее MySQL-деталь в панчлайне — тем лучше. Не придумывай новые сюжеты. Все 5 вариантов — на основе РАЗНЫХ анекдотов. Детали MySQL на выбор (можно свои): {TOPICS}.`,
 };
 
-// MySQL-рубрика: инсайдерский юмор для DBA. Подменяет «нелепость» и часть анекдотов (в базе тип не меняется).
+// Детали MySQL, которые модель подставляет в классические анекдоты.
 const MYSQL_TOPICS = [
   "Seconds_Behind_Master показывает 0, а реплика на самом деле стоит", "utf8 без mb4 и эмодзи в имени клиента", "gap lock на пустом диапазоне",
   "дедлок, который InnoDB честно откатил, а виноватым назначили DBA", "Waiting for table metadata lock из-за одной забытой транзакции",
@@ -32,28 +30,26 @@ const MYSQL_TOPICS = [
   "часовые пояса и NOW() на разных серверах", "ENUM, в который надо добавить значение", "ibdata1, который только растёт",
   "purge lag и history list length", "кэш запросов, которого больше нет", "ClickHouse против MySQL на ретроспективе",
 ];
-const MYSQL = `Тип: MySQL ДЛЯ СВОИХ. Шутка, которую поймёт только DBA и бэкендер: точная техническая деталь MySQL/InnoDB/репликации + бытовая или абсурдная развязка. Узнаваемая боль, термины без объяснений (зрители их знают), панчлайн — неожиданный поворот. Можно в форме новости, диалога в чате дежурных, прогноза погоды, судебного заседания или переделанного анекдота. Все 5 вариантов — про разные темы. Темы на выбор (можно свои): {TOPICS}.`;
 function pickTopics() { return [...MYSQL_TOPICS].sort(() => Math.random() - 0.5).slice(0, 8).join("; "); }
 
 function userPrompt(ctx: any) {
   const s = ctx.settings || {};
-  const mysql = ctx.kind === "office" ? Math.random() < 0.75 : ctx.kind === "anekdot" ? Math.random() < 0.35 : false;
-  const kind = mysql ? MYSQL.replace("{TOPICS}", pickTopics()) : KIND[ctx.kind] || KIND.office;
+  // Только классические анекдоты под MySQL — независимо от того, какой тип прислала база.
+  const kind = KIND.anekdot.replace("{TOPICS}", pickTopics());
   const lines = [
-    ctx.kind === "colleague" && ctx.person ? kind.replace("{NAME}", ctx.person.name).replace("{TRAITS}", ctx.person.traits) : kind,
-    ctx.kind === "office" && ctx.topic && !mysql ? `Можно оттолкнуться от темы «${ctx.topic.name}», но не обязательно.` : "",
+    kind,
     s.style ? `Пожелание владельца эфира: ${String(s.style).slice(0, 500)}` : "",
     ctx.liked?.length ? `Эти шутки зрителям понравились — ориентируйся на такой уровень и юмор (не повторяй их):\n${ctx.liked.map((j: any) => "— " + j.headline + ": " + j.parts.join(" / ")).join("\n")}` : "",
     ctx.disliked?.length ? `Эти не понравились — так не надо: ${ctx.disliked.join(" | ")}` : "",
     ctx.recent?.length ? `Уже были сюжеты (не повторяй): ${ctx.recent.slice(0, 30).join(" | ")}` : "",
     `Напиши 5 РАЗНЫХ шуток. Формат ответа:
-{"jokes":[{"show_title":"смешное название передачи, 2–4 слова, до 30 символов","program":"одно из: ${PROGRAMS.join(", ")}","headline":"заголовок до 60 символов, не раскрывает панчлайн","parts":["подводка","развитие (можно без него)","панчлайн"]}, …]}
+{"jokes":[{"original":"какой классический анекдот переделан, 2–6 слов (например: «Штирлиц и холодильник»)","show_title":"смешное название передачи, 2–4 слова, до 30 символов","program":"одно из: ${PROGRAMS.join(", ")}","headline":"заголовок до 60 символов, не раскрывает панчлайн","parts":["подводка","развитие (можно без него)","панчлайн"]}, …]}
 Без слов длиннее 30 букв.`,
   ];
   return lines.filter(Boolean).join("\n\n");
 }
 
-const EDITOR = `Ты — строгий редактор юмора офисного ТВ для команды DBA. Тебе дают пронумерованные шутки. Отсортируй их от самой смешной к самой слабой: от какой офис реально засмеётся вслух. Критерии: неожиданный панчлайн, узнаваемость для айтишников, нет натяжки и канцелярита, читается легко. Ответ — только JSON: {"order":[номера через запятую]}.`;
+const EDITOR = `Ты — строгий редактор юмора офисного ТВ для команды DBA. Тебе дают пронумерованные шутки; у каждой указан оригинальный анекдот. Отсортируй их от самой смешной к самой слабой. Главные критерии: оригинал — действительно известный классический анекдот и узнаётся с первой фразы; механика панчлайна оригинала сохранена; MySQL-деталь точная и смешная; читается легко. Шутки, где оригинал не узнаётся или анекдота по сути нет, — выкинь из списка совсем. Ответ — только JSON: {"order":[номера через запятую]}.`;
 
 function parseJokes(text: string) {
   const m = text.match(/\{[\s\S]*\}/);
@@ -61,6 +57,7 @@ function parseJokes(text: string) {
   const j = JSON.parse(m[0]);
   const list = Array.isArray(j.jokes) ? j.jokes : [j];
   return list.slice(0, 6).map((x: any) => ({
+    original: String(x.original || "").trim().slice(0, 80),
     show_title: String(x.show_title || "").trim(),
     program: PROGRAMS.includes(x.program) ? x.program : "news",
     headline: String(x.headline || "").trim(),
@@ -104,7 +101,8 @@ async function generate(db: any) {
   try {
     const call = await callModel(s, SYSTEM, userPrompt(ctx));
     cost += call.cost;
-    jokes = parseJokes(call.text).filter((j: any) => j.parts.length);
+    // Без указанного оригинала это не переделка классики — в эфир не берём.
+    jokes = parseJokes(call.text).filter((j: any) => j.parts.length && j.original.length >= 3);
     if (!jokes.length) throw Error("Пустой ответ модели");
   } catch (e) {
     await db.rpc("svc_tv_show_fail", { p_model: s.model, p_cost: cost, p_error: String((e as Error).message) });
@@ -113,19 +111,20 @@ async function generate(db: any) {
   let order = jokes.map((_, i) => i);
   if (jokes.length > 1) {
     try {
-      const list = jokes.map((j, i) => `${i + 1}. ${j.headline}\n${j.parts.join("\n")}`).join("\n\n");
+      const list = jokes.map((j, i) => `${i + 1}. [оригинал: ${j.original}] ${j.headline}\n${j.parts.join("\n")}`).join("\n\n");
       const ed = await callModel(s, EDITOR, list, 200);
       cost += ed.cost;
       const m = ed.text.match(/\{[\s\S]*\}/);
       const ranked = (m ? JSON.parse(m[0]).order : []).map((n: unknown) => Number(n) - 1).filter((n: number) => Number.isInteger(n) && n >= 0 && n < jokes.length);
-      order = [...new Set([...ranked, ...order])];
+      // Редактор выкинул «не классику» — берём только то, что он оставил.
+      if (ranked.length) order = [...new Set(ranked)];
     } catch { /* без редактора — в исходном порядке */ }
   }
   let last: any = { ok: false, error: "нет вариантов" };
   for (const [i, idx] of order.entries()) {
-    const joke = jokes[idx];
-    const ing = await db.rpc("svc_tv_show_ingest", { p: { ...joke, kind: ctx.kind, person_id: ctx.person?.id || null, model: s.model, cost: i === 0 ? cost : 0 } });
-    last = ing.error ? { ok: false, error: "Ошибка записи" } : { ...ing.data, joke: { ...joke, kind: ctx.kind } };
+    const { original: _original, ...joke } = jokes[idx];
+    const ing = await db.rpc("svc_tv_show_ingest", { p: { ...joke, kind: "anekdot", person_id: null, model: s.model, cost: i === 0 ? cost : 0 } });
+    last = ing.error ? { ok: false, error: "Ошибка записи" } : { ...ing.data, joke: { ...joke, kind: "anekdot", original: jokes[idx].original } };
     if (last.ok) return last;
   }
   return last;
