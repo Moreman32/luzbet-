@@ -3,5 +3,9 @@
   "ekaterina_zh": { "file": "ekaterina_zh.webp", "name": "Екатерина", "v": 1 },
   "pavel_cherezov": { "file": "pavel_cherezov.webp", "name": "Павел Черезов", "v": 1 },
   "irina_a": { "file": "irina_a.webp", "name": "Ирина А.", "v": 1 },
-  "saas": { "file": "saas.webp", "name": "Саас", "v": 1 }
+  "saas": { "file": "saas.webp", "name": "Саас", "v": 1 },
+  "ilya_akulinichev": { "file": "ilya_akulinichev.webp", "name": "Илья Акулиничев", "v": 1 },
+  "dima": { "file": "dima.webp", "name": "Дмитрий Н.", "v": 1 },
+  "lenar_gubaydullov": { "file": "lenar_gubaydullov.webp", "name": "Ленар Губайдуллов", "v": 1 },
+  "evgeniy_g": { "file": "evgeniy_g.webp", "name": "Евгений Г.", "v": 1 }
 }
