@@ -16,6 +16,8 @@
 .show.broadcast #kicker{display:block!important;font-size:1.3cqw;letter-spacing:.12em;text-transform:uppercase;margin-bottom:1.1cqw}
 .show.broadcast #headline{font-size:3.3cqw;margin:0 0 1.6cqw;color:var(--accent)}
 .show.broadcast #speech{font-size:3.2cqw;line-height:1.3;min-height:0;font-weight:650;white-space:pre-wrap;overflow-wrap:normal;word-break:normal}
+.show.broadcast #caption>*{flex-shrink:0}
+.show.broadcast #speech{min-height:0!important}
 .show.broadcast #caption.compact #speech{font-size:2.5cqw}
 .show.broadcast #caption.compact #headline{font-size:2.5cqw}
 .show.broadcast #caption.fading{opacity:0;transition:opacity 9.5s linear}

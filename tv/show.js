@@ -188,18 +188,10 @@ export async function renderShow(f) {
     cap.append(box);
     drawReplay(box, f.replay, serverNow);
   }
-  // Проверка, что самый длинный текст помещается; иначе — компактный шрифт.
-  cap.classList.remove("compact");
+  // Подгонка шрифта: для срочной — по самому длинному тексту, для шуток — заново на каждую шутку (см. step).
   const longest = s.parts.reduce((a, b) => (b.length > a.length ? b : a), "");
+  fitCaption(breaking ? longest : s.parts[0] || "");
   const sp = $("speech");
-  sp.style.fontSize = "";
-  sp.textContent = longest;
-  if (cap.scrollHeight > cap.clientHeight + 2) cap.classList.add("compact");
-  // Шутка на одном экране: уменьшаем шрифт ступенями, пока весь текст не поместится.
-  for (const size of [2.8, 2.5, 2.3, 2.1, 1.9, 1.75, 1.6]) {
-    if (cap.scrollHeight <= cap.clientHeight + 2) break;
-    sp.style.fontSize = size + "cqw";
-  }
   sp.textContent = "";
   typedPart = -1;
   gapGagDone = -1;
@@ -210,6 +202,36 @@ export async function renderShow(f) {
   if (!loop) loop = setInterval(step, 80);
   step();
   return true;
+}
+
+// Подбирает размер шрифта так, чтобы заголовок + весь текст поместились в плашку.
+// Меряем с прижатием к верху: при justify-content:center переполнение уходит вверх
+// и не попадает в scrollHeight — из-за этого раньше длинные шутки обрезались снизу.
+const FIT_STEPS = [1, 0.94, 0.88, 0.82, 0.76, 0.7, 0.65, 0.6, 0.55, 0.5, 0.46, 0.42];
+function fitCaption(text) {
+  const cap = $("caption"), sp = $("speech"), hl = $("headline");
+  if (!cap || !sp) return;
+  const breaking = document.body.classList.contains("breaking");
+  cap.classList.remove("compact");
+  sp.style.fontSize = hl.style.fontSize = "";
+  const baseSp = parseFloat(getComputedStyle(sp).fontSize) || 0;
+  const baseHl = parseFloat(getComputedStyle(hl).fontSize) || 0;
+  const cw = $("screen").clientWidth / 100 || 1;
+  const keep = { j: cap.style.justifyContent, o: cap.style.overflow, t: sp.textContent };
+  cap.style.justifyContent = "flex-start";
+  cap.style.overflow = "hidden";
+  sp.textContent = text;
+  const fits = () => cap.scrollHeight <= cap.clientHeight + 1;
+  for (const k of FIT_STEPS) {
+    sp.style.fontSize = (baseSp * k) / cw + "cqw";
+    // Заголовок ужимаем мягче текста, но тоже ужимаем.
+    if (!breaking) hl.style.fontSize = (baseHl * Math.min(1, 0.35 + k * 0.65)) / cw + "cqw";
+    if (fits()) break;
+  }
+  if (breaking && !fits()) cap.classList.add("compact");
+  cap.style.justifyContent = keep.j;
+  cap.style.overflow = keep.o;
+  sp.textContent = keep.t;
 }
 
 export function stopShow() {
@@ -224,6 +246,7 @@ export function stopShow() {
   document.getElementById("showPerson")?.remove();
   const cap = $("caption");
   if (cap) cap.classList.remove("fading", "gone", "compact");
+  for (const id of ["speech", "headline"]) { const el = $(id); if (el) el.style.fontSize = ""; }
 }
 
 function studioFor(program) {
@@ -293,6 +316,11 @@ function step() {
         ? "СРОЧНО · " + (s.game_name || "LuzBet")
         : s.title + (s.parts.length > 1 ? (Array.isArray(s.headlines) ? " · шутка " : " · часть ") + (tl.index + 1) + " из " + s.parts.length : "");
       if (!breaking && Array.isArray(s.headlines) && s.headlines[tl.index]) $("headline").textContent = s.headlines[tl.index];
+      if (!breaking) {
+        const sp0 = $("speech");
+        sp0.dataset.full = sp0.dataset.n = "";
+        fitCaption(s.parts[tl.index] || "");
+      }
       lastKey = key;
     }
     const text = s.parts[tl.index] || "";
