@@ -1,0 +1,123 @@
+{
+  "gags": [
+    {
+      "id": "sunglasses-deal",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 59228,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "rubber-duck",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 61180,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "explain-scroll",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 57032,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "prod-helmet",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 61510,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "party-popper-fail",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 74274,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "magic-coin",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 62204,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "air-guitar",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 56900,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "disco-point",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 58410,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "binoculars",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 59894,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "glasses-over",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 59220,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "paper-plane",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 57454,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "juggle-mandarins",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 61600,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    }
+  ],
+  "totalFrames": 72,
+  "totalWebpBytes": 4136666,
+  "generation": "Built-in image_gen; subsequent frames edit the key; no cats",
+  "browser": {
+    "url": "http://127.0.0.1:4173/tv/gags.html",
+    "newGags": 12,
+    "frameWarnings": 0,
+    "displayedDimensions": "1920x1080",
+    "review": "New sequences reviewed over news studio and in six-frame contact sheets; hands/props, likeness, final reactions, gray background holes and edges checked."
+  },
+  "fallback": []
+}

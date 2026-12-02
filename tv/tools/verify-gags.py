@@ -1,18 +1,27 @@
 #!/usr/bin/env python3
 """Validate the shipped gag frames and fixed photographic regions."""
 import hashlib
+import argparse
 import json
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser()
+parser.add_argument('--batch', type=int, help='Validate only the selected batch')
+args = parser.parse_args()
 catalog = json.loads((ROOT / 'gag-catalog.json').read_text())
+if args.batch is not None:
+    catalog = [g for g in catalog if g.get('batch', 1) == args.batch]
+assert catalog, 'No gags selected'
 host = json.loads((ROOT / 'host.json').read_text())
 report = []
 total = 0
 for gag in catalog:
     registered = next(g for g in host['gags'] if g['id'] == gag['id'])
-    assert registered['fps'] == 4 and len(registered['frames']) == 4
+    count = len(gag['frames'])
+    assert (count, gag['fps']) in [(4, 4), (6, 6)]
+    assert registered['fps'] == gag['fps'] and len(registered['frames']) == count
     assert registered['when'] == gag['when'] and registered['loop'] == gag['loop']
     assert not any(word in gag['id'] for word in ['cat-assistant', 'businka', 'kitten'])
     fixed = None
@@ -26,20 +35,34 @@ for gag in catalog:
         assert len(rgba) == 1920*1080*4
         assert rgba[3] == 0 and rgba[(1919*4)+3] == 0
         assert rgba[((1070*1920+10)*4)+3] == 255, 'Desk must be opaque'
-        # All motion regions begin below y=180. The full top strip must be exact.
+        assert Path(ROOT / frame['matte']).is_file(), 'Missing matte'
         aligned = Path(frame['alignedSource']).read_bytes().split(b'\n', 3)[3]
-        top = hashlib.sha256(aligned[:1920*170*3]).hexdigest()
+        # Check the shipped batch's declared fixed source pixels, including hair
+        # or shoulders where they are outside the permitted motion regions.
+        digest = hashlib.sha256()
+        regions = gag.get('motionRegions')
+        if regions:
+            for y in range(1080):
+                spans = sorted((max(0,x), min(1920,x+w)) for x,ry,w,h in regions if ry <= y <= ry+h)
+                start = 0
+                for left, right in spans:
+                    if left > start:
+                        digest.update(aligned[(y*1920+start)*3:(y*1920+left)*3])
+                    start = max(start, right)
+                digest.update(aligned[(y*1920+start)*3:(y*1920+1920)*3])
+        else:
+            digest.update(aligned[:1920*170*3])
+        top = digest.hexdigest()
         if fixed is None:
             fixed = top
         assert top == fixed, 'Camera/head region drift'
         total += p.stat().st_size
-    report.append(dict(id=gag['id'], frames=4, fps=4,
+    report.append(dict(id=gag['id'], frames=count, fps=gag['fps'],
                        maxFrameBytes=max(f['bytes'] for f in gag['frames']),
-                       fixedTopStrip=True, dimensions='1920x1080', alpha=True))
+                       fixedRegions=True, dimensions='1920x1080', alpha=True))
 assert total <= 25_000_000
-result = dict(gags=report, totalFrames=44, totalWebpBytes=total,
-              browser='gags.html: all 11 new gags rendered over studio, zero .bad warnings',
-              generation='Built-in image_gen; subsequent frames edit the key, no animals',
-              fallback='4 frames at 4 fps to limit edit drift; fixed regions copied from key')
-(ROOT / 'gag-quality-report.json').write_text(json.dumps(result, ensure_ascii=False, indent=2)+'\n')
+result = dict(gags=report, totalFrames=sum(g['frames'] for g in report), totalWebpBytes=total,
+              generation='Built-in image_gen; subsequent frames edit the key; no cats')
+report_name = f'gag-quality-report-batch-{args.batch}.json' if args.batch else 'gag-quality-report.json'
+(ROOT / report_name).write_text(json.dumps(result, ensure_ascii=False, indent=2)+'\n')
 print(json.dumps(result, ensure_ascii=False, indent=2))

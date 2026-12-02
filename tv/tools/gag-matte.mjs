@@ -2,11 +2,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
-const [source, key, output, matte, id] = process.argv.slice(2);
+const [source, key, output, matte, id, motionRegions, backgroundRegions] = process.argv.slice(2);
 const W=1920,H=1080,N=W*H;
 const decode=p=>execFileSync('ffmpeg',['-v','error','-i',p,'-vf','scale=1920:1080:flags=lanczos,format=rgb24','-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','pipe:1'],{maxBuffer:30e6});
 const base=decode(key), edit=decode(source), rgb=Buffer.from(base);
-const regions={
+const regions=motionRegions ? JSON.parse(motionRegions) : {
  'money-fan':[[240,540,1450,510]],
  'spinner':[[440,340,300,190]],
  'cards-shuffle':[[510,790,890,260]],
@@ -52,6 +52,13 @@ for(let y=0;y<H;y++){add(y*W);add(y*W+W-1);}
 while(head<tail){const p=queue[head++],x=p%W;if(x)add(p-1);if(x<W-1)add(p+1);add(p-W);add(p+W);}
 // Open the three enclosed spinner holes, without keying the gray watch face.
 if(id==='spinner')for(let y=350;y<480;y++)for(let x=460;x<710;x++)if(candidate[y*W+x])bg[y*W+x]=1;
+// Some arm poses enclose a real background hole between sleeve and torso.
+// Restrict extra keying to catalogued holes so gray props and cuff shadows survive.
+if(backgroundRegions)for(const [rx,ry,rw,rh] of JSON.parse(backgroundRegions)){
+ for(let y=ry;y<Math.min(H,ry+rh);y++)for(let x=rx;x<Math.min(W,rx+rw);x++){
+  if(candidate[y*W+x])bg[y*W+x]=1;
+ }
+}
 const alpha=Buffer.alloc(N,255);
 // Contract the cutout edge one pixel to remove gray spill; feather inside the silhouette.
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){

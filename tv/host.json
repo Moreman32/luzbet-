@@ -311,6 +311,215 @@
       "when": [
         "gap"
       ]
+    },
+    {
+      "id": "sunglasses-deal",
+      "frames": [
+        "assets/gags/sunglasses-deal/01.webp",
+        "assets/gags/sunglasses-deal/02.webp",
+        "assets/gags/sunglasses-deal/03.webp",
+        "assets/gags/sunglasses-deal/04.webp",
+        "assets/gags/sunglasses-deal/05.webp",
+        "assets/gags/sunglasses-deal/06.webp"
+      ],
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "hold",
+        "win"
+      ]
+    },
+    {
+      "id": "rubber-duck",
+      "frames": [
+        "assets/gags/rubber-duck/01.webp",
+        "assets/gags/rubber-duck/02.webp",
+        "assets/gags/rubber-duck/03.webp",
+        "assets/gags/rubber-duck/04.webp",
+        "assets/gags/rubber-duck/05.webp",
+        "assets/gags/rubber-duck/06.webp"
+      ],
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "hold",
+        "gap"
+      ]
+    },
+    {
+      "id": "explain-scroll",
+      "frames": [
+        "assets/gags/explain-scroll/01.webp",
+        "assets/gags/explain-scroll/02.webp",
+        "assets/gags/explain-scroll/03.webp",
+        "assets/gags/explain-scroll/04.webp",
+        "assets/gags/explain-scroll/05.webp",
+        "assets/gags/explain-scroll/06.webp"
+      ],
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "hold"
+      ]
+    },
+    {
+      "id": "prod-helmet",
+      "frames": [
+        "assets/gags/prod-helmet/01.webp",
+        "assets/gags/prod-helmet/02.webp",
+        "assets/gags/prod-helmet/03.webp",
+        "assets/gags/prod-helmet/04.webp",
+        "assets/gags/prod-helmet/05.webp",
+        "assets/gags/prod-helmet/06.webp"
+      ],
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "hold"
+      ]
+    },
+    {
+      "id": "party-popper-fail",
+      "frames": [
+        "assets/gags/party-popper-fail/01.webp",
+        "assets/gags/party-popper-fail/02.webp",
+        "assets/gags/party-popper-fail/03.webp",
+        "assets/gags/party-popper-fail/04.webp",
+        "assets/gags/party-popper-fail/05.webp",
+        "assets/gags/party-popper-fail/06.webp"
+      ],
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "hold",
+        "win"
+      ]
+    },
+    {
+      "id": "magic-coin",
+      "frames": [
+        "assets/gags/magic-coin/01.webp",
+        "assets/gags/magic-coin/02.webp",
+        "assets/gags/magic-coin/03.webp",
+        "assets/gags/magic-coin/04.webp",
+        "assets/gags/magic-coin/05.webp",
+        "assets/gags/magic-coin/06.webp"
+      ],
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "win"
+      ]
+    },
+    {
+      "id": "air-guitar",
+      "frames": [
+        "assets/gags/air-guitar/01.webp",
+        "assets/gags/air-guitar/02.webp",
+        "assets/gags/air-guitar/03.webp",
+        "assets/gags/air-guitar/04.webp",
+        "assets/gags/air-guitar/05.webp",
+        "assets/gags/air-guitar/06.webp"
+      ],
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "gap",
+        "win"
+      ]
+    },
+    {
+      "id": "disco-point",
+      "frames": [
+        "assets/gags/disco-point/01.webp",
+        "assets/gags/disco-point/02.webp",
+        "assets/gags/disco-point/03.webp",
+        "assets/gags/disco-point/04.webp",
+        "assets/gags/disco-point/05.webp",
+        "assets/gags/disco-point/06.webp"
+      ],
+      "fps": 6,
+      "seconds": 6,
+      "loop": true,
+      "when": [
+        "win",
+        "gap"
+      ]
+    },
+    {
+      "id": "binoculars",
+      "frames": [
+        "assets/gags/binoculars/01.webp",
+        "assets/gags/binoculars/02.webp",
+        "assets/gags/binoculars/03.webp",
+        "assets/gags/binoculars/04.webp",
+        "assets/gags/binoculars/05.webp",
+        "assets/gags/binoculars/06.webp"
+      ],
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "hold"
+      ]
+    },
+    {
+      "id": "glasses-over",
+      "frames": [
+        "assets/gags/glasses-over/01.webp",
+        "assets/gags/glasses-over/02.webp",
+        "assets/gags/glasses-over/03.webp",
+        "assets/gags/glasses-over/04.webp",
+        "assets/gags/glasses-over/05.webp",
+        "assets/gags/glasses-over/06.webp"
+      ],
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "hold"
+      ]
+    },
+    {
+      "id": "paper-plane",
+      "frames": [
+        "assets/gags/paper-plane/01.webp",
+        "assets/gags/paper-plane/02.webp",
+        "assets/gags/paper-plane/03.webp",
+        "assets/gags/paper-plane/04.webp",
+        "assets/gags/paper-plane/05.webp",
+        "assets/gags/paper-plane/06.webp"
+      ],
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "gap"
+      ]
+    },
+    {
+      "id": "juggle-mandarins",
+      "frames": [
+        "assets/gags/juggle-mandarins/01.webp",
+        "assets/gags/juggle-mandarins/02.webp",
+        "assets/gags/juggle-mandarins/03.webp",
+        "assets/gags/juggle-mandarins/04.webp",
+        "assets/gags/juggle-mandarins/05.webp",
+        "assets/gags/juggle-mandarins/06.webp"
+      ],
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "gap"
+      ]
     }
   ]
 }

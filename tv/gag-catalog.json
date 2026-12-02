@@ -871,5 +871,1613 @@
     "generationTool": "built-in image_gen",
     "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
     "alignment": "Key pixels outside feathered motion regions; regions defined in tools/gag-matte.mjs"
+  },
+  {
+    "id": "sunglasses-deal",
+    "when": [
+      "hold",
+      "win"
+    ],
+    "loop": false,
+    "action": "slowly puts on black sunglasses, then gives a smug half-smile",
+    "progress": [
+      "folded unbranded black sunglasses held low in right hand above desk, left hand resting on desk, deadpan face",
+      "opens the sunglasses with both hands low at chest level",
+      "raises opened sunglasses just below face, aligned to eyes",
+      "slides sunglasses onto nose, hands touching temples",
+      "hands lower to desk; black sunglasses now worn",
+      "hands resting, sunglasses worn, pronounced smug half-smile and raised eyebrows; no head movement"
+    ],
+    "batch": 2,
+    "count": 6,
+    "fps": 6,
+    "seconds": 6,
+    "frames": [
+      {
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-577cb547-66ac-44a1-b136-74f979b32928.png",
+        "prompt": "Identity-preserve. Input 1 is real man's identity; input 2 approved anchor likeness, navy suit, white shirt, burgundy tie and framing. Same adult man, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, full reddish-brown beard, natural detailed skin. No slimming or beautifying. ONE PHOTOREALISTIC 16:9 1920x1080 first frame of animation LuzBet TV. Same medium close-up camera, soft neutral broadcast lighting. Sitting at a low dark desk, head and upper body large and legible, hands fully inside frame. Plain uniform medium-gray background, no scenery. Only the man, desk and one pair unbranded black sunglasses. Remove mug, notebook and pen. Frame 1 of 6 sunglasses-deal: deadpan serious anchor holds folded sunglasses low in his right hand just above desk, left hand resting on desk. Head upright looking directly into camera; keep head and shoulders easy to lock pixel-aligned for subsequent frames. Realistic five-finger hands. No animals, no cats, no logos, no text, no watermark. Safe headroom and no clipped hands or props.",
+        "id": "sunglasses-deal",
+        "matte": "tools/gag-masks/sunglasses-deal/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/sunglasses-deal/01.ppm",
+        "output": "assets/gags/sunglasses-deal/01.webp",
+        "quality": 80,
+        "bytes": 59228
+      },
+      {
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-cfaa11bf-7039-4220-b15b-8dc61814a1d2.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-577cb547-66ac-44a1-b136-74f979b32928.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 2 of 6 of this motion: slowly puts on black sunglasses, then gives a smug half-smile. Progress: opens the sunglasses with both hands low at chest level. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression.",
+        "id": "sunglasses-deal",
+        "matte": "tools/gag-masks/sunglasses-deal/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/sunglasses-deal/02.ppm",
+        "output": "assets/gags/sunglasses-deal/02.webp",
+        "quality": 80,
+        "bytes": 57446
+      },
+      {
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-175c7491-939e-44ee-9049-1e7cc92f4d12.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-577cb547-66ac-44a1-b136-74f979b32928.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 3 of 6 of this motion: slowly puts on black sunglasses, then gives a smug half-smile. Progress: raises opened sunglasses just below face, aligned to eyes. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression.",
+        "id": "sunglasses-deal",
+        "matte": "tools/gag-masks/sunglasses-deal/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/sunglasses-deal/03.ppm",
+        "output": "assets/gags/sunglasses-deal/03.webp",
+        "quality": 80,
+        "bytes": 56136
+      },
+      {
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-7e3b12d3-2ff7-43f0-84ea-721b4a16007e.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-577cb547-66ac-44a1-b136-74f979b32928.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 4 of 6 of this motion: slowly puts on black sunglasses, then gives a smug half-smile. Progress: slides sunglasses onto nose, hands touching temples. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression.",
+        "id": "sunglasses-deal",
+        "matte": "tools/gag-masks/sunglasses-deal/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/sunglasses-deal/04.ppm",
+        "output": "assets/gags/sunglasses-deal/04.webp",
+        "quality": 80,
+        "bytes": 52242
+      },
+      {
+        "index": 5,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-b377b136-29bf-44dd-ba6b-a5f855ccbab1.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-577cb547-66ac-44a1-b136-74f979b32928.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 5 of 6 of this motion: slowly puts on black sunglasses, then gives a smug half-smile. Progress: hands lower to desk; black sunglasses now worn. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression.",
+        "id": "sunglasses-deal",
+        "matte": "tools/gag-masks/sunglasses-deal/05.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/sunglasses-deal/05.ppm",
+        "output": "assets/gags/sunglasses-deal/05.webp",
+        "quality": 80,
+        "bytes": 56860
+      },
+      {
+        "index": 6,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-052cff4d-34b8-42d1-bbd2-c7a12050b425.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-577cb547-66ac-44a1-b136-74f979b32928.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 6 of 6 of this motion: slowly puts on black sunglasses, then gives a smug half-smile. Progress: hands resting, sunglasses worn, pronounced smug half-smile and raised eyebrows; no head movement. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression.",
+        "id": "sunglasses-deal",
+        "matte": "tools/gag-masks/sunglasses-deal/06.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/sunglasses-deal/06.ppm",
+        "output": "assets/gags/sunglasses-deal/06.webp",
+        "quality": 80,
+        "bytes": 56728
+      }
+    ],
+    "rejectedFrames": [],
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "generationTool": "built-in image_gen",
+    "motionRegions": [
+      [
+        190,
+        450,
+        1540,
+        600
+      ],
+      [
+        480,
+        170,
+        920,
+        450
+      ],
+      [
+        790,
+        150,
+        380,
+        400
+      ]
+    ],
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; local face expression and hands/props only",
+    "preview": "assets/previews/gags/sunglasses-deal.gif"
+  },
+  {
+    "id": "rubber-duck",
+    "when": [
+      "hold",
+      "gap"
+    ],
+    "loop": false,
+    "action": "earnestly briefs a small yellow rubber bath duck and acknowledges its imaginary answer",
+    "progress": [
+      "holds a small bright yellow rubber TOY duck just above desk in right hand, serious face",
+      "sets the toy duck upright on desk beside his right hand",
+      "open right palm gestures toward toy duck, explaining solemnly",
+      "right index finger raised as if making a critical point to duck",
+      "turns right palm upward toward duck asking a question; eyebrows raised",
+      "both hands resting, toy duck facing him, mouth pursed in solemn approval and exaggerated approving eyebrows; head stays still"
+    ],
+    "batch": 2,
+    "count": 6,
+    "fps": 6,
+    "seconds": 6,
+    "frames": [
+      {
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-26f41501-2368-4612-b065-86c1339cc720.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. Same adult man, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural detailed skin. No slimming, beautifying or new facial features. ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, first frame of a short animation. Navy suit, white shirt, burgundy tie. Neutral soft broadcast lighting. Medium close-up, same camera distance as input 2: large head and upper body, sitting at a low dark desk. Upright head centered, gaze into camera unless stated, shoulders static. IMPORTANT PLAIN UNIFORM MEDIUM-GRAY background, no studio or scenery, photographic foreground source for transparent matting. ONLY the man, desk edge and required props. REMOVE mug, notebook and pen. Keep head comfortably inside canvas with headroom; all hands, fingers, props inside canvas with generous side margins. Realistic five-finger hands, realistic objects. No live animals, NO CATS, no real brands or logos, no lettering except small allowed Cyrillic «Лузбет» or «ЛК» or PROD on relevant prop, no watermark, no cartoon. Action: earnestly briefs a small yellow rubber bath duck and acknowledges its imaginary answer. Frame 1 of 6: holds a small bright yellow rubber TOY duck just above desk in right hand, serious face. Body, head and shoulders must be motionless throughout the six-frame sequence.",
+        "id": "rubber-duck",
+        "matte": "tools/gag-masks/rubber-duck/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/rubber-duck/01.ppm",
+        "output": "assets/gags/rubber-duck/01.webp",
+        "quality": 80,
+        "bytes": 61180
+      },
+      {
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-760ae88e-3e21-4879-8136-5916f875bb03.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-26f41501-2368-4612-b065-86c1339cc720.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 2 of 6 of this motion: earnestly briefs a small yellow rubber bath duck and acknowledges its imaginary answer. Progress: sets the toy duck upright on desk beside his right hand. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression.",
+        "id": "rubber-duck",
+        "matte": "tools/gag-masks/rubber-duck/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/rubber-duck/02.ppm",
+        "output": "assets/gags/rubber-duck/02.webp",
+        "quality": 80,
+        "bytes": 60008
+      },
+      {
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-b8314cbd-a93d-4930-865c-e8f7475ca96a.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-760ae88e-3e21-4879-8136-5916f875bb03.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Corrected frame 3 of 6. Progress: The SAME SINGLE yellow rubber duck remains STANDING ON THE DESK exactly where it is in input, NOT in either hand. Both hands EMPTY. His right empty palm gestures toward duck in solemn explanation, lips part slightly.",
+        "id": "rubber-duck",
+        "matte": "tools/gag-masks/rubber-duck/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/rubber-duck/03.ppm",
+        "output": "assets/gags/rubber-duck/03.webp",
+        "quality": 80,
+        "bytes": 59394
+      },
+      {
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-378e9eb6-5593-4d04-8941-bf5fa664d508.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-760ae88e-3e21-4879-8136-5916f875bb03.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Corrected frame 4 of 6. Progress: The SAME SINGLE yellow rubber duck remains STANDING ON THE DESK exactly where it is in input, NOT in either hand. Both hands EMPTY. His right index finger is raised at chest height making one solemn point to the duck.",
+        "id": "rubber-duck",
+        "matte": "tools/gag-masks/rubber-duck/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/rubber-duck/04.ppm",
+        "output": "assets/gags/rubber-duck/04.webp",
+        "quality": 80,
+        "bytes": 59126
+      },
+      {
+        "index": 5,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-eebf84c9-b49d-479a-9396-b3714f0f2eb0.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-760ae88e-3e21-4879-8136-5916f875bb03.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Corrected frame 5 of 6. Progress: The SAME SINGLE yellow rubber duck remains STANDING ON THE DESK exactly where it is in input, NOT in either hand. Both hands EMPTY. His right empty palm turns upward toward desk duck, questioning raised eyebrows.",
+        "id": "rubber-duck",
+        "matte": "tools/gag-masks/rubber-duck/05.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/rubber-duck/05.ppm",
+        "output": "assets/gags/rubber-duck/05.webp",
+        "quality": 80,
+        "bytes": 56834
+      },
+      {
+        "index": 6,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-665a8912-3f6a-44cd-84de-f684c9938bea.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-760ae88e-3e21-4879-8136-5916f875bb03.png",
+        "prompt": "Edit this image. FINAL reaction frame of rubber-duck story. Change ONLY facial expression: exaggerated approving raised eyebrows, lips pursed in solemn thoughtful agreement as if the rubber duck just answered. Keep the EXACT same single yellow toy duck, exact desk position, exact facing direction, ALL hands, arms, shoulders, head angle, hair, suit, desk, background, camera and crop PIXEL ALIGNED AND UNCHANGED. NO duck movement or resizing. Both hands remain resting on desk exactly as input. Photorealistic same adult man's identity and beard. No animals except the inanimate rubber toy, no cats, no text, no brands.",
+        "id": "rubber-duck",
+        "matte": "tools/gag-masks/rubber-duck/06.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/rubber-duck/06.ppm",
+        "output": "assets/gags/rubber-duck/06.webp",
+        "quality": 80,
+        "bytes": 56994
+      }
+    ],
+    "rejectedFrames": [
+      {
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-a22a6b87-0325-407a-a03e-0a752a9025b0.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-26f41501-2368-4612-b065-86c1339cc720.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 3 of 6 of this motion: earnestly briefs a small yellow rubber bath duck and acknowledges its imaginary answer. Progress: open right palm gestures toward toy duck, explaining solemnly. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression.",
+        "reason": "Replaced to preserve prop continuity, correct action stage, or identity detail."
+      },
+      {
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-a19b530b-95ad-4e3f-bf7c-9abbc1383923.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-26f41501-2368-4612-b065-86c1339cc720.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 4 of 6 of this motion: earnestly briefs a small yellow rubber bath duck and acknowledges its imaginary answer. Progress: right index finger raised as if making a critical point to duck. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression.",
+        "reason": "Replaced to preserve prop continuity, correct action stage, or identity detail."
+      },
+      {
+        "index": 5,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-31966a66-3e8a-47b5-a48d-0def89b880cf.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-26f41501-2368-4612-b065-86c1339cc720.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 5 of 6 of this motion: earnestly briefs a small yellow rubber bath duck and acknowledges its imaginary answer. Progress: turns right palm upward toward duck asking a question; eyebrows raised. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression.",
+        "reason": "Replaced to preserve prop continuity, correct action stage, or identity detail."
+      },
+      {
+        "index": 6,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-6d5d10bb-65dc-4ff3-850c-9a7522e75ff8.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-26f41501-2368-4612-b065-86c1339cc720.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 6 of 6 of this motion: earnestly briefs a small yellow rubber bath duck and acknowledges its imaginary answer. Progress: both hands resting, toy duck facing him, mouth pursed in solemn approval and exaggerated approving eyebrows; head stays still. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression.",
+        "reason": "Replaced to preserve prop continuity, correct action stage, or identity detail."
+      }
+    ],
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "generationTool": "built-in image_gen",
+    "motionRegions": [
+      [
+        180,
+        530,
+        1550,
+        520
+      ],
+      [
+        780,
+        180,
+        380,
+        360
+      ]
+    ],
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; local face expression and hands/props only",
+    "preview": "assets/previews/gags/rubber-duck.gif"
+  },
+  {
+    "id": "explain-scroll",
+    "when": [
+      "hold"
+    ],
+    "loop": false,
+    "action": "unrolls an absurdly long blank paper query-plan scroll, then stares deadpan into camera",
+    "progress": [
+      "holds a short rolled cream paper scroll horizontally in both hands above desk, grave expression",
+      "unrolls paper downward halfway to desk",
+      "paper reaches desk and spills forward in a long curl",
+      "scroll unrolls over front edge of desk and exits bottom of frame; hands remain inside canvas",
+      "endless paper still drapes over desk, eyes glance down without moving head",
+      "same long paper draped over desk bottom, eyes return to camera with raised brows and tightly pressed deadpan lips"
+    ],
+    "batch": 2,
+    "count": 6,
+    "fps": 6,
+    "seconds": 6,
+    "frames": [
+      {
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-bb002718-17f3-4b48-9a22-c0ba831b7870.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. Same adult man, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural detailed skin. No slimming, beautifying or new facial features. ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, first frame of a short animation. Navy suit, white shirt, burgundy tie. Neutral soft broadcast lighting. Medium close-up, same camera distance as input 2: large head and upper body, sitting at a low dark desk. Upright head centered, gaze into camera unless stated, shoulders static. IMPORTANT PLAIN UNIFORM MEDIUM-GRAY background, no studio or scenery, photographic foreground source for transparent matting. ONLY the man, desk edge and required props. REMOVE mug, notebook and pen. Keep head comfortably inside canvas with headroom; all hands, fingers, props inside canvas with generous side margins. Realistic five-finger hands, realistic objects. No live animals, NO CATS, no real brands or logos, no lettering except small allowed Cyrillic «Лузбет» or «ЛК» or PROD on relevant prop, no watermark, no cartoon. Action: unrolls an absurdly long blank paper query-plan scroll, then stares deadpan into camera. Frame 1 of 6: holds a short rolled cream paper scroll horizontally in both hands above desk, grave expression. Body, head and shoulders must be motionless throughout the six-frame sequence.",
+        "id": "explain-scroll",
+        "matte": "tools/gag-masks/explain-scroll/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/explain-scroll/01.ppm",
+        "output": "assets/gags/explain-scroll/01.webp",
+        "quality": 80,
+        "bytes": 56562
+      },
+      {
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-cedd8887-c5eb-41b0-ab8b-3eebc7dc6688.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-bb002718-17f3-4b48-9a22-c0ba831b7870.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 2 of 6 of this motion: unrolls an absurdly long blank paper query-plan scroll, then stares deadpan into camera. Progress: unrolls paper downward halfway to desk. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression.",
+        "id": "explain-scroll",
+        "matte": "tools/gag-masks/explain-scroll/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/explain-scroll/02.ppm",
+        "output": "assets/gags/explain-scroll/02.webp",
+        "quality": 80,
+        "bytes": 51858
+      },
+      {
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-eb1ec703-0f55-4acf-be5b-ff130c25cfb9.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-bb002718-17f3-4b48-9a22-c0ba831b7870.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 3 of 6 of this motion: unrolls an absurdly long blank paper query-plan scroll, then stares deadpan into camera. Progress: paper reaches desk and spills forward in a long curl. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression.",
+        "id": "explain-scroll",
+        "matte": "tools/gag-masks/explain-scroll/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/explain-scroll/03.ppm",
+        "output": "assets/gags/explain-scroll/03.webp",
+        "quality": 80,
+        "bytes": 55648
+      },
+      {
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-c12d7256-2153-4619-8d8b-491ce7f70b9e.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-bb002718-17f3-4b48-9a22-c0ba831b7870.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 4 of 6 of this motion: unrolls an absurdly long blank paper query-plan scroll, then stares deadpan into camera. Progress: scroll unrolls over front edge of desk and exits bottom of frame; hands remain inside canvas. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression.",
+        "id": "explain-scroll",
+        "matte": "tools/gag-masks/explain-scroll/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/explain-scroll/04.ppm",
+        "output": "assets/gags/explain-scroll/04.webp",
+        "quality": 80,
+        "bytes": 53372
+      },
+      {
+        "index": 5,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-47d45872-33a7-4be1-a817-e86cfc7d6e72.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-bb002718-17f3-4b48-9a22-c0ba831b7870.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 5 of 6 of this motion: unrolls an absurdly long blank paper query-plan scroll, then stares deadpan into camera. Progress: endless paper still drapes over desk, eyes glance down without moving head. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression.",
+        "id": "explain-scroll",
+        "matte": "tools/gag-masks/explain-scroll/05.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/explain-scroll/05.ppm",
+        "output": "assets/gags/explain-scroll/05.webp",
+        "quality": 80,
+        "bytes": 57032
+      },
+      {
+        "index": 6,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-fcdf7b59-2276-4ab2-bd94-3b1a4c2fbcc4.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-c12d7256-2153-4619-8d8b-491ce7f70b9e.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Corrected frame 6 of 6. Progress: Keep the long unrolled paper scroll, both hands and arms EXACTLY where they are, SAME exact paper width, length and shape as input. Change ONLY eyes to look straight at camera and eyebrows to raised exaggerated deadpan surprise, lips tightly pressed. NO widening or rerolling of scroll.",
+        "id": "explain-scroll",
+        "matte": "tools/gag-masks/explain-scroll/06.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/explain-scroll/06.ppm",
+        "output": "assets/gags/explain-scroll/06.webp",
+        "quality": 80,
+        "bytes": 52788
+      }
+    ],
+    "rejectedFrames": [
+      {
+        "index": 6,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-fb63687e-6d28-4b8f-8be9-3e0526a756d7.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-bb002718-17f3-4b48-9a22-c0ba831b7870.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 6 of 6 of this motion: unrolls an absurdly long blank paper query-plan scroll, then stares deadpan into camera. Progress: same long paper draped over desk bottom, eyes return to camera with raised brows and tightly pressed deadpan lips. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression.",
+        "reason": "Replaced to preserve prop continuity, correct action stage, or identity detail."
+      }
+    ],
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "generationTool": "built-in image_gen",
+    "motionRegions": [
+      [
+        220,
+        600,
+        1480,
+        480
+      ],
+      [
+        780,
+        180,
+        380,
+        360
+      ]
+    ],
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; local face expression and hands/props only",
+    "preview": "assets/previews/gags/explain-scroll.gif"
+  },
+  {
+    "id": "prod-helmet",
+    "when": [
+      "hold"
+    ],
+    "loop": false,
+    "action": "puts on a yellow construction hardhat marked PROD, then gives a nervous thumbs-up",
+    "progress": [
+      "holds yellow hardhat marked small clear PROD in both hands low at desk, no helmet on head yet",
+      "lifts helmet to chest level with both hands",
+      "holds helmet directly above hair, entirely inside frame",
+      "helmet now on head; both hands adjusting sides",
+      "left hand rests low; right hand raised in thumbs-up, helmet worn",
+      "helmet worn; right thumbs-up, exaggerated wide worried eyes and visibly strained closed-lip smile, eyebrows high"
+    ],
+    "batch": 2,
+    "count": 6,
+    "fps": 6,
+    "seconds": 6,
+    "frames": [
+      {
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-5f0546ae-74ea-454b-8b65-dcbd732fb5e6.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. Same adult man, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural detailed skin. No slimming, beautifying or new facial features. ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, first frame of a short animation. Navy suit, white shirt, burgundy tie. Neutral soft broadcast lighting. Medium close-up, same camera distance as input 2: large head and upper body, sitting at a low dark desk. Upright head centered, gaze into camera unless stated, shoulders static. IMPORTANT PLAIN UNIFORM MEDIUM-GRAY background, no studio or scenery, photographic foreground source for transparent matting. ONLY the man, desk edge and required props. REMOVE mug, notebook and pen. Keep head comfortably inside canvas with headroom; all hands, fingers, props inside canvas with generous side margins. Realistic five-finger hands, realistic objects. No live animals, NO CATS, no real brands or logos, no lettering except small allowed Cyrillic «Лузбет» or «ЛК» or PROD on relevant prop, no watermark, no cartoon. Action: puts on a yellow construction hardhat marked PROD, then gives a nervous thumbs-up. Frame 1 of 6: holds yellow hardhat marked small clear PROD in both hands low at desk, no helmet on head yet. Body, head and shoulders must be motionless throughout the six-frame sequence.",
+        "id": "prod-helmet",
+        "matte": "tools/gag-masks/prod-helmet/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/prod-helmet/01.ppm",
+        "output": "assets/gags/prod-helmet/01.webp",
+        "quality": 80,
+        "bytes": 56790
+      },
+      {
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-d9996742-1a9f-468c-a00e-51d0f1417138.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-5f0546ae-74ea-454b-8b65-dcbd732fb5e6.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Corrected frame 2 of 6. Progress: The head is BARE, NO helmet on the head. BOTH hands hold the SAME yellow PROD hardhat at middle chest height, below beard, about 10 cm higher than input key. The only helmet is in hands. Keep serious neutral face. This is BEFORE putting helmet on.",
+        "id": "prod-helmet",
+        "matte": "tools/gag-masks/prod-helmet/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/prod-helmet/02.ppm",
+        "output": "assets/gags/prod-helmet/02.webp",
+        "quality": 80,
+        "bytes": 55564
+      },
+      {
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-3421fe08-5a81-4b99-bcae-5d92a7ebd2db.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-5f0546ae-74ea-454b-8b65-dcbd732fb5e6.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 3 of 6 of this motion: puts on a yellow construction hardhat marked PROD, then gives a nervous thumbs-up. Progress: lifts helmet to upper chest below chin, both hands steady, face uncovered. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression. Helmet must stay entirely inside canvas; once worn its crown has visible gray margin above, without shifting or shrinking man's head.",
+        "id": "prod-helmet",
+        "matte": "tools/gag-masks/prod-helmet/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/prod-helmet/03.ppm",
+        "output": "assets/gags/prod-helmet/03.webp",
+        "quality": 80,
+        "bytes": 56718
+      },
+      {
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-fee040fe-d38b-437f-b9a7-f08f25a69153.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-5f0546ae-74ea-454b-8b65-dcbd732fb5e6.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 4 of 6 of this motion: puts on a yellow construction hardhat marked PROD, then gives a nervous thumbs-up. Progress: helmet now on head; both hands adjusting sides. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression. Helmet must stay entirely inside canvas; once worn its crown has visible gray margin above, without shifting or shrinking man's head.",
+        "id": "prod-helmet",
+        "matte": "tools/gag-masks/prod-helmet/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/prod-helmet/04.ppm",
+        "output": "assets/gags/prod-helmet/04.webp",
+        "quality": 80,
+        "bytes": 58430
+      },
+      {
+        "index": 5,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-148f083c-7d51-4693-a7a4-38eeb48259ca.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-5f0546ae-74ea-454b-8b65-dcbd732fb5e6.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 5 of 6 of this motion: puts on a yellow construction hardhat marked PROD, then gives a nervous thumbs-up. Progress: left hand rests low; right hand raised in thumbs-up, helmet worn. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression. Helmet must stay entirely inside canvas; once worn its crown has visible gray margin above, without shifting or shrinking man's head.",
+        "id": "prod-helmet",
+        "matte": "tools/gag-masks/prod-helmet/05.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/prod-helmet/05.ppm",
+        "output": "assets/gags/prod-helmet/05.webp",
+        "quality": 80,
+        "bytes": 60646
+      },
+      {
+        "index": 6,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-c3745fff-604e-4b52-89c1-2f3783484255.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-5f0546ae-74ea-454b-8b65-dcbd732fb5e6.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 6 of 6 of this motion: puts on a yellow construction hardhat marked PROD, then gives a nervous thumbs-up. Progress: helmet worn; right thumbs-up, exaggerated wide worried eyes and visibly strained closed-lip smile, eyebrows high. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression. Helmet must stay entirely inside canvas; once worn its crown has visible gray margin above, without shifting or shrinking man's head.",
+        "id": "prod-helmet",
+        "matte": "tools/gag-masks/prod-helmet/06.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/prod-helmet/06.ppm",
+        "output": "assets/gags/prod-helmet/06.webp",
+        "quality": 80,
+        "bytes": 61510
+      }
+    ],
+    "rejectedFrames": [
+      {
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-faa97494-2921-4352-8160-78684ddc59fd.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-5f0546ae-74ea-454b-8b65-dcbd732fb5e6.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 2 of 6 of this motion: puts on a yellow construction hardhat marked PROD, then gives a nervous thumbs-up. Progress: lifts helmet to chest level with both hands. Keep head EXACTLY upright and same position; only eyes, brows and mouth may change expression. Helmet must stay entirely inside canvas; once worn its crown has visible gray margin above, without shifting or shrinking man's head.",
+        "reason": "Replaced to preserve prop continuity, correct action stage, or identity detail."
+      }
+    ],
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "generationTool": "built-in image_gen",
+    "motionRegions": [
+      [
+        190,
+        150,
+        1540,
+        900
+      ],
+      [
+        740,
+        0,
+        440,
+        550
+      ]
+    ],
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; local face expression and hands/props only",
+    "preview": "assets/previews/gags/prod-helmet.gif"
+  },
+  {
+    "id": "party-popper-fail",
+    "when": [
+      "hold",
+      "win"
+    ],
+    "loop": false,
+    "action": "pops an unbranded paper party popper into his own face then recovers deadpan dignity",
+    "progress": [
+      "holds small gold-and-burgundy paper party popper low pointing upward, ceremonial serious face",
+      "raises popper slightly; other hand prepares to twist base",
+      "twists base; small burst of gold paper confetti above popper, entirely inside frame",
+      "confetti falls across shoulders and a few small pieces onto hair and nose; eyes squeezed shut",
+      "popper lowered, confetti on shoulders and single tiny paper rectangle at tip of nose; pursed lips blowing",
+      "confetti stays on shoulders, nose now clear; one loose confetti just below nose; both eyebrows high, dignified exaggerated deadpan face"
+    ],
+    "batch": 2,
+    "count": 6,
+    "fps": 6,
+    "seconds": 6,
+    "frames": [
+      {
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-257ba767-3d60-455a-9c28-fdea29f7e3fd.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. Same adult man, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural detailed skin. No slimming, beautifying or new facial features. ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, first frame of a short animation. Navy suit, white shirt, burgundy tie. Neutral soft broadcast lighting. Medium close-up, same camera distance as input 2: large head and upper body, sitting at a low dark desk. Upright head centered, gaze into camera unless stated, shoulders static. IMPORTANT PLAIN UNIFORM MEDIUM-GRAY background, no studio or scenery, photographic foreground source for transparent matting. ONLY the man, desk edge and required props. REMOVE mug, notebook and pen. Keep head comfortably inside canvas with headroom; all hands, fingers, props inside canvas with generous side margins. Realistic five-finger hands, realistic objects. No live animals, NO CATS, no real brands or logos, no lettering except small allowed Cyrillic «Лузбет» or «ЛК» or PROD on relevant prop, no watermark, no cartoon. Action: pops an unbranded paper party popper into his own face then recovers deadpan dignity. Frame 1 of 6: holds small gold-and-burgundy paper party popper low pointing upward, ceremonial serious face. Body, head and shoulders must be motionless throughout the six-frame sequence.",
+        "id": "party-popper-fail",
+        "matte": "tools/gag-masks/party-popper-fail/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/party-popper-fail/01.ppm",
+        "output": "assets/gags/party-popper-fail/01.webp",
+        "quality": 80,
+        "bytes": 56208
+      },
+      {
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-2f7ce3bf-0e1e-4573-aaba-f089ade49c5a.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-257ba767-3d60-455a-9c28-fdea29f7e3fd.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 2 of 6 of this motion: pops an unbranded paper party popper into his own face then recovers deadpan dignity. Progress: raises popper slightly; other hand prepares to twist base. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "party-popper-fail",
+        "matte": "tools/gag-masks/party-popper-fail/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/party-popper-fail/02.ppm",
+        "output": "assets/gags/party-popper-fail/02.webp",
+        "quality": 80,
+        "bytes": 55732
+      },
+      {
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-60d8495b-56b4-4065-8ce6-afa1eee9ff95.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-257ba767-3d60-455a-9c28-fdea29f7e3fd.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 3 of 6 of this motion: pops an unbranded paper party popper into his own face then recovers deadpan dignity. Progress: twists base; small burst of gold paper confetti above popper, entirely inside frame. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "party-popper-fail",
+        "matte": "tools/gag-masks/party-popper-fail/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/party-popper-fail/03.ppm",
+        "output": "assets/gags/party-popper-fail/03.webp",
+        "quality": 80,
+        "bytes": 61486
+      },
+      {
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-3f222087-c4c3-4a26-9464-19f012435611.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-257ba767-3d60-455a-9c28-fdea29f7e3fd.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 4 of 6 of this motion: pops an unbranded paper party popper into his own face then recovers deadpan dignity. Progress: confetti falls across shoulders and a few small pieces onto hair and nose; eyes squeezed shut. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "party-popper-fail",
+        "matte": "tools/gag-masks/party-popper-fail/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/party-popper-fail/04.ppm",
+        "output": "assets/gags/party-popper-fail/04.webp",
+        "quality": 80,
+        "bytes": 74274
+      },
+      {
+        "index": 5,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-be92f36d-ca5d-4352-9e82-1026e86b91b2.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-257ba767-3d60-455a-9c28-fdea29f7e3fd.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 5 of 6 of this motion: pops an unbranded paper party popper into his own face then recovers deadpan dignity. Progress: popper lowered, confetti on shoulders and single tiny paper rectangle at tip of nose; pursed lips blowing. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "party-popper-fail",
+        "matte": "tools/gag-masks/party-popper-fail/05.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/party-popper-fail/05.ppm",
+        "output": "assets/gags/party-popper-fail/05.webp",
+        "quality": 80,
+        "bytes": 61426
+      },
+      {
+        "index": 6,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-2a37b6d7-16f0-4563-9abf-2a5f513748e7.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-be92f36d-ca5d-4352-9e82-1026e86b91b2.png",
+        "prompt": "Edit this image. Final reaction frame AFTER he successfully blew the confetti OFF his nose. Change ONLY the face: REMOVE the little gold rectangle on nose completely, natural bare skin on nose; lips close into an utterly dignified deadpan expression, both eyebrows raised dramatically. NO confetti on nose or mouth, NO airborne confetti. Keep the existing confetti resting on shoulders EXACTLY as input. Keep all hands, arms, party popper, desk, head position, hairstyle, body, suit, lighting, medium gray background, framing and identity PIXEL-ALIGNED with input. No cats, no animals, no new objects, no lettering or brands. Same photorealistic man's face.",
+        "id": "party-popper-fail",
+        "matte": "tools/gag-masks/party-popper-fail/06.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/party-popper-fail/06.ppm",
+        "output": "assets/gags/party-popper-fail/06.webp",
+        "quality": 80,
+        "bytes": 59738
+      }
+    ],
+    "rejectedFrames": [
+      {
+        "index": 6,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-73b5dd85-d861-4dd3-bf91-1d47d037f2d3.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-257ba767-3d60-455a-9c28-fdea29f7e3fd.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 6 of 6 of this motion: pops an unbranded paper party popper into his own face then recovers deadpan dignity. Progress: confetti stays on shoulders, nose now clear; one loose confetti just below nose; both eyebrows high, dignified exaggerated deadpan face. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "reason": "Replaced to preserve prop continuity, correct action stage, or identity detail."
+      },
+      {
+        "index": 6,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-2a37b6d7-16f0-4563-9abf-2a5f513748e7.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-be92f36d-ca5d-4352-9e82-1026e86b91b2.png",
+        "prompt": "Edit this image. Final reaction frame AFTER he successfully blew the confetti OFF his nose. Change ONLY the face: REMOVE the little gold rectangle on nose completely, natural bare skin on nose; lips close into an utterly dignified deadpan expression, both eyebrows raised dramatically. NO confetti on nose or mouth, NO airborne confetti. Keep the existing confetti resting on shoulders EXACTLY as input. Keep all hands, arms, party popper, desk, head position, hairstyle, body, suit, lighting, medium gray background, framing and identity PIXEL-ALIGNED with input. No cats, no animals, no new objects, no lettering or brands. Same photorealistic man's face.",
+        "id": "party-popper-fail",
+        "reason": "Replaced during visual QA: action progression or blue-grey iris color"
+      }
+    ],
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "generationTool": "built-in image_gen",
+    "motionRegions": [
+      [
+        220,
+        10,
+        1480,
+        1040
+      ]
+    ],
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; local face expression and hands/props only",
+    "preview": "assets/previews/gags/party-popper-fail.gif",
+    "keepComponents": 256
+  },
+  {
+    "id": "magic-coin",
+    "when": [
+      "win"
+    ],
+    "loop": false,
+    "action": "performs a tiny coin-from-ear magic trick then presents a gold coin with ta-da eyebrows",
+    "progress": [
+      "shows empty right palm toward camera at chest level, left hand on desk, serious magician face",
+      "right empty hand rises beside right cheek",
+      "right fingertips reach behind right ear, face unobstructed",
+      "right hand emerges beside ear holding one large gold coin between thumb and index finger",
+      "presents gold coin at chest height toward camera; coin engraved small ЛК",
+      "holds same gold coin prominently, exaggerated ta-da arched eyebrows and proud tight-lipped grin"
+    ],
+    "batch": 2,
+    "count": 6,
+    "fps": 6,
+    "seconds": 6,
+    "frames": [
+      {
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-0bfe97b7-c586-4d30-9fbb-3dd56ff8d655.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. Same adult man, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural detailed skin. No slimming, beautifying or new facial features. ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, first frame of a short animation. Navy suit, white shirt, burgundy tie. Neutral soft broadcast lighting. Medium close-up, same camera distance as input 2: large head and upper body, sitting at a low dark desk. Upright head centered, gaze into camera unless stated, shoulders static. IMPORTANT PLAIN UNIFORM MEDIUM-GRAY background, no studio or scenery, photographic foreground source for transparent matting. ONLY the man, desk edge and required props. REMOVE mug, notebook and pen. Keep head comfortably inside canvas with headroom; all hands, fingers, props inside canvas with generous side margins. Realistic five-finger hands, realistic objects. No live animals, NO CATS, no real brands or logos, no lettering except small allowed Cyrillic «Лузбет» or «ЛК» or PROD on relevant prop, no watermark, no cartoon. Action: performs a tiny coin-from-ear magic trick then presents a gold coin with ta-da eyebrows. Frame 1 of 6: shows empty right palm toward camera at chest level, left hand on desk, serious magician face. Body, head and shoulders must be motionless throughout the six-frame sequence.",
+        "id": "magic-coin",
+        "matte": "tools/gag-masks/magic-coin/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/magic-coin/01.ppm",
+        "output": "assets/gags/magic-coin/01.webp",
+        "quality": 80,
+        "bytes": 61298
+      },
+      {
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-5645c6de-c99f-4ae1-84f3-0cb2f6b9f362.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-0bfe97b7-c586-4d30-9fbb-3dd56ff8d655.png",
+        "prompt": "Edit this exact image. Change ONLY right forearm/hand POSITION. Lift the same EMPTY right palm closer to the right cheek, preparing to reach behind ear. Palm faces camera, all five fingers visible and spread. There is NO COIN anywhere in this frame, the hand is EMPTY, the coin has NOT been produced yet. Left hand remains resting on desk exactly as input. Keep same serious neutral face, same blue-grey eyes, age, beard, hair, head position and angle, shoulders, body, suit, desk, camera, scale, lighting and plain gray backdrop PIXEL-ALIGNED with input. No cats, animals, text, brands, logos or new objects. Photorealistic realistic five fingers.",
+        "id": "magic-coin",
+        "matte": "tools/gag-masks/magic-coin/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/magic-coin/02.ppm",
+        "output": "assets/gags/magic-coin/02.webp",
+        "quality": 80,
+        "bytes": 60888
+      },
+      {
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-ff1b0cdb-1121-4dd5-b780-7c9b1038ff9a.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-0bfe97b7-c586-4d30-9fbb-3dd56ff8d655.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 3 of 6 of this motion: performs a tiny coin-from-ear magic trick then presents a gold coin with ta-da eyebrows. Progress: right fingertips reach behind right ear, face unobstructed. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "magic-coin",
+        "matte": "tools/gag-masks/magic-coin/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/magic-coin/03.ppm",
+        "output": "assets/gags/magic-coin/03.webp",
+        "quality": 80,
+        "bytes": 57356
+      },
+      {
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-ce5936c4-e011-4567-bd0b-c7380be52370.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-0bfe97b7-c586-4d30-9fbb-3dd56ff8d655.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 4 of 6 of this motion: performs a tiny coin-from-ear magic trick then presents a gold coin with ta-da eyebrows. Progress: right hand emerges beside ear holding one large gold coin between thumb and index finger. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "magic-coin",
+        "matte": "tools/gag-masks/magic-coin/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/magic-coin/04.ppm",
+        "output": "assets/gags/magic-coin/04.webp",
+        "quality": 80,
+        "bytes": 62204
+      },
+      {
+        "index": 5,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-6bae45b4-212e-4c59-bd2e-c2bd200652a3.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-0bfe97b7-c586-4d30-9fbb-3dd56ff8d655.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 5 of 6 of this motion: performs a tiny coin-from-ear magic trick then presents a gold coin with ta-da eyebrows. Progress: presents gold coin at chest height toward camera; coin engraved small ЛК. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "magic-coin",
+        "matte": "tools/gag-masks/magic-coin/05.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/magic-coin/05.ppm",
+        "output": "assets/gags/magic-coin/05.webp",
+        "quality": 80,
+        "bytes": 61250
+      },
+      {
+        "index": 6,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-475c362b-796f-41af-bdd6-386cc09ae650.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-0bfe97b7-c586-4d30-9fbb-3dd56ff8d655.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 6 of 6 of this motion: performs a tiny coin-from-ear magic trick then presents a gold coin with ta-da eyebrows. Progress: holds same gold coin prominently, exaggerated ta-da arched eyebrows and proud tight-lipped grin. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "magic-coin",
+        "matte": "tools/gag-masks/magic-coin/06.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/magic-coin/06.ppm",
+        "output": "assets/gags/magic-coin/06.webp",
+        "quality": 80,
+        "bytes": 60672
+      }
+    ],
+    "rejectedFrames": [
+      {
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-5c99ba22-3a73-4936-9c6c-3d7a13bf20f1.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-0bfe97b7-c586-4d30-9fbb-3dd56ff8d655.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 2 of 6 of this motion: performs a tiny coin-from-ear magic trick then presents a gold coin with ta-da eyebrows. Progress: right empty hand rises beside right cheek. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "magic-coin",
+        "reason": "Replaced during visual QA: action progression or blue-grey iris color"
+      }
+    ],
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "generationTool": "built-in image_gen",
+    "motionRegions": [
+      [
+        220,
+        300,
+        1480,
+        750
+      ],
+      [
+        470,
+        110,
+        930,
+        510
+      ]
+    ],
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; local face expression and hands/props only",
+    "preview": "assets/previews/gags/magic-coin.gif",
+    "backgroundRegions": [
+      [
+        380,
+        850,
+        300,
+        190
+      ]
+    ]
+  },
+  {
+    "id": "air-guitar",
+    "when": [
+      "gap",
+      "win"
+    ],
+    "loop": false,
+    "action": "solemn anchor plays imaginary air guitar then catches himself and straightens tie",
+    "progress": [
+      "hands in air-guitar pose low over desk, left hand grips imaginary guitar neck, right hand ready to strum, eyes closed, NO physical guitar",
+      "right hand strums downward, left fingers curl as fretting invisible strings, eyes closed",
+      "right hand strums upward, left fingers change imaginary chord, eyes closed",
+      "right hand strums again, absorbed musician facial expression, head and torso static",
+      "eyes suddenly wide open, hands stop and move to burgundy tie knot",
+      "straightens tie knot with one hand, other hand low, exaggerated awkward nothing-happened raised brow and tight smile"
+    ],
+    "batch": 2,
+    "count": 6,
+    "fps": 6,
+    "seconds": 6,
+    "frames": [
+      {
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-6f9e0068-b5d0-4d9c-80b2-51d4562e67d1.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. Same adult man, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural detailed skin. No slimming, beautifying or new facial features. ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, first frame of a short animation. Navy suit, white shirt, burgundy tie. Neutral soft broadcast lighting. Medium close-up, same camera distance as input 2: large head and upper body, sitting at a low dark desk. Upright head centered, gaze into camera unless stated, shoulders static. IMPORTANT PLAIN UNIFORM MEDIUM-GRAY background, no studio or scenery, photographic foreground source for transparent matting. ONLY the man, desk edge and required props. REMOVE mug, notebook and pen. Keep head comfortably inside canvas with headroom; all hands, fingers, props inside canvas with generous side margins. Realistic five-finger hands, realistic objects. No live animals, NO CATS, no real brands or logos, no lettering except small allowed Cyrillic «Лузбет» or «ЛК» or PROD on relevant prop, no watermark, no cartoon. Action: solemn anchor plays imaginary air guitar then catches himself and straightens tie. Frame 1 of 6: hands in air-guitar pose low over desk, left hand grips imaginary guitar neck, right hand ready to strum, eyes closed, NO physical guitar. Body, head and shoulders must be motionless throughout the six-frame sequence.",
+        "id": "air-guitar",
+        "matte": "tools/gag-masks/air-guitar/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/air-guitar/01.ppm",
+        "output": "assets/gags/air-guitar/01.webp",
+        "quality": 80,
+        "bytes": 56900
+      },
+      {
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-e63020bb-e321-4153-9b20-0b34630a1c9b.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-6f9e0068-b5d0-4d9c-80b2-51d4562e67d1.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 2 of 6 of this motion: solemn anchor plays imaginary air guitar then catches himself and straightens tie. Progress: right hand strums downward, left fingers curl as fretting invisible strings, eyes closed. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "air-guitar",
+        "matte": "tools/gag-masks/air-guitar/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/air-guitar/02.ppm",
+        "output": "assets/gags/air-guitar/02.webp",
+        "quality": 80,
+        "bytes": 50876
+      },
+      {
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-55118c8d-38c8-4056-8eaf-eee6b70b027b.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-6f9e0068-b5d0-4d9c-80b2-51d4562e67d1.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 3 of 6 of this motion: solemn anchor plays imaginary air guitar then catches himself and straightens tie. Progress: right hand strums upward, left fingers change imaginary chord, eyes closed. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "air-guitar",
+        "matte": "tools/gag-masks/air-guitar/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/air-guitar/03.ppm",
+        "output": "assets/gags/air-guitar/03.webp",
+        "quality": 80,
+        "bytes": 56828
+      },
+      {
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-064a92a2-e8d3-4ade-914d-6efd21bb376b.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-6f9e0068-b5d0-4d9c-80b2-51d4562e67d1.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 4 of 6 of this motion: solemn anchor plays imaginary air guitar then catches himself and straightens tie. Progress: right hand strums again, absorbed musician facial expression, head and torso static. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "air-guitar",
+        "matte": "tools/gag-masks/air-guitar/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/air-guitar/04.ppm",
+        "output": "assets/gags/air-guitar/04.webp",
+        "quality": 80,
+        "bytes": 51744
+      },
+      {
+        "index": 5,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-c749dbb2-9f31-4e2f-94c4-be24c5e6a026.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-9927bf53-d7d8-4612-86f8-be3e4e15985d.png",
+        "prompt": "Precise-object-edit. Input 1 is the edit target. Input 2 is ONLY the reference for the man's real blue-grey iris color. Change ONLY iris COLOR in both eyes of input 1 to natural desaturated BLUE-GREY as reference. They must NOT be brown or hazel. Keep exactly same pupil size, gaze direction, eyelids, eye shape, eyebrows, facial expression, mouth, beard, skin texture, hands, tie, suit, hair, head position and all other pixels. Do NOT redraw the face. Keep photorealistic subdued eye color, no glowing eyes. Same camera, gray background and full canvas. No cats, animals, logos or new objects.",
+        "id": "air-guitar",
+        "matte": "tools/gag-masks/air-guitar/05.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/air-guitar/05.ppm",
+        "output": "assets/gags/air-guitar/05.webp",
+        "quality": 80,
+        "bytes": 48198
+      },
+      {
+        "index": 6,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-bbcdf8c9-2bd8-426e-8ee4-aa62c60681bf.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-090b686a-2e71-4f3b-b260-25e3674f5aa8.png",
+        "prompt": "Precise-object-edit. Input 1 is the edit target. Input 2 is ONLY the reference for the man's real blue-grey iris color. Change ONLY iris COLOR in both eyes of input 1 to natural desaturated BLUE-GREY as reference. They must NOT be brown or hazel. Keep exactly same pupil size, gaze direction, eyelids, eye shape, eyebrows, facial expression, mouth, beard, skin texture, hands, tie, suit, hair, head position and all other pixels. Do NOT redraw the face. Keep photorealistic subdued eye color, no glowing eyes. Same camera, gray background and full canvas. No cats, animals, logos or new objects.",
+        "id": "air-guitar",
+        "matte": "tools/gag-masks/air-guitar/06.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/air-guitar/06.ppm",
+        "output": "assets/gags/air-guitar/06.webp",
+        "quality": 80,
+        "bytes": 50268
+      }
+    ],
+    "rejectedFrames": [
+      {
+        "index": 5,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-9927bf53-d7d8-4612-86f8-be3e4e15985d.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-6f9e0068-b5d0-4d9c-80b2-51d4562e67d1.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 5 of 6 of this motion: solemn anchor plays imaginary air guitar then catches himself and straightens tie. Progress: eyes suddenly wide open, hands stop and move to burgundy tie knot. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "air-guitar",
+        "reason": "Replaced during visual QA: action progression or blue-grey iris color"
+      },
+      {
+        "index": 6,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-090b686a-2e71-4f3b-b260-25e3674f5aa8.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-6f9e0068-b5d0-4d9c-80b2-51d4562e67d1.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 6 of 6 of this motion: solemn anchor plays imaginary air guitar then catches himself and straightens tie. Progress: straightens tie knot with one hand, other hand low, exaggerated awkward nothing-happened raised brow and tight smile. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "air-guitar",
+        "reason": "Replaced during visual QA: action progression or blue-grey iris color"
+      }
+    ],
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "generationTool": "built-in image_gen",
+    "motionRegions": [
+      [
+        180,
+        450,
+        1550,
+        600
+      ],
+      [
+        800,
+        150,
+        390,
+        400
+      ]
+    ],
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; local face expression and hands/props only",
+    "preview": "assets/previews/gags/air-guitar.gif"
+  },
+  {
+    "id": "disco-point",
+    "when": [
+      "win",
+      "gap"
+    ],
+    "loop": true,
+    "action": "seated anchor makes a restrained absurd disco pointing gesture and returns to his first pose",
+    "progress": [
+      "right hand points diagonally up at shoulder height with index finger, other hand on hip low, smug face; all fingertips well inside frame",
+      "right index points across at chest height, left hand remains low",
+      "right index points diagonally down at desk, proud face",
+      "right index begins pointing back across at chest height",
+      "right index points diagonally up at shoulder height",
+      "returns to same first-frame arm placement, delightfully self-satisfied smile and expressive eyebrows"
+    ],
+    "batch": 2,
+    "count": 6,
+    "fps": 6,
+    "seconds": 6,
+    "frames": [
+      {
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-17decf79-d871-480d-976c-74b2fee16456.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. Same adult man, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural detailed skin. No slimming, beautifying or new facial features. ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, first frame of a short animation. Navy suit, white shirt, burgundy tie. Neutral soft broadcast lighting. Medium close-up, same camera distance as input 2: large head and upper body, sitting at a low dark desk. Upright head centered, gaze into camera unless stated, shoulders static. IMPORTANT PLAIN UNIFORM MEDIUM-GRAY background, no studio or scenery, photographic foreground source for transparent matting. ONLY the man, desk edge and required props. REMOVE mug, notebook and pen. Keep head comfortably inside canvas with headroom; all hands, fingers, props inside canvas with generous side margins. Realistic five-finger hands, realistic objects. No live animals, NO CATS, no real brands or logos, no lettering except small allowed Cyrillic «Лузбет» or «ЛК» or PROD on relevant prop, no watermark, no cartoon. Action: seated anchor makes a restrained absurd disco pointing gesture and returns to his first pose. Frame 1 of 6: right hand points diagonally up at shoulder height with index finger, other hand on hip low, smug face; all fingertips well inside frame. Body, head and shoulders must be motionless throughout the six-frame sequence.",
+        "id": "disco-point",
+        "matte": "tools/gag-masks/disco-point/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/disco-point/01.ppm",
+        "output": "assets/gags/disco-point/01.webp",
+        "quality": 80,
+        "bytes": 58410
+      },
+      {
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-51c6f776-0062-4c34-975a-343f7fff6d65.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-17decf79-d871-480d-976c-74b2fee16456.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 2 of 6 of this motion: seated anchor makes a restrained absurd disco pointing gesture and returns to his first pose. Progress: right index points across at chest height, left hand remains low. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "disco-point",
+        "matte": "tools/gag-masks/disco-point/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/disco-point/02.ppm",
+        "output": "assets/gags/disco-point/02.webp",
+        "quality": 80,
+        "bytes": 57436
+      },
+      {
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-18ecb4e9-fb1d-4430-8e63-0038fc7f55c0.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-17decf79-d871-480d-976c-74b2fee16456.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 3 of 6 of this motion: seated anchor makes a restrained absurd disco pointing gesture and returns to his first pose. Progress: right index points diagonally down at desk, proud face. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "disco-point",
+        "matte": "tools/gag-masks/disco-point/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/disco-point/03.ppm",
+        "output": "assets/gags/disco-point/03.webp",
+        "quality": 80,
+        "bytes": 55806
+      },
+      {
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-3d8f76c4-a910-4486-94e9-3ad4aed3d96e.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-17decf79-d871-480d-976c-74b2fee16456.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 4 of 6 of this motion: seated anchor makes a restrained absurd disco pointing gesture and returns to his first pose. Progress: right index begins pointing back across at chest height. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "disco-point",
+        "matte": "tools/gag-masks/disco-point/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/disco-point/04.ppm",
+        "output": "assets/gags/disco-point/04.webp",
+        "quality": 80,
+        "bytes": 54654
+      },
+      {
+        "index": 5,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-bfa3496f-35b8-4510-9957-89d6bc8bb03e.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-17decf79-d871-480d-976c-74b2fee16456.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 5 of 6 of this motion: seated anchor makes a restrained absurd disco pointing gesture and returns to his first pose. Progress: right index points diagonally up at shoulder height. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "disco-point",
+        "matte": "tools/gag-masks/disco-point/05.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/disco-point/05.ppm",
+        "output": "assets/gags/disco-point/05.webp",
+        "quality": 80,
+        "bytes": 57388
+      },
+      {
+        "index": 6,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-2d0715bb-2191-4b4a-9718-e0964610a839.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-17decf79-d871-480d-976c-74b2fee16456.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 6 of 6 of this motion: seated anchor makes a restrained absurd disco pointing gesture and returns to his first pose. Progress: returns to same first-frame arm placement, delightfully self-satisfied smile and expressive eyebrows. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge. Loop closure: hand, finger, arm and torso exactly match input keyframe; only proud facial smile changes slightly.",
+        "id": "disco-point",
+        "matte": "tools/gag-masks/disco-point/06.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/disco-point/06.ppm",
+        "output": "assets/gags/disco-point/06.webp",
+        "quality": 80,
+        "bytes": 56912
+      }
+    ],
+    "rejectedFrames": [],
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "generationTool": "built-in image_gen",
+    "motionRegions": [
+      [
+        250,
+        370,
+        1450,
+        680
+      ],
+      [
+        670,
+        140,
+        430,
+        410
+      ]
+    ],
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; local face expression and hands/props only",
+    "preview": "assets/previews/gags/disco-point.gif",
+    "backgroundRegions": [
+      [
+        1100,
+        650,
+        500,
+        390
+      ]
+    ]
+  },
+  {
+    "id": "binoculars",
+    "when": [
+      "hold"
+    ],
+    "loop": false,
+    "action": "inspects the camera through binoculars then lowers them with one suspicious raised eyebrow",
+    "progress": [
+      "holds small unbranded black binoculars in both hands low at desk, serious face",
+      "lifts binoculars to chest",
+      "holds binoculars just below eyes, face still unobstructed",
+      "binoculars briefly cover eyes, both hands steady",
+      "lowers binoculars to chest; skeptical eyes visible again",
+      "binoculars resting low in both hands, one eyebrow dramatically raised and suspicious squint"
+    ],
+    "batch": 2,
+    "count": 6,
+    "fps": 6,
+    "seconds": 6,
+    "frames": [
+      {
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-e4619a18-7e9a-40c2-af9b-2257ee3554cf.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. Same adult man, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural detailed skin. No slimming, beautifying or new facial features. ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, first frame of a short animation. Navy suit, white shirt, burgundy tie. Neutral soft broadcast lighting. Medium close-up, same camera distance as input 2: large head and upper body, sitting at a low dark desk. Upright head centered, gaze into camera unless stated, shoulders static. IMPORTANT PLAIN UNIFORM MEDIUM-GRAY background, no studio or scenery, photographic foreground source for transparent matting. ONLY the man, desk edge and required props. REMOVE mug, notebook and pen. Keep head comfortably inside canvas with headroom; all hands, fingers, props inside canvas with generous side margins. Realistic five-finger hands, realistic objects. No live animals, NO CATS, no real brands or logos, no lettering except small allowed Cyrillic «Лузбет» or «ЛК» or PROD on relevant prop, no watermark, no cartoon. Action: inspects the camera through binoculars then lowers them with one suspicious raised eyebrow. Frame 1 of 6: holds small unbranded black binoculars in both hands low at desk, serious face. Body, head and shoulders must be motionless throughout the six-frame sequence.",
+        "id": "binoculars",
+        "matte": "tools/gag-masks/binoculars/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/binoculars/01.ppm",
+        "output": "assets/gags/binoculars/01.webp",
+        "quality": 80,
+        "bytes": 59894
+      },
+      {
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-595bad73-18a1-4190-b26d-2e0172f21320.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-e4619a18-7e9a-40c2-af9b-2257ee3554cf.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 2 of 6 of this motion: inspects the camera through binoculars then lowers them with one suspicious raised eyebrow. Progress: lifts binoculars to chest. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "binoculars",
+        "matte": "tools/gag-masks/binoculars/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/binoculars/02.ppm",
+        "output": "assets/gags/binoculars/02.webp",
+        "quality": 80,
+        "bytes": 59132
+      },
+      {
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-34980b5c-98b9-412b-979f-d8dcf2697c14.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-e4619a18-7e9a-40c2-af9b-2257ee3554cf.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 3 of 6 of this motion: inspects the camera through binoculars then lowers them with one suspicious raised eyebrow. Progress: holds binoculars just below eyes, face still unobstructed. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "binoculars",
+        "matte": "tools/gag-masks/binoculars/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/binoculars/03.ppm",
+        "output": "assets/gags/binoculars/03.webp",
+        "quality": 80,
+        "bytes": 57320
+      },
+      {
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-d293636d-f1fd-46ea-b0f5-a6788a01292e.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-e4619a18-7e9a-40c2-af9b-2257ee3554cf.png",
+        "prompt": "Edit this exact image. Change ONLY both forearms and hands and binocular POSITION: the man is NOW LOOKING THROUGH the same small black binoculars. Both eyepieces TOUCH HIS EYES. The binoculars are raised HIGH, centered at eye level, physically in front of and covering BOTH EYES. Large objective lenses point straight toward viewer. Both hands hold the binoculars at eye level. DO NOT leave them at desk or chest, they must touch and cover eyes in this one frame. Preserve EXACT head and body position, head size, beard, hair, nose and mouth, suit, desk, camera, crop, lighting, uniform gray background, identity and all other details pixel-aligned. No cats, animals, logos, text, brands or new objects. Photorealistic realistic five-finger hands.",
+        "id": "binoculars",
+        "matte": "tools/gag-masks/binoculars/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/binoculars/04.ppm",
+        "output": "assets/gags/binoculars/04.webp",
+        "quality": 80,
+        "bytes": 53122
+      },
+      {
+        "index": 5,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-2c390d17-5b3a-48a5-bc7b-919ee5f6b7dc.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-e4619a18-7e9a-40c2-af9b-2257ee3554cf.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 5 of 6 of this motion: inspects the camera through binoculars then lowers them with one suspicious raised eyebrow. Progress: lowers binoculars to chest; skeptical eyes visible again. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "binoculars",
+        "matte": "tools/gag-masks/binoculars/05.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/binoculars/05.ppm",
+        "output": "assets/gags/binoculars/05.webp",
+        "quality": 80,
+        "bytes": 59474
+      },
+      {
+        "index": 6,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-6cb4a871-d2a9-4039-8096-f65d43653936.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-e4619a18-7e9a-40c2-af9b-2257ee3554cf.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 6 of 6 of this motion: inspects the camera through binoculars then lowers them with one suspicious raised eyebrow. Progress: binoculars resting low in both hands, one eyebrow dramatically raised and suspicious squint. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "binoculars",
+        "matte": "tools/gag-masks/binoculars/06.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/binoculars/06.ppm",
+        "output": "assets/gags/binoculars/06.webp",
+        "quality": 80,
+        "bytes": 58968
+      }
+    ],
+    "rejectedFrames": [
+      {
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-3378d40d-7867-479b-983d-23bcfbe928c0.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-e4619a18-7e9a-40c2-af9b-2257ee3554cf.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 4 of 6 of this motion: inspects the camera through binoculars then lowers them with one suspicious raised eyebrow. Progress: binoculars briefly cover eyes, both hands steady. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "binoculars",
+        "reason": "Replaced during visual QA: action progression or blue-grey iris color"
+      }
+    ],
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "generationTool": "built-in image_gen",
+    "motionRegions": [
+      [
+        220,
+        450,
+        1480,
+        600
+      ],
+      [
+        500,
+        180,
+        850,
+        500
+      ],
+      [
+        780,
+        180,
+        380,
+        360
+      ]
+    ],
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; local face expression and hands/props only",
+    "preview": "assets/previews/gags/binoculars.gif",
+    "backgroundRegions": [
+      [
+        380,
+        850,
+        300,
+        190
+      ],
+      [
+        1240,
+        850,
+        300,
+        190
+      ]
+    ]
+  },
+  {
+    "id": "glasses-over",
+    "when": [
+      "hold"
+    ],
+    "loop": false,
+    "action": "puts reading glasses on tip of nose then looks over the rims with a long seriously stare",
+    "progress": [
+      "holds small unbranded reading glasses low in both hands, serious face",
+      "opens the reading glasses at chest height",
+      "raises glasses just below nose",
+      "places reading glasses low on tip of nose, fingers touch temples",
+      "hands lower, gaze lifts over rims, eyebrows knit",
+      "hands resting on desk, glasses low on nose; exaggerated skeptical seriously stare over rims, one eyebrow high and lips pressed"
+    ],
+    "batch": 2,
+    "count": 6,
+    "fps": 6,
+    "seconds": 6,
+    "frames": [
+      {
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-02e05397-b3ad-4926-a333-ffcc04502cd1.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. Same adult man, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural detailed skin. No slimming, beautifying or new facial features. ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, first frame of a short animation. Navy suit, white shirt, burgundy tie. Neutral soft broadcast lighting. Medium close-up, same camera distance as input 2: large head and upper body, sitting at a low dark desk. Upright head centered, gaze into camera unless stated, shoulders static. IMPORTANT PLAIN UNIFORM MEDIUM-GRAY background, no studio or scenery, photographic foreground source for transparent matting. ONLY the man, desk edge and required props. REMOVE mug, notebook and pen. Keep head comfortably inside canvas with headroom; all hands, fingers, props inside canvas with generous side margins. Realistic five-finger hands, realistic objects. No live animals, NO CATS, no real brands or logos, no lettering except small allowed Cyrillic «Лузбет» or «ЛК» or PROD on relevant prop, no watermark, no cartoon. Action: puts reading glasses on tip of nose then looks over the rims with a long seriously stare. Frame 1 of 6: holds small unbranded reading glasses low in both hands, serious face. Body, head and shoulders must be motionless throughout the six-frame sequence.",
+        "id": "glasses-over",
+        "matte": "tools/gag-masks/glasses-over/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/glasses-over/01.ppm",
+        "output": "assets/gags/glasses-over/01.webp",
+        "quality": 80,
+        "bytes": 59220
+      },
+      {
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-035f41ef-fdcd-4cb5-acb8-0625e55378b8.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-02e05397-b3ad-4926-a333-ffcc04502cd1.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 2 of 6 of this motion: puts reading glasses on tip of nose then looks over the rims with a long seriously stare. Progress: raises opened reading glasses halfway between desk and chin, still fully below face. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "glasses-over",
+        "matte": "tools/gag-masks/glasses-over/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/glasses-over/02.ppm",
+        "output": "assets/gags/glasses-over/02.webp",
+        "quality": 80,
+        "bytes": 57352
+      },
+      {
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-9c19a735-ff32-46ca-b48c-d66f9b30c3c8.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-02e05397-b3ad-4926-a333-ffcc04502cd1.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 3 of 6 of this motion: puts reading glasses on tip of nose then looks over the rims with a long seriously stare. Progress: raises glasses just below nose. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "glasses-over",
+        "matte": "tools/gag-masks/glasses-over/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/glasses-over/03.ppm",
+        "output": "assets/gags/glasses-over/03.webp",
+        "quality": 80,
+        "bytes": 56192
+      },
+      {
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-67701567-d4b0-4b8a-9e9e-47ecd04bcfed.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-02e05397-b3ad-4926-a333-ffcc04502cd1.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 4 of 6 of this motion: puts reading glasses on tip of nose then looks over the rims with a long seriously stare. Progress: places reading glasses low on tip of nose, fingers touch temples. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "glasses-over",
+        "matte": "tools/gag-masks/glasses-over/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/glasses-over/04.ppm",
+        "output": "assets/gags/glasses-over/04.webp",
+        "quality": 80,
+        "bytes": 55264
+      },
+      {
+        "index": 5,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-0f566341-3cbe-436c-bd5f-431e0ec22a79.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-02e05397-b3ad-4926-a333-ffcc04502cd1.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 5 of 6 of this motion: puts reading glasses on tip of nose then looks over the rims with a long seriously stare. Progress: hands lower, gaze lifts over rims, eyebrows knit. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "glasses-over",
+        "matte": "tools/gag-masks/glasses-over/05.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/glasses-over/05.ppm",
+        "output": "assets/gags/glasses-over/05.webp",
+        "quality": 80,
+        "bytes": 55656
+      },
+      {
+        "index": 6,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-90bad33e-4e3e-4f9d-a859-f2e6fb4a699b.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-02e05397-b3ad-4926-a333-ffcc04502cd1.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 6 of 6 of this motion: puts reading glasses on tip of nose then looks over the rims with a long seriously stare. Progress: hands resting on desk, glasses low on nose; exaggerated skeptical seriously stare over rims, one eyebrow high and lips pressed. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "glasses-over",
+        "matte": "tools/gag-masks/glasses-over/06.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/glasses-over/06.ppm",
+        "output": "assets/gags/glasses-over/06.webp",
+        "quality": 80,
+        "bytes": 58412
+      }
+    ],
+    "rejectedFrames": [],
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "generationTool": "built-in image_gen",
+    "motionRegions": [
+      [
+        190,
+        450,
+        1540,
+        600
+      ],
+      [
+        480,
+        170,
+        920,
+        450
+      ],
+      [
+        750,
+        0,
+        430,
+        550
+      ]
+    ],
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; local face expression and hands/props only",
+    "preview": "assets/previews/gags/glasses-over.gif"
+  },
+  {
+    "id": "paper-plane",
+    "when": [
+      "gap"
+    ],
+    "loop": false,
+    "action": "folds a blank script page into a paper plane and launches toward the camera, satisfied",
+    "progress": [
+      "holds one blank white sheet low above desk in both hands, serious face",
+      "folds sheet once into long triangle low at desk",
+      "folds triangular paper wings, nearly finished plane",
+      "holds complete white paper airplane at lower chest, nose pointing toward camera",
+      "right hand releases paper plane flying in front of lower chest toward camera, wings fully inside frame",
+      "plane has left frame; right hand settles on desk, left resting; proud satisfied grin and dramatically raised eyebrow"
+    ],
+    "batch": 2,
+    "count": 6,
+    "fps": 6,
+    "seconds": 6,
+    "frames": [
+      {
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-0a5d5ea8-5f12-4ee5-b625-afd46548d20c.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. Same adult man, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural detailed skin. No slimming, beautifying or new facial features. ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, first frame of a short animation. Navy suit, white shirt, burgundy tie. Neutral soft broadcast lighting. Medium close-up, same camera distance as input 2: large head and upper body, sitting at a low dark desk. Upright head centered, gaze into camera unless stated, shoulders static. IMPORTANT PLAIN UNIFORM MEDIUM-GRAY background, no studio or scenery, photographic foreground source for transparent matting. ONLY the man, desk edge and required props. REMOVE mug, notebook and pen. Keep head comfortably inside canvas with headroom; all hands, fingers, props inside canvas with generous side margins. Realistic five-finger hands, realistic objects. No live animals, NO CATS, no real brands or logos, no lettering except small allowed Cyrillic «Лузбет» or «ЛК» or PROD on relevant prop, no watermark, no cartoon. Action: folds a blank script page into a paper plane and launches toward the camera, satisfied. Frame 1 of 6: holds one blank white sheet low above desk in both hands, serious face. Body, head and shoulders must be motionless throughout the six-frame sequence.",
+        "id": "paper-plane",
+        "matte": "tools/gag-masks/paper-plane/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/paper-plane/01.ppm",
+        "output": "assets/gags/paper-plane/01.webp",
+        "quality": 80,
+        "bytes": 52530
+      },
+      {
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-c5e12194-f99c-4a86-ae85-0e10ceecdd33.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-0a5d5ea8-5f12-4ee5-b625-afd46548d20c.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 2 of 6 of this motion: folds a blank script page into a paper plane and launches toward the camera, satisfied. Progress: folds sheet once into long triangle low at desk. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "paper-plane",
+        "matte": "tools/gag-masks/paper-plane/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/paper-plane/02.ppm",
+        "output": "assets/gags/paper-plane/02.webp",
+        "quality": 80,
+        "bytes": 55936
+      },
+      {
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-d03ecbcd-3adf-489b-bdad-5a5b71353d2a.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-0a5d5ea8-5f12-4ee5-b625-afd46548d20c.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 3 of 6 of this motion: folds a blank script page into a paper plane and launches toward the camera, satisfied. Progress: folds triangular paper wings, nearly finished plane. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "paper-plane",
+        "matte": "tools/gag-masks/paper-plane/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/paper-plane/03.ppm",
+        "output": "assets/gags/paper-plane/03.webp",
+        "quality": 80,
+        "bytes": 57454
+      },
+      {
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-a662ed86-86d0-4328-9aff-2b8f13d40e18.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-0a5d5ea8-5f12-4ee5-b625-afd46548d20c.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 4 of 6 of this motion: folds a blank script page into a paper plane and launches toward the camera, satisfied. Progress: holds complete white paper airplane at lower chest, nose pointing toward camera. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "paper-plane",
+        "matte": "tools/gag-masks/paper-plane/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/paper-plane/04.ppm",
+        "output": "assets/gags/paper-plane/04.webp",
+        "quality": 80,
+        "bytes": 52698
+      },
+      {
+        "index": 5,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-42729180-568d-4ee0-93f3-592c335e57d7.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-0a5d5ea8-5f12-4ee5-b625-afd46548d20c.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 5 of 6 of this motion: folds a blank script page into a paper plane and launches toward the camera, satisfied. Progress: right hand releases paper plane flying in front of lower chest toward camera, wings fully inside frame. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "paper-plane",
+        "matte": "tools/gag-masks/paper-plane/05.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/paper-plane/05.ppm",
+        "output": "assets/gags/paper-plane/05.webp",
+        "quality": 80,
+        "bytes": 54228
+      },
+      {
+        "index": 6,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-ee6bc599-2162-4d62-b8b7-54791a6b68a0.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-0a5d5ea8-5f12-4ee5-b625-afd46548d20c.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 6 of 6 of this motion: folds a blank script page into a paper plane and launches toward the camera, satisfied. Progress: plane has left frame; right hand settles on desk, left resting; proud satisfied grin and dramatically raised eyebrow. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge.",
+        "id": "paper-plane",
+        "matte": "tools/gag-masks/paper-plane/06.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/paper-plane/06.ppm",
+        "output": "assets/gags/paper-plane/06.webp",
+        "quality": 80,
+        "bytes": 55402
+      }
+    ],
+    "rejectedFrames": [],
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "generationTool": "built-in image_gen",
+    "motionRegions": [
+      [
+        220,
+        530,
+        1480,
+        520
+      ],
+      [
+        780,
+        180,
+        380,
+        360
+      ]
+    ],
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; local face expression and hands/props only",
+    "preview": "assets/previews/gags/paper-plane.gif"
+  },
+  {
+    "id": "juggle-mandarins",
+    "when": [
+      "gap"
+    ],
+    "loop": false,
+    "action": "tries juggling three mandarins, loses one out of shot then pretends two was always the plan",
+    "progress": [
+      "holds three small orange mandarins low above desk, two in left hand one in right, solemn concentrated face",
+      "one mandarin airborne at shoulder height to right of face, one in each hand",
+      "two oranges airborne below chin far from face, third in left palm, hands ready",
+      "one orange falling toward side but still fully inside frame below chest, other two caught in hands",
+      "only two mandarins now visible, one in each hand, third has fallen out of view",
+      "holds two mandarins calmly, one in each hand on desk; exaggerated confident tight-lipped grin and proud raised eyebrow as if intentional"
+    ],
+    "batch": 2,
+    "count": 6,
+    "fps": 6,
+    "seconds": 6,
+    "frames": [
+      {
+        "index": 1,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-671321e3-87eb-4e63-a4d3-941bc5d3e674.png",
+        "prompt": "Identity-preserve. Input 1 is the real man's identity; input 2 is approved anchor likeness, clothing and framing. Same adult man, preserve age, broad facial proportions and body build, swept-back short dark brown hair, blue-grey eyes, eyebrows, nose, full reddish-brown beard, natural detailed skin. No slimming, beautifying or new facial features. ONE 16:9 1920x1080 PHOTOREALISTIC frame for LuzBet TV, first frame of a short animation. Navy suit, white shirt, burgundy tie. Neutral soft broadcast lighting. Medium close-up, same camera distance as input 2: large head and upper body, sitting at a low dark desk. Upright head centered, gaze into camera unless stated, shoulders static. IMPORTANT PLAIN UNIFORM MEDIUM-GRAY background, no studio or scenery, photographic foreground source for transparent matting. ONLY the man, desk edge and required props. REMOVE mug, notebook and pen. Keep head comfortably inside canvas with headroom; all hands, fingers, props inside canvas with generous side margins. Realistic five-finger hands, realistic objects. No live animals, NO CATS, no real brands or logos, no lettering except small allowed Cyrillic «Лузбет» or «ЛК» or PROD on relevant prop, no watermark, no cartoon. Action: tries juggling three mandarins, loses one out of shot then pretends two was always the plan. Frame 1 of 6: holds three small orange mandarins low above desk, two in left hand one in right, solemn concentrated face. Body, head and shoulders must be motionless throughout the six-frame sequence.",
+        "id": "juggle-mandarins",
+        "matte": "tools/gag-masks/juggle-mandarins/01.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/juggle-mandarins/01.ppm",
+        "output": "assets/gags/juggle-mandarins/01.webp",
+        "quality": 80,
+        "bytes": 61600
+      },
+      {
+        "index": 2,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-84ac82ad-fa05-478f-8e7e-33fc91792d29.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-671321e3-87eb-4e63-a4d3-941bc5d3e674.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 2 of 6 of this motion: tries juggling three mandarins, loses one out of shot then pretends two was always the plan. Progress: one mandarin airborne at shoulder height to right of face, one in each hand. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge. IMPORTANT at most THREE mandarins total. Hands and fruit must not cover face.",
+        "id": "juggle-mandarins",
+        "matte": "tools/gag-masks/juggle-mandarins/02.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/juggle-mandarins/02.ppm",
+        "output": "assets/gags/juggle-mandarins/02.webp",
+        "quality": 80,
+        "bytes": 59646
+      },
+      {
+        "index": 3,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-3b4c6ef6-90de-4512-9395-50719c881cc6.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-671321e3-87eb-4e63-a4d3-941bc5d3e674.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 3 of 6 of this motion: tries juggling three mandarins, loses one out of shot then pretends two was always the plan. Progress: two oranges airborne below chin far from face, third in left palm, hands ready. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge. IMPORTANT at most THREE mandarins total. Hands and fruit must not cover face.",
+        "id": "juggle-mandarins",
+        "matte": "tools/gag-masks/juggle-mandarins/03.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/juggle-mandarins/03.ppm",
+        "output": "assets/gags/juggle-mandarins/03.webp",
+        "quality": 80,
+        "bytes": 59430
+      },
+      {
+        "index": 4,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-ea1f8cba-1458-40b6-bb43-3f04dfc5010a.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-671321e3-87eb-4e63-a4d3-941bc5d3e674.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 4 of 6 of this motion: tries juggling three mandarins, loses one out of shot then pretends two was always the plan. Progress: one orange falling toward side but still fully inside frame below chest, other two caught in hands. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge. IMPORTANT at most THREE mandarins total. Hands and fruit must not cover face.",
+        "id": "juggle-mandarins",
+        "matte": "tools/gag-masks/juggle-mandarins/04.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/juggle-mandarins/04.ppm",
+        "output": "assets/gags/juggle-mandarins/04.webp",
+        "quality": 80,
+        "bytes": 59102
+      },
+      {
+        "index": 5,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-f41ddf29-bb56-41c6-bd84-8b25f4c1128a.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-671321e3-87eb-4e63-a4d3-941bc5d3e674.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 5 of 6 of this motion: tries juggling three mandarins, loses one out of shot then pretends two was always the plan. Progress: only two mandarins now visible, one in each hand, third has fallen out of view. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge. IMPORTANT at most THREE mandarins total. Hands and fruit must not cover face.",
+        "id": "juggle-mandarins",
+        "matte": "tools/gag-masks/juggle-mandarins/05.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/juggle-mandarins/05.ppm",
+        "output": "assets/gags/juggle-mandarins/05.webp",
+        "quality": 80,
+        "bytes": 61272
+      },
+      {
+        "index": 6,
+        "source": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-b9809c4d-b057-441a-a849-c6d7200ae52f.png",
+        "parent": "/Users/moreman32/.codex/generated_images/01a23542-ff3e-71c3-9ab1-8fd5d7622071/exec-671321e3-87eb-4e63-a4d3-941bc5d3e674.png",
+        "prompt": "Edit this image. This is the KEY FRAME and edit target, keep EXACT same camera, canvas, scale, lighting, uniform medium-gray background, suit fabric, torso, shoulder positions, head size, head angle, hair, beard shape and face identity — pixel-aligned with input. NO head or body movement, no recrop or zoom. Change ONLY hands, necessary arm position, props and local facial expression as explicitly described. Photorealistic natural skin, realistic hands with five fingers. No cats, no live animals, no new objects unrelated to action, no real brands, no logos, no text except original small allowed prop inscription. Keep all props and hands within canvas; preserve photographic details everywhere else. Frame 6 of 6 of this motion: tries juggling three mandarins, loses one out of shot then pretends two was always the plan. Progress: holds two mandarins calmly, one in each hand on desk; exaggerated confident tight-lipped grin and proud raised eyebrow as if intentional. Keep the key's head angle EXACTLY; only eyes, brows and mouth change expression. No change to hairstyle. All moving props well below top edge. IMPORTANT at most THREE mandarins total. Hands and fruit must not cover face.",
+        "id": "juggle-mandarins",
+        "matte": "tools/gag-masks/juggle-mandarins/06.png",
+        "matteIsGray": true,
+        "alignedSource": "/private/tmp/luzbet-tv-gags/tv/.cache/gags/juggle-mandarins/06.ppm",
+        "output": "assets/gags/juggle-mandarins/06.webp",
+        "quality": 80,
+        "bytes": 60316
+      }
+    ],
+    "rejectedFrames": [],
+    "references": [
+      "/Users/moreman32/Downloads/Стас.png",
+      "assets/reactions/thinking.webp"
+    ],
+    "generationTool": "built-in image_gen",
+    "motionRegions": [
+      [
+        210,
+        250,
+        1510,
+        800
+      ],
+      [
+        780,
+        170,
+        380,
+        370
+      ]
+    ],
+    "matteMethod": "External connected neutral-gray flood, inner feather, opaque desk; layered.finalize grayscale mask",
+    "alignment": "Key pixels outside feathered motion regions; local face expression and hands/props only",
+    "preview": "assets/previews/gags/juggle-mandarins.gif"
   }
 ]
