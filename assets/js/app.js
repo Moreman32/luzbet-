@@ -1,33 +1,33 @@
-import { sb, rpc, login, logout, ApiError } from "./api.js?v=2.5.3";
-import { h, clear, icon, fmt, toast, modal, actionButton } from "./ui.js?v=2.5.3";
-import { meme, lines } from "./memes.js?v=2.5.3";
-import { supportButton } from "./support.js?v=2.5.3";
-import { switcher, howTo, GAMES } from "./views/game-kit.js?v=2.5.3";
-import { avatarEl } from "./avatars.js?v=2.5.3";
-import { initAchievements, checkNow } from "./achievements.js?v=2.5.3";
-import { installEggs } from "./eggs.js?v=2.5.3";
-import { decorateShell, nyActive, NY_TICKER, nyLoading, placeMandarin, showOrderOnce, syncMandarins } from "./newyear.js?v=2.5.3";
-import { sfx } from "./sound.js?v=2.5.3";
+import { sb, rpc, login, logout, ApiError } from "./api.js?v=2.5.4";
+import { h, clear, icon, fmt, toast, modal, actionButton } from "./ui.js?v=2.5.4";
+import { meme, lines } from "./memes.js?v=2.5.4";
+import { supportButton } from "./support.js?v=2.5.4";
+import { switcher, howTo, GAMES } from "./views/game-kit.js?v=2.5.4";
+import { avatarEl } from "./avatars.js?v=2.5.4";
+import { initAchievements, checkNow } from "./achievements.js?v=2.5.4";
+import { installEggs } from "./eggs.js?v=2.5.4";
+import { decorateShell, nyActive, NY_TICKER, nyLoading, placeMandarin, showOrderOnce, syncMandarins } from "./newyear.js?v=2.5.4";
+import { sfx } from "./sound.js?v=2.5.4";
 if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash);
 
 const VIEWS = {
-  lobby: () => import("./views/lobby.js?v=2.5.3"),
-  roulette: () => import("./views/roulette.js?v=2.5.3"),
-  blackjack: () => import("./views/blackjack.js?v=2.5.3"),
-  slots: () => import("./views/slots.js?v=2.5.3"),
-  crash: () => import("./views/crash.js?v=2.5.3"),
-  dice: () => import("./views/dice.js?v=2.5.3"),
-  mines: () => import("./views/mines.js?v=2.5.3"),
-  higher_lower: () => import("./views/higher-lower.js?v=2.5.3"),
-  plinko: () => import("./views/plinko.js?v=2.5.3"),
-  horse: () => import("./views/horse.js?v=2.5.3"),
-  rating: () => import("./views/rating.js?v=2.5.3"),
-  line: () => import("./views/line.js?v=2.5.3"),
-  office: () => import("./views/office.js?v=2.5.3"),
-  history: () => import("./views/history.js?v=2.5.3"),
-  fairness: () => import("./views/fairness.js?v=2.5.3"),
-  profile: () => import("./views/profile.js?v=2.5.3"),
-  admin: () => import("./views/admin.js?v=2.5.3"),
+  lobby: () => import("./views/lobby.js?v=2.5.4"),
+  roulette: () => import("./views/roulette.js?v=2.5.4"),
+  blackjack: () => import("./views/blackjack.js?v=2.5.4"),
+  slots: () => import("./views/slots.js?v=2.5.4"),
+  crash: () => import("./views/crash.js?v=2.5.4"),
+  dice: () => import("./views/dice.js?v=2.5.4"),
+  mines: () => import("./views/mines.js?v=2.5.4"),
+  higher_lower: () => import("./views/higher-lower.js?v=2.5.4"),
+  plinko: () => import("./views/plinko.js?v=2.5.4"),
+  horse: () => import("./views/horse.js?v=2.5.4"),
+  rating: () => import("./views/rating.js?v=2.5.4"),
+  line: () => import("./views/line.js?v=2.5.4"),
+  office: () => import("./views/office.js?v=2.5.4"),
+  history: () => import("./views/history.js?v=2.5.4"),
+  fairness: () => import("./views/fairness.js?v=2.5.4"),
+  profile: () => import("./views/profile.js?v=2.5.4"),
+  admin: () => import("./views/admin.js?v=2.5.4"),
 };
 const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", businka: "slots", businka_slots: "slots" };
 const GAME_ROUTES = new Set(["roulette", "blackjack", "slots", "crash", "dice", "mines", "higher_lower", "plinko", "horse"]);

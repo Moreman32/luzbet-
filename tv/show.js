@@ -470,8 +470,48 @@ function hideGag(fade) {
 // заставка → вступление → по каждой ставке: мысль (0–20 с, на 14-й с — анимация раунда),
 // реакция (20 с), мысль вслух (35 с, не в каждой) → итог выпуска. Статистика ведущего видна всё время.
 const BET_REPLAY = 14, BET_REACT = 20, BET_MUSE = 35;
+// Сколько длится повтор раунда на странице игры (replay.html), с: реакция ведущего — после него.
+export function replaySeconds(b) {
+  const r = b?.replay || {}, d = r.detail || {};
+  switch (r.game) {
+    case "crash": { const m = Number(r.multiplier) > 0 ? Number(d.auto) || 1 : Number(d.crash) || 1; return Math.log(Math.max(1, m)) / 0.06 + 4; }
+    case "roulette": return 9;
+    case "horse": return 8;
+    case "plinko": return 5;
+    case "dice": return 4;
+    case "blackjack": return 8;
+    case "higher_lower": return 3 + 1.2 * (Number(d.wins) || 0) + 2;
+    default: return 6;
+  }
+}
+export const hbReactAt = (b) => BET_REPLAY + Math.max(6, Math.min(30, replaySeconds(b)));
+export const hbMuseAt = (b) => Math.max(BET_MUSE, hbReactAt(b) + 10);
 let hbKey = "", hbGagKey = "", hbIntros = {}, hbFrameId = null;
 const BET_CARD = 4; // короткая заставка перед каждой ставкой, с
+// Повтор «как на сайте»: replay.html в iframe, масштаб 1280×720 → ширина плашки.
+let hbGame = { id: null, ready: false, played: false };
+globalThis.addEventListener?.("message", (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.id !== hbGame.id) return;
+  if (e.data.type === "lb-replay-ready") hbGame.ready = true;
+});
+function gameReplay(cap, b, i) {
+  $("show-replay")?.remove();
+  hbGame = { id: b.round_id, ready: false, played: false };
+  const box = document.createElement("div");
+  box.id = "show-replay";
+  box.className = "hb-game";
+  box.dataset.bet = String(i);
+  const fr = document.createElement("iframe");
+  fr.title = "Повтор раунда ведущего";
+  fr.setAttribute("tabindex", "-1");
+  const fx = location.hostname === "127.0.0.1" ? new URLSearchParams(location.search).get("replayFixture") : null; // локальная проверка
+  fr.src = "../replay.html?id=" + encodeURIComponent(b.round_id) + "&v=2.5.4" + (fx ? "&fixture=" + encodeURIComponent(fx) : "");
+  box.append(fr);
+  cap.append(box);
+  const fit = () => { fr.style.transform = "scale(" + (box.clientWidth / 1280) + ")"; };
+  fit();
+  new ResizeObserver(fit).observe(box);
+}
 function hbIntro(slot) {
   if (hbFrameId !== frame.id) { hbFrameId = frame.id; hbIntros = {}; }
   return hbIntros[slot] || (hbIntros[slot] = pickIntro());
@@ -487,8 +527,9 @@ export function hostbetTimeline(f, now) {
   if (x < bet * n) {
     const i = Math.floor(x / bet), tb = x - i * bet;
     const b = hb.bets[i];
-    const sub = tb < BET_REACT ? "think" : b.musing && tb >= BET_MUSE ? "musing" : "reaction";
-    const from = sub === "think" ? 0 : sub === "reaction" ? BET_REACT : BET_MUSE;
+    const reactAt = hbReactAt(b), museAt = hbMuseAt(b);
+    const sub = tb < reactAt ? "think" : b.musing && tb >= museAt && museAt < bet - 4 ? "musing" : "reaction";
+    const from = sub === "think" ? 0 : sub === "reaction" ? reactAt : museAt;
     return { phase: "bet", i, t: tb, sub, st: tb - from, betStart: now - tb * 1000 };
   }
   x -= bet * n;
@@ -576,19 +617,30 @@ function hostbetStep() {
     key = "bet" + tl.i + ":" + tl.sub;
     text = (tl.sub === "think" ? b.think : tl.sub === "reaction" ? b.reaction : b.musing) || "";
     t = tl.sub === "think" ? tl.st - BET_CARD : tl.st;
-    revealed = tl.t >= BET_REACT ? tl.i + 1 : tl.i;
+    revealed = tl.t >= hbReactAt(b) ? tl.i + 1 : tl.i;
     kicker = game + " · СТАВКА " + b.n + " ИЗ " + hb.bets.length + " · «" + (b.strategy || "") + "»";
     headline = b.bet_text || "";
     if (tl.sub !== "think") context = b.net > 0 ? "win" : b.net < 0 ? "loss" : "hold";
-    if (!$("show-replay") || $("show-replay").dataset.bet !== String(tl.i)) {
+    const svgReplay = (startAt) => {
       $("show-replay")?.remove();
-      if (b.replay) {
-        const box = document.createElement("div");
-        box.id = "show-replay";
-        box.dataset.bet = String(tl.i);
-        cap.append(box);
-        drawReplay(box, b.replay, serverNow, { once: true, startAt: tl.betStart + BET_REPLAY * 1000, head: "СТАВКА " + b.n + " · " + (b.replay.game_name || hb.game_name || "") });
-      }
+      if (!b.replay) return;
+      const box = document.createElement("div");
+      box.id = "show-replay";
+      box.dataset.bet = String(tl.i);
+      cap.append(box);
+      drawReplay(box, b.replay, serverNow, { once: true, startAt, head: "СТАВКА " + b.n + " · " + (b.replay.game_name || hb.game_name || "") });
+    };
+    const cur = $("show-replay");
+    if (!cur || cur.dataset.bet !== String(tl.i)) {
+      // Настоящая страница игры с повтором раунда ведущего; если подключились к эфиру поздно — схема.
+      if (b.round_id && tl.t < BET_REPLAY - 1) gameReplay(cap, b, tl.i);
+      else svgReplay(tl.betStart + BET_REPLAY * 1000);
+    } else if (cur.classList.contains("hb-game")) {
+      const st = hbGame;
+      if (tl.t >= BET_REPLAY && st.ready && !st.played) {
+        st.played = true;
+        cur.querySelector("iframe")?.contentWindow?.postMessage({ type: "lb-replay-play" }, location.origin);
+      } else if (tl.t >= BET_REPLAY + 4 && !st.ready) svgReplay(now - 4000);
     }
   } else if (tl.phase === "outro") {
     key = "outro"; text = hb.outro || ""; t = tl.t; revealed = hb.bets.length;
@@ -620,7 +672,7 @@ function hostbetStep() {
   let gk = key, gctx = context === "hold" ? "hold" : context;
   if (tl.phase === "bet" && tl.sub === "think") gctx = "hold";
   if (tl.phase === "bet" && tl.sub === "musing") gctx = "gap";
-  if (tl.phase === "bet" && tl.sub === "reaction" && !hb.bets[tl.i].musing && tl.t >= BET_MUSE) { gk = key + ":tail"; gctx = "gap"; }
+  if (tl.phase === "bet" && tl.sub === "reaction" && !hb.bets[tl.i].musing && tl.t >= hbMuseAt(hb.bets[tl.i])) { gk = key + ":tail"; gctx = "gap"; }
   if (hbGagKey !== gk && !gag && !(tl.phase === "bet" && tl.sub === "think" && tl.t >= BET_REPLAY)) {
     hbGagKey = gk;
     startGag(gctx, now);
