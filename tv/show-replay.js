@@ -13,11 +13,13 @@ function el(tag, attrs = {}, text) {
 }
 const ease = (p) => 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 3);
 
-export function drawReplay(box, r, now = Date.now) {
-  box.className = "sr";
+// opts.once: анимация один раз, начиная с момента opts.startAt (время сервера, мс); итоговые цифры
+// открываются только после анимации. Используется в «Ставке ведущего».
+export function drawReplay(box, r, now = Date.now, opts = {}) {
+  box.className = "sr" + (opts.once ? " sr-live" : "");
   const head = document.createElement("div");
   head.className = "sr-head";
-  head.textContent = "ПОВТОР РАУНДА · " + (r.game_name || "LuzBet");
+  head.textContent = opts.head || "ПОВТОР РАУНДА · " + (r.game_name || "LuzBet");
   const svg = el("svg", { viewBox: "0 0 600 200", role: "img", "aria-label": "Схема итога раунда" });
   const stats = document.createElement("div");
   stats.className = "sr-stats";
@@ -37,9 +39,16 @@ export function drawReplay(box, r, now = Date.now) {
   }
   box.replaceChildren(head, svg, stats);
   const scene = build(svg, r);
-  const start = now();
+  const start = opts.once ? Number(opts.startAt) || now() : now();
   const tick = () => {
     if (!box.isConnected) return;
+    if (opts.once) {
+      const p = Math.max(0, Math.min(1, (now() - start) / 5000));
+      scene(p);
+      stats.classList.toggle("sr-hidden", p < 1);
+      if (p < 1) requestAnimationFrame(tick);
+      return;
+    }
     const t = ((now() - start) % 16000) / 1000; // цикл 16 с: 5 с анимации, затем пауза на итоге
     scene(Math.min(1, t / 5));
     requestAnimationFrame(tick);
@@ -73,6 +82,13 @@ function build(svg, r) {
     case "crash": {
       const target = Number(d.crash) || Number(r.multiplier) || 1;
       add("path", { d: "M60 180 H560 M60 180 V20", stroke: "#6d7f96", "stroke-width": 3, fill: "none" });
+      const auto = Number(d.auto) || 0;
+      if (auto > 1) {
+        // Автовыход игрока: пунктир на его уровне — видно, успел ли он выйти до краша.
+        const ay = 180 - Math.min(150, (Math.log(auto) / Math.log(Math.max(1.2, target))) * 150);
+        add("line", { x1: 60, y1: ay, x2: 560, y2: ay, stroke: "#7be0a3", "stroke-width": 2, "stroke-dasharray": "8 6", opacity: 0.8 });
+        add("text", { x: 556, y: ay - 8, "text-anchor": "end", "font-size": 18, "font-weight": 700, fill: "#7be0a3" }, "выход ×" + auto.toLocaleString("ru-RU"));
+      }
       const line = add("path", { d: "", stroke: "#ffcf6e", "stroke-width": 6, fill: "none", "stroke-linecap": "round" });
       const rocket = add("text", { "font-size": 34, "text-anchor": "middle" }, "🚀");
       const val = big(150, 60, "", 46);
