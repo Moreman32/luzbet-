@@ -1,10 +1,10 @@
 // «Контора» — bookmaker parody. Nothing on these pages moves money or pretends to: every joke says what is real.
-import { h, clear, fmt, toast, store } from "../ui.js?v=2.6.0";
-import { meme, lines, pick } from "../memes.js?v=2.6.0";
-import { JOKE_LINE } from "../memes-office.js?v=2.6.0";
-import { GAMES, switcher } from "./game-kit.js?v=2.6.0";
-import { openSupport } from "../support.js?v=2.6.0";
-import { sfx } from "../sound.js?v=2.6.0";
+import { h, clear, fmt, toast, store } from "../ui.js?v=2.5.2";
+import { meme, lines, pick } from "../memes.js?v=2.5.2";
+import { JOKE_LINE } from "../memes-office.js?v=2.5.2";
+import { GAMES, switcher } from "./game-kit.js?v=2.5.2";
+import { openSupport } from "../support.js?v=2.5.2";
+import { sfx } from "../sound.js?v=2.5.2";
 
 const SECTIONS = [
   ["withdraw", "💸", "Вывод средств", "Подайте заявку и наблюдайте за работой службы безопасности. Вечно."],
@@ -89,10 +89,10 @@ function withdraw(wrap, app) {
 // ------------------------------------------------------------------ Rules: fine print + the real numbers
 function rules(wrap) {
   const RTP = {
-    roulette: ["100%", "Европейская, один ноль. Выплата = ставка × 37 / покрытых чисел, число ×37."], blackjack: ["≈99,9%", "6 колод, дилер стоит на soft 17, BJ 8:5, сплит один раз; при идеальной игре."],
-    businka_slots: ["100%", "Точный расчёт по лентам (96,23%) × 1,039; фриспины ×2."], crash: ["100%", "P(краш ≥ x) = 1 / x."], dice: ["100%", "Выплата 100/шанс."],
-    mines: ["100%", "Множитель = обратная вероятность."], higher_lower: ["100%", "1 / вероятность пути."], plinko: ["100%", "12 рядов, три профиля риска."],
-    horse: ["100%", "Коэффициент = 1000 / вес, без маржи."],
+    roulette: ["97,30%", "Европейская, один ноль. Прямая ставка 35:1."], blackjack: ["≈99,4%", "6 колод, дилер стоит на soft 17, BJ 3:2, сплит один раз."],
+    businka_slots: ["96,23%", "Точный расчёт по лентам; фриспины ×2."], crash: ["97%", "P(краш ≥ x) = 0,97 / x."], dice: ["97%", "Выплата 97/шанс."],
+    mines: ["97%", "Множитель 0,97 × обратная вероятность."], higher_lower: ["97%", "0,97 / вероятность пути."], plinko: ["≈97,05–97,10%", "12 рядов, три профиля риска."],
+    horse: ["95%", "Маржа 5% в коэффициентах, публично."],
   };
   wrap.append(
     h("div", { class: "game-head" }, h("div", {}, h("div", { class: "eyebrow" }, "Юридический отдел · редакция 67"), h("h1", {}, "Правила конторы"))),

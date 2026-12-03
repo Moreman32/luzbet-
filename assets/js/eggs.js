@@ -1,6 +1,6 @@
 // Пасхалки конторы. Без денег, только слава: журнал находок хранится в этом браузере и виден в профиле.
 // 1) SQL в любом поле ввода; 2) семь кликов по логотипу → «Отдел жалоб»; 3) код Konami → «режим главбуха».
-import { h } from "./ui.js?v=2.6.0";
+import { h } from "./ui.js?v=2.5.2";
 
 const KEY = "lb-eggs";
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };

@@ -1,5 +1,5 @@
-import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, settle, resultTag, flash, errorToast, footnote, currentRules, rtpK, payRound, rtpBadge } from "./game-kit.js?v=2.6.0";
-import { store, reducedMotion, sleep } from "../ui.js?v=2.6.0";
+import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, settle, resultTag, flash, errorToast, footnote, currentRules } from "./game-kit.js?v=2.5.2";
+import { store, reducedMotion, sleep } from "../ui.js?v=2.5.2";
 
 export async function mount(root, { app }) {
   const rules = await currentRules("dice", { minBet: 1, maxBet: 7500, minChance: 2, maxChance: 95 });
@@ -20,8 +20,8 @@ export async function mount(root, { app }) {
   function sync() {
     chance = Number(pct.value); store.set("dice-chance", chance);
     chanceEl.textContent = chance + "%";
-    multEl.textContent = (rtpK(rules, 97) * 100 / chance).toFixed(4).replace(/0+$/, "").replace(/\.$/, "") + "×";
-    payEl.textContent = fmt(payRound(rules, (bet.get() * rtpK(rules, 97) * 100) / chance)) + " ЛК";
+    multEl.textContent = (97 / chance).toFixed(4).replace(/0+$/, "").replace(/\.$/, "") + "×";
+    payEl.textContent = fmt(Math.floor((bet.get() * 97) / chance)) + " ЛК";
     const z = bar.firstChild;
     if (dir === "under") { z.style.left = "0%"; z.style.width = chance + "%"; } else { z.style.left = (100 - chance) + "%"; z.style.width = chance + "%"; }
   }
@@ -52,7 +52,7 @@ export async function mount(root, { app }) {
   }
 
   root.append(h("div", { class: "container stack dice-page" },
-    ...head({ route: "dice", eyebrow: "Комитет по случайным числам", title: "Dice", sub: "Вы задаёте вероятность. Мы предоставляем число от 0,00 до 99,99. Ответственность за выводы остаётся на заявителе.", badge: rtpBadge(rules, "RTP 97%") }),
+    ...head({ route: "dice", eyebrow: "Комитет по случайным числам", title: "Dice", sub: "Вы задаёте вероятность. Мы предоставляем число от 0,00 до 99,99. Ответственность за выводы остаётся на заявителе.", badge: "RTP 97%" }),
     h("section", { class: "dice-layout" },
       h("div", { class: "card gilded dice-stage" }, h("div", { class: "dice-orb" }, result), bar, h("div", { class: "dice-scale" }, h("span", {}, "0"), h("span", {}, "25"), h("span", {}, "50"), h("span", {}, "75"), h("span", {}, "100")), resultBox, memeEl),
       h("div", { class: "card stack" }, bet.el,
@@ -60,6 +60,6 @@ export async function mount(root, { app }) {
         pct, h("div", { class: "row wrap", style: { justifyContent: "center" } }, under, over), play,
         h("p", { class: "muted dice-legal" }, "House edge 3%. Отдел магии расформирован."))),
     h("div", { class: "card tight dice-memo" }, h("b", {}, "Служебная пометка:"), " вероятность выигрыша регулируется ползунком. Вероятность сделать после выигрыша неправильные выводы — нет."),
-    footnote(rules, "Число = fairInt(10000)/100. «Ниже»: выигрыш, если число < шанса; «выше»: если ≥ 100 − шанс. Выплата = ставка × 100 / шанс, до ближайшего ЛК (без маржи казино).")));
+    footnote(rules, "Число = fairInt(10000)/100. «Ниже»: выигрыш, если число < шанса; «выше»: если ≥ 100 − шанс. Выплата = ⌊ставка × 97 / шанс⌋.")));
   setDir(dir);
 }

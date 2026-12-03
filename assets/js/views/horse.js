@@ -1,6 +1,6 @@
-import { h, clear, fmt, toast, sfx, meme, head, send, key, settle, resultTag, flash, errorToast, footnote, currentRules, rtpBadge } from "./game-kit.js?v=2.6.0";
-import { store, reducedMotion, signed } from "../ui.js?v=2.6.0";
-import { HORSES } from "../memes-office.js?v=2.6.0";
+import { h, clear, fmt, toast, sfx, meme, head, send, key, settle, resultTag, flash, errorToast, footnote, currentRules } from "./game-kit.js?v=2.5.2";
+import { store, reducedMotion, signed } from "../ui.js?v=2.5.2";
+import { HORSES } from "../memes-office.js?v=2.5.2";
 
 const FALLBACK_W = [300, 200, 150, 120, 90, 70, 45, 25];
 
@@ -9,8 +9,7 @@ export async function mount(root, { app }) {
   const weights = (rules.horses || []).map((x) => x.w);
   const W = weights.length === 8 ? weights : FALLBACK_W;
   const tot = W.reduce((a, b) => a + b, 0);
-  // horse_fair_v2: коэффициент = сумма весов / вес (без маржи); старые правила: ⌊95000 / w⌋ / 100
-  const odds = W.map((w) => (rules.payoutPct != null ? (tot * rules.payoutPct) / 100 / w : Math.floor(95000 / w) / 100));
+  const odds = W.map((w) => Math.floor(95000 / w) / 100);
   const names = (rules.horses || []).map((x) => x.name);
   let stakes = store.get("horse-stakes", {});
   let racing = false;
@@ -144,7 +143,7 @@ export async function mount(root, { app }) {
 
   drawBoard();
   root.append(h("div", { class: "container stack" },
-    ...head({ route: "horse", eyebrow: "Ипподром имени неправильных выводов", title: "Скачки", sub: "Восемь лошадей с опубликованными весами. Коэффициенты честно включают 5% маржи букмекера — как у настоящих, только мы в этом признаёмся.", badge: rtpBadge(rules, "RTP 95%") }),
+    ...head({ route: "horse", eyebrow: "Ипподром имени неправильных выводов", title: "Скачки", sub: "Восемь лошадей с опубликованными весами. Коэффициенты честно включают 5% маржи букмекера — как у настоящих, только мы в этом признаёмся.", badge: "RTP 95%" }),
     h("div", { class: "card gilded hr-stage" }, lanes, resultBox, memeEl),
     h("section", { class: "gk-layout hr-layout" },
       h("div", { class: "card" }, h("div", { class: "eyebrow" }, "Линия"), board),
@@ -154,5 +153,5 @@ export async function mount(root, { app }) {
         raceBtn,
         h("button", { class: "btn block", type: "button", onclick: () => { stakes = {}; store.set("horse-stakes", stakes); drawBoard(); } }, "Очистить купон"),
         h("p", { class: "muted small" }, "Можно ставить на нескольких лошадей. Выигрывает только первая. «Экспресс на всех» гарантирует проигрыш маржи — проверено математикой."))),
-    footnote(rules, "Коэффициент = 1000 / вес — ровно обратная вероятность, без букмекерской маржи; выплата до ближайшего ЛК. Порядок финиша — последовательные взвешенные выборы fairInt(сумма весов оставшихся).")));
+    footnote(rules, "Коэффициент = ⌊95000 / вес⌋ / 100. Порядок финиша — последовательные взвешенные выборы fairInt(сумма весов оставшихся).")));
 }

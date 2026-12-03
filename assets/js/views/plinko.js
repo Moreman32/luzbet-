@@ -1,5 +1,5 @@
-import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, settle, flash, errorToast, footnote, currentRules, rtpBadge } from "./game-kit.js?v=2.6.0";
-import { store, reducedMotion, sleep, signed } from "../ui.js?v=2.6.0";
+import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, settle, flash, errorToast, footnote, currentRules } from "./game-kit.js?v=2.5.2";
+import { store, reducedMotion, sleep, signed } from "../ui.js?v=2.5.2";
 
 const ROWS = 12;
 const RISK = { low: "Низкий", medium: "Средний", high: "Высокий" };
@@ -79,10 +79,10 @@ export async function mount(root, { app }) {
 
   drawBuckets();
   root.append(h("div", { class: "container stack" },
-    ...head({ route: "plinko", eyebrow: "Кредитный отдел", title: "Plinko: Кредитная воронка", sub: "Шарик падает через 12 рядов гвоздей. Каждый гвоздь — это одно честное «налево или направо» из вашего сида.", badge: rtpBadge(rules, "RTP ≈97%") }),
+    ...head({ route: "plinko", eyebrow: "Кредитный отдел", title: "Plinko: Кредитная воронка", sub: "Шарик падает через 12 рядов гвоздей. Каждый гвоздь — это одно честное «налево или направо» из вашего сида.", badge: "RTP ≈97%" }),
     h("section", { class: "gk-layout" },
       h("div", { class: "card gilded gk-stage pl-stage" }, svg, buckets, lastEl, memeEl, log),
       h("aside", { class: "card gk-panel stack" }, bet.el, h("div", { class: "field" }, h("label", {}, "Риск-профиль"), riskSeg), riskNote, dropBtn,
         h("p", { class: "muted small" }, "Можно бросать несколько шариков подряд. Каждый — отдельный раунд со своим nonce."))),
-    footnote(rules, "Путь = 12 × fairInt(2), лунка = число «вправо». Выплата = ставка × коэффициент лунки, до ближайшего ЛК. Коэффициенты подобраны на возврат 100%.")));
+    footnote(rules, "Путь = 12 × fairInt(2), лунка = число «вправо». Выплата = ⌊ставка × коэффициент лунки⌋.")));
 }

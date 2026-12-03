@@ -1,14 +1,12 @@
-import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, activeRound, settle, resultTag, flash, errorToast, footnote, currentRules, rtpK, rtpBadge } from "./game-kit.js?v=2.6.0";
-import { store } from "../ui.js?v=2.6.0";
+import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, activeRound, settle, resultTag, flash, errorToast, footnote, currentRules } from "./game-kit.js?v=2.5.2";
+import { store } from "../ui.js?v=2.5.2";
 
 // Display-only multiplier table (the server computes the exact payout).
-let K = 0.97;
-const mult = (m, k) => { let x = K; for (let i = 0; i < k; i++) x *= (25 - i) / (25 - m - i); return k ? x : 1; };
+const mult = (m, k) => { let x = 0.97; for (let i = 0; i < k; i++) x *= (25 - i) / (25 - m - i); return k ? x : 1; };
 
 export async function mount(root, { app }) {
   try { await app.refreshMe(); } catch { /* cached */ }
   const rules = await currentRules("mines", { minBet: 1, maxBet: 5000 });
-  K = rtpK(rules, 97);
   let round = activeRound(app, "mines");
   let mines = store.get("mines-count", 3);
   let busy = false;
@@ -122,11 +120,11 @@ export async function mount(root, { app }) {
 
   drawCount();
   root.append(h("div", { class: "container stack" },
-    ...head({ route: "mines", eyebrow: "Отдел внезапных проверок", title: "Минное поле бухгалтерии", sub: "Открывайте клетки, растите множитель и уходите вовремя. Или не уходите — мы не осуждаем.", badge: rtpBadge(rules, "RTP 97%") }),
+    ...head({ route: "mines", eyebrow: "Отдел внезапных проверок", title: "Минное поле бухгалтерии", sub: "Открывайте клетки, растите множитель и уходите вовремя. Или не уходите — мы не осуждаем, мы зарабатываем.", badge: "RTP 97%" }),
     h("section", { class: "gk-layout" },
       h("div", { class: "card gilded gk-stage mn-stage" }, grid, statusEl, resultBox, memeEl),
       h("aside", { class: "card gk-panel" }, panel)),
-    footnote(rules, "Множитель = Π (25−i)/(25−m−i) — ровно обратная вероятность, без маржи. Выплата округляется до ближайшего ЛК, максимум 5 000 000.")));
+    footnote(rules, "Множитель = 0,97 × Π (25−i)/(25−m−i). Выплата округляется вниз до целого ЛК, максимум 5 000 000.")));
   drawPanel();
   if (round) memeEl.textContent = "Вы вернулись на поле. Мины — тоже никуда не делись.";
 }

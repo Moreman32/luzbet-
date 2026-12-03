@@ -1,9 +1,9 @@
-import { sb, rpc } from "../api.js?v=2.6.0";
-import { h, clear, fmt, dt, toast, actionButton, sleep, reducedMotion } from "../ui.js?v=2.6.0";
-import { meme } from "../memes.js?v=2.6.0";
+import { sb, rpc } from "../api.js?v=2.5.2";
+import { h, clear, fmt, dt, toast, actionButton, sleep, reducedMotion } from "../ui.js?v=2.5.2";
+import { meme } from "../memes.js?v=2.5.2";
 import { sha256hex, rouletteNumber, shuffle, blackjackReplay, roulettePayout, colorOf,
-  diceReplay, minesPositions, minesPayout, crashPoint, plinkoReplay, horseReplay, slotsReplay, hlReplay, payDiv, nearest } from "../fair.js?v=2.6.0";
-import { cardLabel } from "./shared.js?v=2.6.0";
+  diceReplay, minesPositions, minesPayout, crashPoint, plinkoReplay, horseReplay, slotsReplay, hlReplay } from "../fair.js?v=2.5.2";
+import { cardLabel } from "./shared.js?v=2.5.2";
 
 // ---------- жаргон на человеческий: наводишь курсор/палец — получаешь перевод ----------
 const GLOSSARY = [
@@ -69,7 +69,7 @@ export async function mount(root, { app, sub, params }) {
           P("Поток случайности: ", "HMAC-SHA256", "(key = ", "server seed", ", message = ", "client seed", " : ", "nonce", " : ", "cursor", "), cursor = 0, 1, 2… Каждый блок даёт восемь 32-битных чисел (big-endian)."),
           P("Равномерное целое в [0, m): принимаем u, если u < ⌊2³²/m⌋·m, иначе берём следующее. Результат u mod m. Так нет ", "смещения по модулю", "."),
           P("Рулетка: одно число mod 37. Блэкджек: тасовка ", "Фишера–Йетса", " по 312 картам (6 колод), j = rand(i+1) для i = 311…1; карта c → ранг c mod 13, масть ⌊c/13⌋ mod 4. Порядок раздачи: игрок, дилер, игрок, дилер (закрытая), далее по шузу."),
-          P("Dice: число = rand(10000). Mines: тасовка 25 клеток, мины — первые m. Больше/Меньше: тасовка 52 карт, карты того же номинала сгорают. Crash: r = rand(2³¹−1), краш = ⌊100·N/(N−r)⌋/100 (до 3 декабря 2026 — 97·N). Выплаты с 3 декабря 2026 — без маржи казино и до ближайшего ЛК; старые раунды проверяются по своей версии правил. Plinko: 12 × rand(2). Скачки: последовательный взвешенный выбор по весам. Слот: остановки барабанов = rand(длина ленты)."),
+          P("Dice: число = rand(10000). Mines: тасовка 25 клеток, мины — первые m. Больше/Меньше: тасовка 52 карт, карты того же номинала сгорают. Crash: r = rand(2³¹−1), краш = ⌊97·N/(N−r)⌋/100. Plinko: 12 × rand(2). Скачки: последовательный взвешенный выбор по весам. Слот: остановки барабанов = rand(длина ленты)."),
           P("Сид нельзя сменить, пока идёт незавершённая игра: иначе вы узнали бы будущие карты, мины или точку краха.")))),
     h("div", { class: "card stack" },
       h("div", { class: "eyebrow" }, "Текущая пара сидов"),
@@ -182,12 +182,12 @@ export async function checkRound(r, serverSeed, actions, rules) {
   if (r.game_slug === "roulette") {
     const n = await rouletteNumber(serverSeed, r.client_seed, r.nonce);
     checks.push([`Число из сидов: ${n} (${colorOf(n)})`, n === r.state.number]);
-    const pay = roulettePayout(r.request, n, rules);
+    const pay = roulettePayout(r.request, n);
     checks.push([`Выплата по вашим ставкам: ${fmt(pay)} ЛК`, pay === Number(r.payout)]);
   } else if (r.game_slug === "blackjack") {
     const deck = await shuffle(serverSeed, r.client_seed, r.nonce);
     const acts = (actions || []).filter((a) => a.action !== "start").map((a) => a.action);
-    const rep = blackjackReplay(deck, Number(r.request.bet), acts, rules);
+    const rep = blackjackReplay(deck, Number(r.request.bet), acts);
     const sameHands = JSON.stringify(rep.hands.map((x) => x.cards)) === JSON.stringify(r.state.hands.map((x) => x.cards));
     checks.push([`Шуз из сидов → ваши руки: ${rep.hands.map((x) => x.cards.map(cardLabel).join(" ")).join(" | ")}`, sameHands]);
     checks.push([`Дилер: ${rep.dealer.map(cardLabel).join(" ")}`, JSON.stringify(rep.dealer) === JSON.stringify(r.state.dealer)]);
@@ -203,30 +203,29 @@ async function gameChecks(r, S, actions, rules) {
   const C = r.client_seed, N = r.nonce, st = r.state || {}, req = r.request || {}, bet = Number(r.bet_total), pay = Number(r.payout);
   const out = [];
   if (r.game_slug === "dice") {
-    const x = await diceReplay(S, C, N, { bet, chance: Number(req.chance), direction: req.direction }, rules);
+    const x = await diceReplay(S, C, N, { bet, chance: Number(req.chance), direction: req.direction });
     out.push([`Число из сидов: ${(x.roll / 100).toFixed(2)}`, x.roll === Number(st.roll)]);
     out.push([`Выплата: ${fmt(x.payout)} ЛК`, x.payout === pay]);
   } else if (r.game_slug === "mines") {
     const m = Number(req.mines), mines = await minesPositions(S, C, N, m), rev = st.revealed || [];
     out.push([`Мины из сидов: ${mines.map((t) => t + 1).join(", ")}`, JSON.stringify(mines) === JSON.stringify(st.minePositions)]);
     if (st.phase === "BOOM") out.push([`Вы открыли клетку ${Number(st.hit) + 1} — там мина`, mines.includes(Number(st.hit)) && pay === 0]);
-    else out.push([`${rev.length} чистых клеток → выплата ${fmt(minesPayout(bet, m, rev.length, rules))} ЛК`, !rev.some((t) => mines.includes(t)) && minesPayout(bet, m, rev.length, rules) === pay]);
+    else out.push([`${rev.length} чистых клеток → выплата ${fmt(minesPayout(bet, m, rev.length))} ЛК`, !rev.some((t) => mines.includes(t)) && minesPayout(bet, m, rev.length) === pay]);
   } else if (r.game_slug === "crash") {
-    const cx = await crashPoint(S, C, N, rules), crash = Math.round(Number(st.crash) * 100);
+    const cx = await crashPoint(S, C, N), crash = Math.round(Number(st.crash) * 100);
     out.push([`Точка краха из сидов: ×${(cx / 100).toFixed(2)}`, cx === crash]);
     if (st.phase === "CASHED") {
       const co = Math.round(Number(st.cashout) * 100);
       out.push([`Вывод на ×${(co / 100).toFixed(2)} не выше точки краха`, co <= cx]);
-      const cp = Number(payDiv(BigInt(bet) * BigInt(co), 100n, nearest(rules)));
-      out.push([`Выплата ${fmt(bet)} × ${(co / 100).toFixed(2)} = ${fmt(cp)} ЛК`, cp === pay]);
+      out.push([`Выплата ⌊${fmt(bet)} × ${(co / 100).toFixed(2)}⌋ = ${fmt(Math.floor((bet * co) / 100))} ЛК`, Math.floor((bet * co) / 100) === pay]);
     } else out.push(["Вывода не было до краха → выплата 0", pay === 0]);
   } else if (r.game_slug === "plinko") {
-    const x = await plinkoReplay(S, C, N, bet, rules.tables[req.risk], rules);
+    const x = await plinkoReplay(S, C, N, bet, rules.tables[req.risk]);
     out.push([`Путь шарика: ${x.path.map((b) => (b ? "→" : "←")).join("")} → лунка ${x.bucket}`, JSON.stringify(x.path) === JSON.stringify(st.path)]);
     out.push([`Выплата ×${rules.tables[req.risk][x.bucket]}: ${fmt(x.payout)} ЛК`, x.payout === pay]);
   } else if (r.game_slug === "horse") {
     const w = rules.horses.map((h0) => h0.w), bets = (Array.isArray(req) ? req : []).map((b) => ({ h: Number(b.h), a: Number(b.a) }));
-    const x = await horseReplay(S, C, N, w, bets, rules);
+    const x = await horseReplay(S, C, N, w, bets);
     out.push([`Порядок финиша: ${x.order.map((i) => i + 1).join(" → ")}`, JSON.stringify(x.order) === JSON.stringify(st.order)]);
     out.push([`Выплата по коэффициентам: ${fmt(x.payout)} ЛК`, x.payout === pay]);
   } else if (r.game_slug === "businka_slots") {
@@ -235,7 +234,7 @@ async function gameChecks(r, S, actions, rules) {
     out.push([`Выплата по таблице: ${fmt(x.payout)} ЛК`, x.payout === pay]);
   } else if (r.game_slug === "higher_lower") {
     const acts = actions.map((a) => a.action).filter((a) => ["higher", "lower", "cashout"].includes(a));
-    const x = await hlReplay(S, C, N, bet, acts, rules);
+    const x = await hlReplay(S, C, N, bet, acts);
     const ids = (st.history || []).map((c) => c.id);
     out.push([`Карты из колоды: ${x.cards.map(hlLabel).join(" ")}`, JSON.stringify(x.cards) === JSON.stringify(ids)]);
     out.push([`Выплата: ${fmt(x.payout)} ЛК`, x.payout === pay]);
@@ -336,7 +335,7 @@ async function verifyAll(app, box, btn) {
 
 // ---------- «Аудит кассы» ----------
 // Теоретический возврат по опубликованным правилам (tests/math: симуляции на миллионах раундов).
-const THEORY = { roulette: 100, blackjack: 99.9, businka_slots: 100, crash: 100, dice: 100, mines: 100, higher_lower: 100, plinko: 100, horse: 100 };
+const THEORY = { roulette: 97.3, blackjack: 99.4, businka_slots: 96.2, crash: 97, dice: 97, mines: 97, higher_lower: 97, plinko: 97.1, horse: 95 };
 const GAME_NAMES = { roulette: "Рулетка", blackjack: "Блэкджек", businka_slots: "Слоты", crash: "Крэш", dice: "Кости", mines: "Мины", higher_lower: "Больше/Меньше", plinko: "Плинко", horse: "Скачки" };
 
 async function auditPage(root) {

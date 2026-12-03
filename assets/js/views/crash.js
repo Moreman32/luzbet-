@@ -1,6 +1,6 @@
-import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, activeRound, settle, resultTag, flash, errorToast, footnote, currentRules, rtpBadge } from "./game-kit.js?v=2.6.0";
-import { rpc, sb } from "../api.js?v=2.6.0";
-import { store, reducedMotion } from "../ui.js?v=2.6.0";
+import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, activeRound, settle, resultTag, flash, errorToast, footnote, currentRules } from "./game-kit.js?v=2.5.2";
+import { rpc, sb } from "../api.js?v=2.5.2";
+import { store, reducedMotion } from "../ui.js?v=2.5.2";
 
 const K = 0.00006;                                  // same curve as the server: floor(100·e^(K·ms))/100
 const multAt = (ms) => Math.floor(100 * Math.exp(K * Math.max(0, ms))) / 100;
@@ -167,11 +167,11 @@ export async function mount(root, { app }) {
   }
 
   root.append(h("div", { class: "container stack" },
-    ...head({ route: "crash", eyebrow: "Биржа виртуальных надежд", title: "Crash: Курс ЛК", sub: "Курс растёт по экспоненте, пока не рухнет. Когда — знает только хеш, показанный до ставки.", badge: rtpBadge(rules, "RTP 97%") }),
+    ...head({ route: "crash", eyebrow: "Биржа виртуальных надежд", title: "Crash: Курс ЛК", sub: "Курс растёт по экспоненте, пока не рухнет. Когда — знает только хеш, показанный до ставки.", badge: "RTP 97%" }),
     h("section", { class: "gk-layout" },
       h("div", { class: "card gilded gk-stage cr-stage" }, h("div", { class: "cr-screen" }, canvas, h("div", { class: "cr-overlay" }, big, sub)), resultBox, memeEl, histEl),
       h("aside", { class: "card gk-panel" }, panel)),
-    footnote(rules, "Точка краха = max(1, ⌊100·N/(N−r)⌋/100), r = fairInt(N), N = 2³¹−1: шанс дожить до ×x ровно 1/x, без маржи. Кривая: ×e^(0,00006·мс). Выплата: ставка × множитель, до ближайшего ЛК.")));
+    footnote(rules, "Точка краха = max(1, ⌊97·N/(N−r)⌋/100), r = fairInt(N), N = 2³¹−1. Кривая: ×e^(0,00006·мс). Выплата: ⌊ставка × множитель⌋.")));
   drawCurve(0); drawPanel(); history();
   if (round) {
     try { const r = await rpc("rpc_crash_status", { p_round_id: round.id }); offset = Date.parse(r.serverNow) - Date.now(); round = r.round; } catch { /* ignore */ }

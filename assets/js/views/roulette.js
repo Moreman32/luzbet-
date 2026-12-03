@@ -1,21 +1,17 @@
-import { rpc, sb, ApiError } from "../api.js?v=2.6.0";
-import { afterRound } from "../achievements.js?v=2.6.0";
-import { h, clear, fmt, signed, toast, store, newKey, reducedMotion, sleep } from "../ui.js?v=2.6.0";
-import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.6.0";
-import { sfx } from "../sound.js?v=2.6.0";
-import { colorOf } from "../fair.js?v=2.6.0";
-import { bigWin, maybeFunnyEvent, looseBall } from "./shared.js?v=2.6.0";
-import { fairBadge } from "./game-kit.js?v=2.6.0";
-import { nyCelebrate } from "../newyear.js?v=2.6.0";
+import { rpc, sb, ApiError } from "../api.js?v=2.5.2";
+import { afterRound } from "../achievements.js?v=2.5.2";
+import { h, clear, fmt, signed, toast, store, newKey, reducedMotion, sleep } from "../ui.js?v=2.5.2";
+import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.5.2";
+import { sfx } from "../sound.js?v=2.5.2";
+import { colorOf } from "../fair.js?v=2.5.2";
+import { bigWin, maybeFunnyEvent, looseBall } from "./shared.js?v=2.5.2";
+import { fairBadge } from "./game-kit.js?v=2.5.2";
+import { nyCelebrate } from "../newyear.js?v=2.5.2";
 
 const ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 const CHIPS = [1, 5, 25, 100, 500, 1000];
 const LABEL = { straight: "Число", split: "Сплит", street: "Стрит", corner: "Корнер", sixline: "Линия", column: "Колонка", dozen: "Дюжина", color: "Цвет", parity: "Чёт/нечет", half: "Половина" };
 const RATIO = { straight: 35, split: 17, street: 11, corner: 8, sixline: 5, column: 2, dozen: 2, color: 1, parity: 1, half: 1 };
-let FAIR = false; // roulette_fair_v2: выплата = ставка × 37 / покрытых чисел (без маржи)
-const COVER = { straight: 1, split: 2, street: 3, corner: 4, sixline: 6, column: 12, dozen: 12, color: 18, parity: 18, half: 18 };
-const winOf = (b) => (FAIR ? Math.round((b.a * 37) / COVER[b.t]) : b.a * (RATIO[b.t] + 1));
-const payLabel = (t) => (FAIR ? "×" + String(Math.round((37 / COVER[t]) * 100) / 100).replace(".", ",") : RATIO[t] + ":1");
 const V_LABEL = { red: "Красное", black: "Чёрное", odd: "Нечёт", even: "Чёт", low: "1–18", high: "19–36" };
 
 const betKey = (b) => b.t + ":" + (b.n ? b.n.join("-") : b.v);
@@ -54,7 +50,6 @@ function buildWheel() {
 export async function mount(root, { app }) {
   const { data: rv } = await sb.from("game_rule_versions").select("id,rules").eq("game_slug", "roulette").eq("is_current", true).single();
   const rules = rv?.rules || { maxBetPerPosition: 5000, maxTotalBet: 10000, maxPositions: 60, minBet: 1 };
-  FAIR = rules.payoutPct != null;
   let chip = store.get("rl-chip", 25);
   let bets = new Map();           // key -> {t,n|v,a}
   let history = [];               // undo stack of keys
@@ -91,7 +86,7 @@ export async function mount(root, { app }) {
     let best = 0;
     for (let n = 0; n <= 36; n++) {
       let w = 0;
-      for (const b of bets.values()) if (covers(b).includes(n)) w += winOf(b);
+      for (const b of bets.values()) if (covers(b).includes(n)) w += b.a * (RATIO[b.t] + 1);
       best = Math.max(best, w);
     }
     return best;
@@ -213,7 +208,7 @@ export async function mount(root, { app }) {
         if (vertical) y = minT; else x = minL;
         if (spec.t === "corner") { if (vertical) x = minL; else y = maxB; }
       }
-      const hs = h("button", { class: "hotspot", type: "button", "aria-label": betName(spec), title: betName(spec) + ` (${payLabel(spec.t)})`,
+      const hs = h("button", { class: "hotspot", type: "button", "aria-label": betName(spec), title: betName(spec) + ` (${RATIO[spec.t]}:1)`,
         onclick: (e) => { e.stopPropagation(); place(spec); } });
       hs.style.left = x + "px"; hs.style.top = y + "px"; hs.dataset.key = betKey(spec);
       table.appendChild(hs);
@@ -245,7 +240,7 @@ export async function mount(root, { app }) {
   function redraw() {
     const t = total();
     totalEl.textContent = fmt(t); maxWinEl.textContent = fmt(maxWin());
-    clear(linesEl, [...bets.values()].map((b) => h("div", { class: "l" }, h("span", {}, betName(b)), h("span", { class: "num" }, fmt(b.a), h("span", { class: "muted" }, ` · ${payLabel(b.t)}`)))));
+    clear(linesEl, [...bets.values()].map((b) => h("div", { class: "l" }, h("span", {}, betName(b)), h("span", { class: "num" }, fmt(b.a), h("span", { class: "muted" }, ` · ${RATIO[b.t]}:1`)))));
     if (!bets.size) linesEl.appendChild(h("p", { class: "muted", style: { fontSize: "13px" } }, "Нажмите на число или границу между числами. Фишка — выбранного номинала."));
     spinBtn.disabled = spinning || !bets.size;
     [btnUndo, btnClear, btnDouble].forEach((b) => b.disabled = spinning || !bets.size);
