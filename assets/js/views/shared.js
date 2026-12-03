@@ -1,7 +1,7 @@
-import { h, fmt, reducedMotion } from "../ui.js?v=2.5.2";
-import { meme } from "../memes.js?v=2.5.2";
-import { sfx } from "../sound.js?v=2.5.2";
-import { maybeRare } from "../rare.js?v=2.5.2";
+import { h, fmt, reducedMotion } from "../ui.js?v=2.5.3";
+import { meme } from "../memes.js?v=2.5.3";
+import { sfx } from "../sound.js?v=2.5.3";
+import { maybeRare } from "../rare.js?v=2.5.3";
 
 const BIG_WIN_IMAGES = ["assets/img/big-win.png", "assets/img/big-win1.png", "assets/img/big-win2.png"];
 const GAME_EMOJI = { roulette: "🎡", bj: "🃏", dice: "🎲", mines: "💣", crash: "🚀", slots: "🎰", plinko: "🔵", horse: "🐎", hl: "🔮" };
@@ -23,8 +23,8 @@ const ESCAPE_MAP = {
 // game has no "<game>.rareWin"/"<game>.rareLoss" lines in the meme catalog, so it's safe to call
 // from any game unconditionally. For games in ESCAPE_MAP it also sends a real object bouncing
 // across the whole page (see looseObject) — actual out-of-the-ordinary behavior, not just a toast.
-export function maybeFunnyEvent(game, net) {
-  try { if (maybeRare(game, net)) return; } catch { /* редкость — украшение */ }
+export function maybeFunnyEvent(game, net, rare = false) {
+  try { if (maybeRare(game, net, rare)) return; } catch { /* редкость — украшение */ }
   if (!net || Math.random() >= 0.04) return;
   const kind = net > 0 ? "rareWin" : "rareLoss";
   const line = meme(`${game}.${kind}`);

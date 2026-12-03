@@ -1,11 +1,11 @@
-import { rpc, sb, ApiError } from "../api.js?v=2.5.2";
-import { afterRound } from "../achievements.js?v=2.5.2";
-import { h, clear, fmt, signed, toast, store, newKey } from "../ui.js?v=2.5.2";
-import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.5.2";
-import { sfx } from "../sound.js?v=2.5.2";
-import { cardEl, bigWin, maybeFunnyEvent } from "./shared.js?v=2.5.2";
-import { fairBadge } from "./game-kit.js?v=2.5.2";
-import { nyCelebrate } from "../newyear.js?v=2.5.2";
+import { rpc, sb, ApiError } from "../api.js?v=2.5.3";
+import { afterRound } from "../achievements.js?v=2.5.3";
+import { h, clear, fmt, signed, toast, store, newKey } from "../ui.js?v=2.5.3";
+import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.5.3";
+import { sfx } from "../sound.js?v=2.5.3";
+import { cardEl, bigWin, maybeFunnyEvent } from "./shared.js?v=2.5.3";
+import { fairBadge } from "./game-kit.js?v=2.5.3";
+import { nyCelebrate } from "../newyear.js?v=2.5.3";
 
 const CHIPS = [1, 5, 25, 100, 500, 1000];
 const RESULT = { win: "Выигрыш", lose: "Проигрыш", push: "Ничья", bust: "Перебор", blackjack: "Блэкджек" };
@@ -109,7 +109,7 @@ export async function mount(root, { app }) {
     memeEl.textContent = sessionMeme({won:net>0,lost:net<0,balance:r.balance,award:ctx==="bj.bust22"?"bust22":null}) || meme(ctx, { win: r.payout });
     app.setBalance(r.balance);
     if (net > 0) (ctx === "win.big" ? sfx.bigWin : sfx.win)(); else if (net < 0) sfx.loss();
-    if (ctx === "win.big") bigWin(r.payout); else maybeFunnyEvent("bj", net); afterRound();
+    if (ctx === "win.big") { bigWin(r.payout); if (r.rare) maybeFunnyEvent("bj", net, true); } else maybeFunnyEvent("bj", net, !!r.rare); afterRound();
     try { nyCelebrate(net, r.bet); } catch { /* украшение */ }
   }
 

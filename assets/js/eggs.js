@@ -1,6 +1,8 @@
-// Пасхалки конторы. Без денег, только слава: журнал находок хранится в этом браузере и виден в профиле.
+// Пасхалки конторы. Каждая засчитывается на сервере один раз (rpc_egg_found) и приносит ЛК;
+// находки видны в профиле и на LuzBet TV. Локальный журнал — только кэш.
 // 1) SQL в любом поле ввода; 2) семь кликов по логотипу → «Отдел жалоб»; 3) код Konami → «режим главбуха».
-import { h } from "./ui.js?v=2.5.2";
+import { h, fmt } from "./ui.js?v=2.5.3";
+import { rpc } from "./api.js?v=2.5.3";
 
 const KEY = "lb-eggs";
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
@@ -28,12 +30,28 @@ export function recordRare(id) {
 }
 export function eggsFound() { const ids = EGGS.map(([id]) => id); return read().filter((x) => ids.includes(x)); }
 
-let toast = () => {}, modal = null;
-function found(id, msg) {
-  const list = read(), fresh = !list.includes(id);
-  if (fresh) save([...list, id]);
-  const egg = EGGS.find(([k]) => k === id), n = eggsFound().length;
-  toast(msg + (fresh ? ` 🥚 Пасхалка «${egg[1]}» — ${n} из ${EGGS.length}.` : ""), "ok");
+let toast = () => {}, modal = null, setBalance = () => {};
+// Награда за находку: сервер засчитывает один раз и сам начисляет ЛК.
+async function claim(id) {
+  try {
+    const r = await rpc("rpc_egg_found", { p_egg: id });
+    if (r?.balance != null) setBalance(r.balance);
+    return r;
+  } catch { return null; }
+}
+async function found(id, msg) {
+  const list = read();
+  if (!list.includes(id)) save([...list, id]);
+  const r = await claim(id);
+  const egg = EGGS.find(([k]) => k === id);
+  toast(msg + (r?.fresh ? ` 🥚 Пасхалка «${egg[1]}» — ${r.found} из ${r.total}. Премия ${fmt(r.reward)} ЛК уже на счету!` : ""), "ok");
+}
+// Старые находки из этого браузера (до наград) — отправить на сервер один раз: их тоже оплачивают.
+async function syncOld() {
+  for (const id of eggsFound()) {
+    const r = await claim(id);
+    if (r?.fresh) toast(`🥚 За найденную раньше пасхалку «${EGGS.find(([k]) => k === id)[1]}» начислено ${fmt(r.reward)} ЛК.`, "ok");
+  }
 }
 
 // ---------- 1. SQL-хулиган ----------
@@ -126,8 +144,9 @@ function endBuh() {
 }
 
 let installed = false;
-export function installEggs(toastFn, modalFn) {
-  toast = toastFn; modal = modalFn;
+export function installEggs(toastFn, modalFn, setBalanceFn) {
+  toast = toastFn; modal = modalFn; if (setBalanceFn) setBalance = setBalanceFn;
+  void syncOld();
   if (installed) return;
   installed = true;
   document.addEventListener("change", onInput, true);
@@ -137,17 +156,22 @@ export function installEggs(toastFn, modalFn) {
 }
 
 // Журнал находок для профиля.
+// Журнал с сервера: что найдено и сколько заплатили; у ненайденных видна только премия.
 export function eggsCard() {
-  const got = eggsFound();
-  return h("div", { class: "card stack egg-journal" },
-    h("div", { class: "row between" }, h("h3", {}, "Журнал пасхалок"), h("b", { class: "num" }, got.length + " из " + EGGS.length)),
-    h("p", { class: "muted egg-small" }, "Контора спрятала несколько секретов. Подсказки не выдаются, взятки не принимаются."),
-    h("ul", { class: "egg-list" }, EGGS.map(([id, name, how]) => got.includes(id)
-      ? h("li", { class: "got" }, h("b", {}, "🥚 " + name), h("span", { class: "muted" }, how))
-      : h("li", {}, h("b", {}, "❔ ???"), h("span", { class: "muted" }, "Ещё не найдено")))),
-    h("div", { class: "row between egg-rare-head" }, h("h3", {}, "Журнал редкостей"), h("b", { class: "num" }, rareSeen().length + " из " + RARE.length)),
-    h("p", { class: "muted egg-small" }, "Событие случается примерно раз на 500 раундов. Увидеть все девять — задача на всю зиму."),
-    h("ul", { class: "egg-list" }, RARE.map(([id, name]) => rareSeen().includes(id)
-      ? h("li", { class: "got" }, h("b", {}, "✨ " + name))
-      : h("li", {}, h("b", {}, "❔ ???")))));
+  const card = h("div", { class: "card stack egg-journal" }, h("h3", {}, "Журнал пасхалок"), h("p", { class: "muted" }, "Сверяемся с архивом…"));
+  rpc("rpc_egg_journal").then((j) => {
+    const items = j.items || [], eggs = items.filter((x) => x.kind === "egg"), rare = items.filter((x) => x.kind === "rare");
+    const row = (x, icon) => x.title
+      ? h("li", { class: "got" }, h("b", {}, icon + " " + x.title), h("span", { class: "muted" }, "+" + fmt(x.reward) + " ЛК"))
+      : h("li", {}, h("b", {}, "❔ ???"), h("span", { class: "muted" }, "премия " + fmt(x.reward) + " ЛК"));
+    card.replaceChildren(
+      h("div", { class: "row between" }, h("h3", {}, "Журнал пасхалок"), h("b", { class: "num" }, eggs.filter((x) => x.title).length + " из " + eggs.length)),
+      h("p", { class: "muted egg-small" }, "Контора спрятала несколько секретов. За каждую находку — премия, а весь офис узнаёт о ней по телевизору. Подсказки не выдаются, взятки не принимаются."),
+      h("ul", { class: "egg-list" }, eggs.map((x) => row(x, "🥚"))),
+      h("div", { class: "row between egg-rare-head" }, h("h3", {}, "Журнал редкостей"), h("b", { class: "num" }, rare.filter((x) => x.title).length + " из " + rare.length)),
+      h("p", { class: "muted egg-small" }, "Событие случается примерно раз на 500 раундов и решается на сервере. Каждая первая редкость — премия 1 000 ЛК."),
+      h("ul", { class: "egg-list" }, rare.map((x) => row(x, "✨"))),
+      h("p", { class: "muted egg-small" }, "Всего премий: " + fmt(j.earned) + " ЛК."));
+  }).catch(() => card.replaceChildren(h("h3", {}, "Журнал пасхалок"), h("p", { class: "muted" }, "Архив временно недоступен.")));
+  return card;
 }
