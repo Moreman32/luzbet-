@@ -84,3 +84,5 @@
 #hostWidget i{font-style:normal;color:#c8d1dc;font-weight:650}
 #hostWidget .up{color:#7be0a3}#hostWidget .down{color:#ff8a94}
 .hostbet #hostWidget{display:none}
+.hb-game{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:.6cqw;margin-top:1cqw;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:#0a0907}
+.hb-game iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none}

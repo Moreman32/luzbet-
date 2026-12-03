@@ -1,0 +1,8 @@
+/* Повтор раунда для LuzBet TV: только стол и панель ставки, без навигации, подсказок и сносок. */
+body.tv-replay { overflow: hidden; background: #0a0907; }
+.tv-replay .game-switch, .tv-replay .how-to, .tv-replay details, .tv-replay .gk-foot, .tv-replay .dice-memo, .tv-replay .hl-regulation,
+.tv-replay .gk-head p, .tv-replay .tabbar, .tv-replay .support-btn, .tv-replay .funnyEvent, .tv-replay .toast-wrap { display: none !important; }
+.tv-replay .page { padding-top: 12px; }
+.tv-replay .gk-head { margin-bottom: 6px; }
+.tv-replay .gk-head h1 { font-size: 26px; }
+.tv-replay .container { max-width: none; padding-left: 14px; padding-right: 14px; }

@@ -1,7 +1,10 @@
 // API layer. The browser is untrusted: it only sends intents; every number that matters comes back from the DB.
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=2.5.3";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=2.5.4";
 
-export const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+// Режим повтора для LuzBet TV (replay.html): страница игры проигрывает сохранённый раунд ведущего,
+// все обращения к серверу отвечает replay-tv.js из записи раунда — новых ставок не делается.
+const REPLAY = globalThis.__lbReplay || null;
+export const sb = REPLAY ? REPLAY.sb : window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "luzbet2-auth" },
 });
 
@@ -63,6 +66,11 @@ function codeFromMessage(msg = "") {
 }
 
 export async function rpc(name, args = {}) {
+  if (REPLAY) {
+    const d = await REPLAY.rpc(name, args);
+    if (d && d.ok === false) throw new ApiError(d.error, d);
+    return d;
+  }
   let res;
   try { res = await sb.rpc(name, args); } catch (e) { throw new ApiError("network"); }
   if (res.error) {
