@@ -1,12 +1,12 @@
-// Супер редкие события: примерно 1 раунд из 500. Чисто визуальные, показываются уже после того,
-// как результат раунда засчитан сервером. Каждое увиденное событие попадает в журнал в профиле.
-// Проверка: ?rare=1 в адресе включает события на каждом раунде (?rare=0 — выключает).
-import { h, reducedMotion } from "./ui.js?v=2.5.2";
-import { sfx } from "./sound.js?v=2.5.2";
-import { looseObject } from "./views/shared.js?v=2.5.2";
-import { recordRare } from "./eggs.js?v=2.5.2";
+// Супер редкие события: примерно 1 раунд из 500. Решает сервер (флаг round.rare: sha256(id раунда) % 500 = 0)
+// и сам начисляет премию за первую редкость каждого вида. Здесь только анимация после того, как раунд засчитан.
+// Проверка анимации: ?rare=1 в адресе включает события на каждом раунде (без премии; ?rare=0 — выключает).
+import { h, reducedMotion } from "./ui.js?v=2.5.3";
+import { sfx } from "./sound.js?v=2.5.3";
+import { looseObject } from "./views/shared.js?v=2.5.3";
+import { recordRare } from "./eggs.js?v=2.5.3";
 
-const CHANCE = 1 / 500, TEST_KEY = "lb-rare-test";
+const TEST_KEY = "lb-rare-test";
 (() => {
   const m = location.search.match(/[?&]rare=([01])/) || location.hash.match(/[?&]rare=([01])/);
   if (m) try { m[1] === "1" ? localStorage.setItem(TEST_KEY, "1") : localStorage.removeItem(TEST_KEY); } catch { /* приватный режим */ }
@@ -98,17 +98,18 @@ const EVENTS = {
   },
 };
 
-export function maybeRare(game, net) {
+export function maybeRare(game, net, rare = false) {
   const ev = EVENTS[game];
-  if (!ev || reducedMotion()) return false;
-  if (!testMode() && Math.random() >= CHANCE) return false;
+  if (!ev) return false;
+  if (!rare && !testMode()) return false;
+  if (reducedMotion()) return !!rare;
   const fresh = recordRare(ev.id);
   try { ev.run(); } catch { /* украшение */ }
   const card = h("div", { class: ["funnyEvent", "rare", net > 0 ? "up" : "down"], role: "status" },
     h("div", { class: "inner" },
       h("div", { class: "eyebrow" }, "Редкое событие · примерно 1 раз на 500 раундов"),
       h("b", { class: "rare-title" }, ev.title),
-      h("p", {}, ev.text + (fresh ? " Записано в журнал редкостей (профиль)." : ""))));
+      h("p", {}, ev.text + (rare ? " Если это ваша первая такая редкость — премия 1 000 ЛК уже на счету, а офис узнает о ней по телевизору." : fresh ? " Записано в журнал редкостей (профиль)." : ""))));
   card.addEventListener("click", () => card.remove());
   setTimeout(() => { document.body.appendChild(card); later(card, 7000); }, 700);
   return true;
