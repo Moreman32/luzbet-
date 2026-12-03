@@ -1,11 +1,11 @@
-import { rpc, sb, ApiError } from "../api.js?v=2.5.2";
-import { afterRound } from "../achievements.js?v=2.5.2";
-import { h, clear, fmt, signed, toast, store, newKey } from "../ui.js?v=2.5.2";
-import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.5.2";
-import { sfx } from "../sound.js?v=2.5.2";
-import { cardEl, bigWin, maybeFunnyEvent } from "./shared.js?v=2.5.2";
-import { fairBadge } from "./game-kit.js?v=2.5.2";
-import { nyCelebrate } from "../newyear.js?v=2.5.2";
+import { rpc, sb, ApiError } from "../api.js?v=2.6.0";
+import { afterRound } from "../achievements.js?v=2.6.0";
+import { h, clear, fmt, signed, toast, store, newKey } from "../ui.js?v=2.6.0";
+import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.6.0";
+import { sfx } from "../sound.js?v=2.6.0";
+import { cardEl, bigWin, maybeFunnyEvent } from "./shared.js?v=2.6.0";
+import { fairBadge } from "./game-kit.js?v=2.6.0";
+import { nyCelebrate } from "../newyear.js?v=2.6.0";
 
 const CHIPS = [1, 5, 25, 100, 500, 1000];
 const RESULT = { win: "Выигрыш", lose: "Проигрыш", push: "Ничья", bust: "Перебор", blackjack: "Блэкджек" };
@@ -88,7 +88,7 @@ export async function mount(root, { app }) {
     const dt = st.dealerTotal, dBust = dt > 21;
     const explain = st.hands.map((x, i) => {
       const who = st.hands.length > 1 ? `Рука ${i + 1}: ` : "";
-      if (x.result === "blackjack") return who + "блэкджек с раздачи — платим 3:2";
+      if (x.result === "blackjack") return who + "блэкджек с раздачи — платим 8:5";
       if (x.result === "bust") return who + `перебор (${x.total}) — рука сгорает сразу`;
       if (x.result === "push") return who + `${x.total} против ${dt} — ничья, ставка вернулась`;
       if (x.result === "win") return who + (dBust ? `дилер перебрал (${dt}) — вы выиграли` : `${x.total} против ${dt} у дилера — вы ближе к 21`);
@@ -167,7 +167,7 @@ export async function mount(root, { app }) {
 
   root.append(h("div", { class: "container" },
     h("div", { class: "game-head" }, h("div", {}, h("div", { class: "eyebrow" }, "Правила " + (rv?.id || "")), h("h1", {}, "Блэкджек")),
-      h("div", { class: "spacer" }), h("span", { class: "badge" }, "6 колод · S17 · 3:2 · DAS · сплит 1 раз")),
+      h("div", { class: "spacer" }), h("span", { class: "badge" }, "6 колод · S17 · BJ 8:5 · DAS · сплит 1 раз")),
     h("div", { class: "game-layout" },
       h("div", { class: "stack" },
         h("div", { class: "bj-table" },
@@ -180,7 +180,7 @@ export async function mount(root, { app }) {
           h("div", { class: "stack muted", style: { fontSize: "14px" } },
             h("p", {}, "Шуз из 6 колод перемешивается заново для каждой раздачи из вашего provably-fair сида."),
             h("p", {}, "Дилер проверяет блэкджек при тузе или десятке. Дилер стоит на любых 17."),
-            h("p", {}, "Блэкджек платит 3:2 (дробная часть округляется вниз). Удвоение на любых двух картах, в том числе после сплита."),
+            h("p", {}, "Блэкджек платит 8:5 (до ближайшего ЛК) — так при идеальной игре возврат ≈99,9%, почти без маржи. Удвоение на любых двух картах, в том числе после сплита."),
             h("p", {}, "Сплит — один раз, включая любые две десятки. Разделённые тузы получают по одной карте; 21 после сплита — не блэкджек."),
             h("p", {}, "Страховки и сдачи нет. Клавиши: H — ещё, S — хватит, D — удвоить, P — сплит.")))))));
 

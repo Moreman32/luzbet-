@@ -50,13 +50,14 @@ export const bjTotal = (cs) => hard(cs) + (soft(cs) ? 10 : 0);
 const isBJ = (cs) => cs.length === 2 && bjTotal(cs) === 21;
 
 // Replays a blackjack round from the shoe and the player's recorded actions (blackjack_standard_v1).
-export function blackjackReplay(deck, bet, actions) {
+export function blackjackReplay(deck, bet, actions, rules) {
   let pos = 4;
   const player = [deck[0], deck[2]];
   let dealer = [deck[1], deck[3]];
   let hands = [{ cards: player, bet, status: "playing" }];
   if (isBJ(dealer) || isBJ(player)) {
-    const pay = isBJ(dealer) && isBJ(player) ? bet : isBJ(dealer) ? 0 : bet + Math.floor((bet * 3) / 2);
+    const bjExtra = rules && rules.bjPays != null ? Math.round(bet * Number(rules.bjPays)) : Math.floor((bet * 3) / 2);
+    const pay = isBJ(dealer) && isBJ(player) ? bet : isBJ(dealer) ? 0 : bet + bjExtra;
     return { payout: pay, hands, dealer };
   }
   let active = 0;
@@ -99,9 +100,22 @@ export function rouletteCovers(b) {
   if (b.t === "half") return all.filter((n) => (v === "low" ? n <= 18 : n >= 19));
   return [];
 }
-export function roulettePayout(bets, number) {
-  return bets.reduce((sum, b) => sum + (rouletteCovers(b).includes(number) ? Number(b.a) * (ROULETTE_RATIO[b.t] + 1) : 0), 0);
+// Без маржи (roulette_fair_v2): выигрыш = ставка × 37 / покрытых номеров, до ближайшего.
+export function roulettePayout(bets, number, rules) {
+  return bets.reduce((sum, b) => {
+    const cov = rouletteCovers(b);
+    if (!cov.includes(number)) return sum;
+    if (nearest(rules)) return sum + Number(payDiv(BigInt(b.a) * 37n * payPct(rules, 100), 100n * BigInt(cov.length), true));
+    return sum + Number(b.a) * (ROULETTE_RATIO[b.t] + 1);
+  }, 0);
 }
+
+// ======================================================================= выплаты по версии правил
+// Правила *_fair_v2 (с 2026-12-03): payoutPct = 100, округление до ближайшего. Старые версии: своя маржа, округление вниз.
+export const payPct = (rules, old) => BigInt(rules && rules.payoutPct != null ? rules.payoutPct : old);
+export const nearest = (rules) => !!(rules && rules.payoutPct != null);
+// num/den → целое: вниз или до ближайшего (половина — вверх, как round() в Postgres для положительных)
+export const payDiv = (num, den, near) => (near ? (2n * num + den) / (2n * den) : num / den);
 
 // ======================================================================= games pack (games_v1)
 const MAX_PAYOUT = 5000000n;
@@ -117,39 +131,39 @@ async function fisherYates(s, c, n, size) {
 }
 
 // Dice: roll = fairInt(10000); payout = floor(bet*97/chance)
-export async function diceReplay(s, c, n, req) {
+export async function diceReplay(s, c, n, req, rules) {
   const roll = (await fairInts(s, c, n, [10000]))[0];
   const won = req.direction === "under" ? roll < req.chance * 100 : roll >= (100 - req.chance) * 100;
-  return { roll, won, payout: won ? Number((BigInt(req.bet) * 97n) / BigInt(req.chance)) : 0 };
+  return { roll, won, payout: won ? Number(payDiv(BigInt(req.bet) * payPct(rules, 97), BigInt(req.chance), nearest(rules))) : 0 };
 }
 
 // Mines: Fisher–Yates over 25 tiles; mines = first m. Payout = floor(bet * 97 * Π(25-i) / (100 * Π(25-m-i))).
 export async function minesPositions(s, c, n, m) { return (await fisherYates(s, c, n, 25)).slice(0, m).sort((a, b) => a - b); }
-export function minesPayout(bet, m, k) {
+export function minesPayout(bet, m, k, rules) {
   if (k === 0) return 0;
-  let num = 97n, den = 100n;
+  let num = payPct(rules, 97), den = 100n;
   for (let i = 0; i < k; i++) { num *= BigInt(25 - i); den *= BigInt(25 - m - i); }
-  return cap((BigInt(bet) * num) / den);
+  return cap(payDiv(BigInt(bet) * num, den, nearest(rules)));
 }
 
 // Crash: r = fairInt(N); crash×100 = max(100, min(1e6, floor(97N/(N-r))))
-export async function crashPoint(s, c, n) {
+export async function crashPoint(s, c, n, rules) {
   const N = 2147483647n, r = BigInt((await fairInts(s, c, n, [2147483647]))[0]);
-  let v = (97n * N) / (N - r);
+  let v = (payPct(rules, 97) * N) / (N - r);
   if (v > 1000000n) v = 1000000n; if (v < 100n) v = 100n;
   return Number(v);
 }
 
 // Plinko: 12 × fairInt(2); bucket = sum; payout = floor(bet × table[bucket]) (table has ≤ 2 decimals)
-export async function plinkoReplay(s, c, n, bet, table) {
+export async function plinkoReplay(s, c, n, bet, table, rules) {
   const path = await fairInts(s, c, n, Array(12).fill(2));
   const bucket = path.reduce((a, b) => a + b, 0);
   const m100 = BigInt(Math.round(Number(table[bucket]) * 100));
-  return { path, bucket, payout: cap((BigInt(bet) * m100) / 100n) };
+  return { path, bucket, payout: cap(payDiv(BigInt(bet) * m100, 100n, nearest(rules))) };
 }
 
 // Horse: sequential weighted draws from one stream; odds = floor(95000/w)/100
-export async function horseReplay(s, c, n, weights, bets) {
+export async function horseReplay(s, c, n, weights, bets, rules) {
   const draw = await fairStream(s, c, n);
   let rem = weights.map((_, i) => i); const order = [];
   while (rem.length > 1) {
@@ -159,7 +173,10 @@ export async function horseReplay(s, c, n, weights, bets) {
     for (const i of rem) { acc += weights[i]; if (u < acc) { order.push(i); rem = rem.filter((x) => x !== i); break; } }
   }
   order.push(rem[0]);
-  const payout = bets.filter((b) => b.h === order[0]).reduce((a, b) => a + Math.floor((b.a * Math.floor(95000 / weights[b.h])) / 100), 0);
+  const sumW = BigInt(weights.reduce((a, w) => a + w, 0));
+  const payout = bets.filter((b) => b.h === order[0]).reduce((a, b) => a + (nearest(rules)
+    ? Number(payDiv(BigInt(b.a) * sumW * payPct(rules, 100), 100n * BigInt(weights[b.h]), true))
+    : Math.floor((b.a * Math.floor(95000 / weights[b.h])) / 100)), 0);
   return { order, payout };
 }
 
@@ -197,18 +214,20 @@ export async function slotsReplay(s, c, n, bet, rules) {
     if (left === 0) break;
     left--; spin++;
   }
-  return { spins, payout: cap((BigInt(bet) * totalTenths) / 10n) };
+  // payScale (fair_v2) — десятичная дробь, считаем точно: ×10^7
+  const scale = BigInt(Math.round(Number(rules.payScale ?? 1) * 1e7));
+  return { spins, payout: cap(payDiv(BigInt(bet) * totalTenths * scale, 10n * 10000000n, nearest(rules))) };
 }
 
 // Higher/Lower v3: one 52-card Fisher–Yates; same-rank cards are burned; payout = floor(bet·97·den / (100·num)), ≤ bet×10000
-export async function hlReplay(s, c, n, bet, actions) {
+export async function hlReplay(s, c, n, bet, actions, rules) {
   const d = await fisherYates(s, c, n, 52);
   const rank = (x) => x % 13;
   let pos = 1, cur = d[0], num = 1n, den = 1n, wins = 0;
   const cards = [cur];
   for (const a of actions) {
     if (a === "cashout") {
-      let pay = (BigInt(bet) * 97n * den) / (100n * num);
+      let pay = payDiv(BigInt(bet) * payPct(rules, 97) * den, 100n * num, nearest(rules));
       if (pay > BigInt(bet) * 10000n) pay = BigInt(bet) * 10000n;
       return { payout: Number(pay), cards, status: "cashed" };
     }

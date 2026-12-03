@@ -1,5 +1,5 @@
-import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, settle, resultTag, flash, errorToast, footnote, currentRules } from "./game-kit.js?v=2.5.2";
-import { reducedMotion, sleep } from "../ui.js?v=2.5.2";
+import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, settle, resultTag, flash, errorToast, footnote, currentRules, rtpBadge } from "./game-kit.js?v=2.6.0";
+import { reducedMotion, sleep } from "../ui.js?v=2.6.0";
 
 const SYM = [
   { e: "🐾", n: "Лапа (WILD)" }, { e: "🧶", n: "Клубок (SCATTER)" }, { e: "🐈", n: "Бусинка" }, { e: "👑", n: "Корона" },
@@ -116,7 +116,7 @@ export async function mount(root, { app }) {
     h("div", { class: "sl-pay" }, h("span", { class: "e" }, "🧶"), h("small", {}, "3/4/5 клубков в любом месте: ×2/×10/×50 ставки и 8/10/12 фриспинов с множителем ×2 (повтор +5, максимум 50)")));
 
   root.append(h("div", { class: "container stack" },
-    ...head({ route: "slots", eyebrow: "Премиальный слот под надзором кошки", title: "Бусинка: Кошачья фортуна", sub: "5 барабанов, 10 линий. Выплаты линий указаны в долях ставки на линию (ставка / 10).", badge: "RTP 96,23%" }),
+    ...head({ route: "slots", eyebrow: "Премиальный слот под надзором кошки", title: "Бусинка: Кошачья фортуна", sub: "5 барабанов, 10 линий. Выплаты линий указаны в долях ставки на линию (ставка / 10)" + (rules.payScale ? `; все выигрыши × ${String(rules.payScale).replace(".", ",")}, чтобы автомат возвращал 100%.` : "."), badge: rtpBadge(rules, "RTP 96,23%") }),
     h("section", { class: "gk-layout" },
       h("div", { class: "card gilded gk-stage sl-stage" }, fsEl, reels, info, resultBox, memeEl),
       h("aside", { class: "card gk-panel stack" }, bet.el, spinBtn,

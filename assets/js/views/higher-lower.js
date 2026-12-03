@@ -1,4 +1,4 @@
-import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, activeRound, settle, resultTag, flash, errorToast, footnote, currentRules } from "./game-kit.js?v=2.5.2";
+import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, activeRound, settle, resultTag, flash, errorToast, footnote, currentRules, rtpK, rtpBadge } from "./game-kit.js?v=2.6.0";
 
 const rv = (v) => v === 14 ? "A" : v === 13 ? "K" : v === 12 ? "Q" : v === 11 ? "J" : String(v);
 const sv = (s) => ({ S: "♠", H: "♥", D: "♦", C: "♣" }[s] || s);
@@ -49,7 +49,7 @@ export async function mount(root, { app }) {
       controls.append(resultBox,
         h("button", { class: "btn primary lg block", type: "button", onclick: () => { round = null; clear(resultBox); caseNo.textContent = "ДЕЛО ЗАКРЫТО"; draw(); } }, "Новое дело"));
     } else {
-      const base = s.wins > 0 ? m : 0.97;
+      const base = s.wins > 0 ? m : rtpK(rules, 97);
       const choices = h("div", { class: "hl-action-grid" });
       for (const [g, label, n, arrow] of [["lower", "МЕНЬШЕ", lo, "↓"], ["higher", "БОЛЬШЕ", hi, "↑"]]) {
         const p = total ? n / total : 0;
@@ -117,13 +117,13 @@ export async function mount(root, { app }) {
   }
 
   root.append(h("div", { class: "container hl-live stack" },
-    ...head({ route: "higher_lower", eyebrow: "ЛУЗБЕТ • КАРТОЧНЫЙ ДЕПАРТАМЕНТ", title: "Больше / Меньше", sub: "Одна колода, 52 карты. Карты того же номинала пропускаются, а коэффициент считается по реальным остаткам в колоде.", badge: "RTP 97%" }),
+    ...head({ route: "higher_lower", eyebrow: "ЛУЗБЕТ • КАРТОЧНЫЙ ДЕПАРТАМЕНТ", title: "Больше / Меньше", sub: "Одна колода, 52 карты. Карты того же номинала пропускаются, а коэффициент считается по реальным остаткам в колоде.", badge: rtpBadge(rules, "RTP 97%") }),
     h("section", { class: "hl-live-layout" },
       h("div", { class: "hl-table card gilded" }, stage, status),
       h("aside", { class: "card hl-console" }, h("div", { class: "hl-console-top" }, h("span", { class: "eyebrow" }, "ПАНЕЛЬ ПРИНЯТИЯ РЕШЕНИЙ"), caseNo), controls)),
     memeEl,
     h("div", { class: "hl-regulation" }, h("b", {}, "§ 13.4 ВНУТРЕННЕГО РЕГЛАМЕНТА"), h("span", {}, "Если на столе 8 — следующей не может стать ни одна другая восьмёрка: они сгорают, не открываясь."), h("small", {}, "Даже случайность в ЛузБете сначала проходит комплаенс.")),
-    footnote(rules, "Выплата = ⌊ставка × 0,97 / Π(выигрышные карты / допустимые карты)⌋, не более ×10 000.")));
+    footnote(rules, "Выплата = ставка / Π(выигрышные карты / допустимые карты), до ближайшего ЛК, не более ×10 000. Маржи казино нет.")));
   draw();
   if (round) status.textContent = "Дело восстановлено из архива. Карта на столе та же — сервер помнит всё.";
 }
