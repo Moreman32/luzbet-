@@ -38,7 +38,7 @@ export function drawReplay(box, r, now = Date.now, opts = {}) {
     stats.append(d);
   }
   box.replaceChildren(head, svg, stats);
-  const scene = build(svg, r);
+  const scene = build(svg, r, opts);
   const start = opts.once ? Number(opts.startAt) || now() : now();
   const tick = () => {
     if (!box.isConnected) return;
@@ -56,7 +56,7 @@ export function drawReplay(box, r, now = Date.now, opts = {}) {
   requestAnimationFrame(tick);
 }
 
-function build(svg, r) {
+function build(svg, r, opts = {}) {
   const d = r.detail || {};
   const add = (tag, a, t) => svg.appendChild(el(tag, a, t));
   const big = (x, y, t, size = 54, fill = "#f4e3bd") => add("text", { x, y, "text-anchor": "middle", "font-size": size, "font-weight": 800, fill }, t);
@@ -83,9 +83,12 @@ function build(svg, r) {
       const target = Number(d.crash) || Number(r.multiplier) || 1;
       add("path", { d: "M60 180 H560 M60 180 V20", stroke: "#6d7f96", "stroke-width": 3, fill: "none" });
       const auto = Number(d.auto) || 0;
+      // В прямом эфире масштаб не зависит от точки краха, иначе по графику видно исход до анимации.
+      const top = opts.once ? Math.max(4, auto * 2) : Math.max(1.2, target);
+      const yOf = (mm) => 180 - Math.min(150, (Math.log(mm) / Math.log(top)) * 150);
       if (auto > 1) {
         // Автовыход игрока: пунктир на его уровне — видно, успел ли он выйти до краша.
-        const ay = 180 - Math.min(150, (Math.log(auto) / Math.log(Math.max(1.2, target))) * 150);
+        const ay = yOf(auto);
         add("line", { x1: 60, y1: ay, x2: 560, y2: ay, stroke: "#7be0a3", "stroke-width": 2, "stroke-dasharray": "8 6", opacity: 0.8 });
         add("text", { x: 556, y: ay - 8, "text-anchor": "end", "font-size": 18, "font-weight": 700, fill: "#7be0a3" }, "выход ×" + auto.toLocaleString("ru-RU"));
       }
@@ -99,7 +102,7 @@ function build(svg, r) {
         for (let i = 0; i <= 40; i++) {
           const q = (i / 40) * ease(p);
           const mm = 1 + (target - 1) * q;
-          pts.push([60 + 480 * q, 180 - Math.min(150, Math.log(mm) / Math.log(Math.max(1.2, target)) * 150)]);
+          pts.push([60 + 480 * q, yOf(mm)]);
         }
         line.setAttribute("d", "M" + pts.map((x) => x.join(" ")).join(" L"));
         const last = pts[pts.length - 1];
@@ -148,7 +151,7 @@ function build(svg, r) {
       const rows = Math.max(1, path.length);
       for (let y = 0; y < rows; y++) for (let x = 0; x <= y; x++) add("circle", { cx: 300 + (x - y / 2) * 30, cy: 14 + y * (150 / rows), r: 3.5, fill: "#8ea3bb" });
       const ball = add("circle", { r: 9, fill: "#ffcf6e" });
-      const val = big(520, 110, "×" + (Number(d.multiplier) || 0), 40);
+      const val = big(520, 110, "", 40);
       return (p) => {
         const k = p * rows;
         const i = Math.min(rows - 1, Math.floor(k));
@@ -158,7 +161,7 @@ function build(svg, r) {
         const x = 300 + (off + (path[i] ? 0.5 : -0.5) * frac) * 30;
         ball.setAttribute("cx", x);
         ball.setAttribute("cy", 14 + k * (150 / rows));
-        val.setAttribute("opacity", p >= 1 ? 1 : 0.25);
+        val.textContent = p >= 1 ? "×" + (Number(d.multiplier) || 0) : "";
       };
     }
     case "mines": {
@@ -183,8 +186,10 @@ function build(svg, r) {
         order.push(0.55 + Math.random() * 0.35);
       }
       add("line", { x1: 560, y1: 0, x2: 560, y2: 190, stroke: "#ffcf6e", "stroke-width": 3 });
+      // Победитель стартует медленнее и обгоняет на финише — по ходу забега исход не угадать.
+      const pace = order.map(() => 0.6 + Math.random() * 0.8);
       return (p) =>
-        lanes.forEach((l, i) => l.setAttribute("x", 40 + 500 * ease(p) * (i === winner ? 1 : order[i])));
+        lanes.forEach((l, i) => l.setAttribute("x", 40 + 500 * (i === winner ? Math.pow(p, 1.8) : order[i] * Math.pow(p, pace[i] * 0.7))));
     }
     case "higher_lower": {
       const wins = Number(d.wins) || 0;
