@@ -409,11 +409,25 @@ function gagOrIdle(context, now) {
   if (context && now >= nextGagAt) startGag(context, now);
   if (!gag) host("idle");
 }
+// Ротация: берём гэг, который дольше всех не показывали (память — в localStorage телевизора),
+// чтобы за несколько выпусков прошли все гэги, а не одни и те же.
+function lruPick(kind, list, idOf) {
+  let used = {};
+  try { used = JSON.parse(localStorage.getItem("tv-lru-" + kind) || "{}"); } catch { used = {}; }
+  const min = Math.min(...list.map((x) => used[idOf(x)] || 0));
+  const fresh = list.filter((x) => (used[idOf(x)] || 0) === min);
+  const pick = fresh[Math.floor(Math.random() * fresh.length)];
+  used[idOf(pick)] = Date.now();
+  try { localStorage.setItem("tv-lru-" + kind, JSON.stringify(used)); } catch { /* приватный режим */ }
+  return pick;
+}
+const INTROS = ["finance", "luzbet-tv", "news", "times", "evening", "night", "awards", "court", "investigation", "science", "shopping", "sport", "weather", "breaking-news", "technical-break"];
+export const pickIntro = () => lruPick("intro", INTROS, (x) => x);
 function startGag(context, now) {
   if (reduced) return;
   const list = gags.filter((g) => g.when.includes(context));
   if (!list.length) return;
-  const g = list[Math.floor(Math.random() * list.length)];
+  const g = lruPick("gag", list, (x) => x.id);
   gag = { g, start: now };
   nextGagAt = now + rand(45, 90) * 1000;
   let el = $("gag");
@@ -456,7 +470,12 @@ function hideGag(fade) {
 // заставка → вступление → по каждой ставке: мысль (0–20 с, на 14-й с — анимация раунда),
 // реакция (20 с), мысль вслух (35 с, не в каждой) → итог выпуска. Статистика ведущего видна всё время.
 const BET_REPLAY = 14, BET_REACT = 20, BET_MUSE = 35;
-let hbKey = "";
+let hbKey = "", hbGagKey = "", hbIntros = {}, hbFrameId = null;
+const BET_CARD = 4; // короткая заставка перед каждой ставкой, с
+function hbIntro(slot) {
+  if (hbFrameId !== frame.id) { hbFrameId = frame.id; hbIntros = {}; }
+  return hbIntros[slot] || (hbIntros[slot] = pickIntro());
+}
 export function hostbetTimeline(f, now) {
   const s = f.show, hb = s.hostbet, tm = hb.timing || {};
   const intro = tm.intro || 24, bet = tm.bet || 50, n = hb.bets.length;
@@ -528,11 +547,22 @@ function hostbetStep() {
   const game = (hb.game_name || "").toUpperCase();
   if (tl.phase === "title") {
     if (hbKey !== "title") {
-      titleCard(s.title, s.intro, "LUZBET TV · ВЕДУЩИЙ ИГРАЕТ НА СВОИ");
+      titleCard(s.title, hbIntro("title"), "LUZBET TV · ВЕДУЩИЙ ИГРАЕТ НА СВОИ");
       cap.classList.add("gone");
       hbKey = "title";
     }
     host("idle");
+    return;
+  }
+  if (tl.phase === "bet" && tl.t < BET_CARD) {
+    // Заставка перед ставкой: каждая ставка — со своей картинкой, по кругу через все заставки канала.
+    const b = hb.bets[tl.i], k = "card" + tl.i;
+    if (hbKey !== k) {
+      titleCard("Ставка " + b.n + " из " + hb.bets.length, hbIntro(k), "СТАВКА ВЕДУЩЕГО · " + game + " · «" + (b.strategy || "") + "»");
+      cap.classList.add("gone");
+      hbKey = k;
+    }
+    gagOrIdle(null, now);
     return;
   }
   hideTitle();
@@ -545,7 +575,7 @@ function hostbetStep() {
     const b = hb.bets[tl.i];
     key = "bet" + tl.i + ":" + tl.sub;
     text = (tl.sub === "think" ? b.think : tl.sub === "reaction" ? b.reaction : b.musing) || "";
-    t = tl.st;
+    t = tl.sub === "think" ? tl.st - BET_CARD : tl.st;
     revealed = tl.t >= BET_REACT ? tl.i + 1 : tl.i;
     kicker = game + " · СТАВКА " + b.n + " ИЗ " + hb.bets.length + " · «" + (b.strategy || "") + "»";
     headline = b.bet_text || "";
@@ -585,6 +615,15 @@ function hostbetStep() {
   }
   const typing = typeInto(text, t);
   if (tl.phase === "outro" && tl.t > (hb.timing?.outro || 20) - 3) cap.classList.add("fading");
-  if (typing) host("talk");
-  else gagOrIdle(context === "hold" ? null : context, now);
+  if (typing) { host("talk"); return; }
+  // Гэг после каждой реплики: мысль → «hold», реакция/итог → «win»/«loss», мысль вслух и пауза в конце ставки → «gap».
+  let gk = key, gctx = context === "hold" ? "hold" : context;
+  if (tl.phase === "bet" && tl.sub === "think") gctx = "hold";
+  if (tl.phase === "bet" && tl.sub === "musing") gctx = "gap";
+  if (tl.phase === "bet" && tl.sub === "reaction" && !hb.bets[tl.i].musing && tl.t >= BET_MUSE) { gk = key + ":tail"; gctx = "gap"; }
+  if (hbGagKey !== gk && !gag && !(tl.phase === "bet" && tl.sub === "think" && tl.t >= BET_REPLAY)) {
+    hbGagKey = gk;
+    startGag(gctx, now);
+  }
+  gagOrIdle(null, now);
 }

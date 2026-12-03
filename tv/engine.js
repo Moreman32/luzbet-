@@ -1,7 +1,7 @@
 import { nextReplay, showReplay, clearReplay, officeEnabled, replayAccess } from "./replay.js?v=4";
 import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen } from "./dashboard.js?v=6";
 import { startBroadcast } from "./broadcast-client.js?v=7";
-import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor } from "./show.js?v=6";
+import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor } from "./show.js?v=7";
 import { officeRequested } from "./office-auth.js?v=6";
 import { setDashboardBroadcastPosition } from "./dashboard.js?v=6";
 import { ensureOfficeConnection, deviceToken } from "./office-auth.js?v=6";
