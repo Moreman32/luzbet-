@@ -304,7 +304,7 @@ function step() {
   // Заставка
   if (tl.phase === "title") {
     if (lastKey !== "title") {
-      titleCard(s.title, s.intro, breaking ? "LUZBET TV · ЭКСТРЕННЫЙ ВЫПУСК" : "LUZBET TV ПРЕДСТАВЛЯЕТ");
+      titleCard(s.title, s.intro, breaking ? "LUZBET TV · ЭКСТРЕННЫЙ ВЫПУСК" : s.flash ? "LUZBET TV · МОЛНИЯ" : "LUZBET TV ПРЕДСТАВЛЯЕТ");
       cap.classList.add("gone");
     }
     lastKey = "title";
