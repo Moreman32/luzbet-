@@ -1,5 +1,5 @@
 // API layer. The browser is untrusted: it only sends intents; every number that matters comes back from the DB.
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=2.5.4";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=2.5.5";
 
 // Режим повтора для LuzBet TV (replay.html): страница игры проигрывает сохранённый раунд ведущего,
 // все обращения к серверу отвечает replay-tv.js из записи раунда — новых ставок не делается.
@@ -9,6 +9,10 @@ export const sb = REPLAY ? REPLAY.sb : window.supabase.createClient(SUPABASE_URL
 });
 
 const MESSAGES = {
+  quiz_closed: "Время на ответ вышло.",
+  already_answered: "Вы уже ответили на этот вопрос.",
+  quiz_not_found: "Викторина не найдена.",
+  invalid_choice: "Выберите один из вариантов.",
   not_season: "Мандарины ещё не завезли: сезон открывается 1 декабря.",
   too_fast: "Слишком быстро. Склад принимает мандарины не чаще одного раза в 15 секунд.",
   invalid_credentials: "Неверный логин или пароль.",

@@ -86,3 +86,17 @@
 .hostbet #hostWidget{display:none}
 .hb-game{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:.6cqw;margin-top:1cqw;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:#0a0907}
 .hb-game iframe{position:absolute;left:0;top:0;width:1280px;height:720px;border:0;transform-origin:0 0;pointer-events:none}
+
+/* Викторина */
+#quizBox{margin:.4cqw 0 0}
+#quizBox .qz-opts{display:grid;grid-template-columns:1fr 1fr;gap:.8cqw}
+#quizBox .qz-opts div{display:flex;align-items:center;gap:1cqw;background:#ffffff10;border:.18cqw solid #ffffff2a;border-radius:.6cqw;padding:.8cqw 1.1cqw;font-size:1.9cqw;font-weight:700;transition:background .4s,border-color .4s,opacity .4s}
+#quizBox .qz-opts i{flex:none;display:grid;place-items:center;width:2.6cqw;height:2.6cqw;border-radius:50%;background:#ffcf6e;color:#13233a;font-style:normal;font-weight:800;font-size:1.5cqw}
+#quizBox .qz-opts span{line-height:1.2;overflow-wrap:anywhere}
+#quizBox .qz-opts .ok{background:#1f6b45cc;border-color:#7be0a3}
+#quizBox .qz-opts .ok i{background:#7be0a3}
+#quizBox .qz-opts .no{opacity:.45}
+#quizBox .qz-foot{display:flex;align-items:center;gap:1.4cqw;margin-top:1cqw;font-size:1.35cqw;color:#c8d1dc}
+#quizBox .qz-timer{font-size:2.6cqw;color:#ffcf6e;font-variant-numeric:tabular-nums;min-width:5.5cqw}
+#quizBox .qz-foot em{margin-left:auto;font-style:normal;color:#fff}
+#quizBox .qz-win{color:#fff;font-size:1.85cqw;font-weight:700}#quizBox .qz-win b{color:#7be0a3}

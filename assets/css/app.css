@@ -1067,3 +1067,31 @@ body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-sp
 .rating-row{grid-template-columns:58px 44px minmax(200px,1fr) 150px 130px 140px}
 @media (max-width:760px){.rating-row{grid-template-columns:40px 36px minmax(0,1fr) 100px}.rating-row .ava-md{width:36px;height:36px;font-size:36px}}
 .rating-row:first-child{position:relative}.rating-row:first-child:after{position:absolute;right:14px;top:6px}
+
+/* Сейчас в эфире LuzBet TV: викторина и челлендж часа (assets/js/live.js) */
+#lbLive { position: fixed; left: 16px; bottom: 18px; z-index: 44; width: min(380px, calc(100vw - 32px)); display: grid; gap: 8px; animation: tin .25s var(--ease); }
+#lbLive .lv-quiz, #lbLive .lv-ch { background: var(--surface-2); border: 1px solid var(--line-2); border-radius: var(--r-sm); box-shadow: var(--shadow-2); }
+#lbLive .lv-quiz { padding: 12px 14px; border-left: 4px solid #6ec8ff; }
+#lbLive .lv-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #9fdcff; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+#lbLive .lv-x { background: none; border: 0; color: var(--muted); font-size: 20px; line-height: 1; cursor: pointer; padding: 0 4px; }
+#lbLive .lv-q { margin: 8px 0 10px; font-weight: 700; font-size: 16px; color: var(--text); }
+#lbLive .lv-opts { display: grid; gap: 6px; }
+#lbLive .lv-opt { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; min-height: 44px; padding: 8px 10px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: var(--surface-3); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
+#lbLive .lv-opt:hover:not([disabled]) { border-color: var(--gold-2); }
+#lbLive .lv-opt:focus-visible { outline: none; box-shadow: var(--ring); }
+#lbLive .lv-opt[disabled] { cursor: default; }
+#lbLive .lv-opt i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: var(--bg); font-style: normal; font-weight: 700; font-size: 13px; }
+#lbLive .lv-opt.mine { border-color: #6ec8ff; background: #16314a; }
+#lbLive .lv-opt.ok { border-color: #5fd49a; background: #173a2b; }
+#lbLive .lv-opt.ok i { background: #5fd49a; }
+#lbLive .lv-opt.bad { border-color: var(--burgundy-2); background: #3a1620; }
+#lbLive .lv-foot { margin: 10px 0 0; font-size: 13px; color: var(--text-2); }
+#lbLive .lv-ch { padding: 9px 12px; font-size: 13px; color: var(--text-2); border-left: 4px solid #ff8a5c; }
+#lbLive .lv-ch b { color: var(--text); }
+#lbLive .lv-ch.won { border-left-color: #5fd49a; }
+#lbLive:not(.has-quiz) { width: auto; max-width: min(520px, calc(100vw - 100px)); }
+@media (max-width: 860px) {
+  #lbLive { left: 8px; right: 8px; width: auto; bottom: calc(72px + env(safe-area-inset-bottom)); }
+  #lbLive:not(.has-quiz) { right: 70px; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { #lbLive { animation: none; } }
