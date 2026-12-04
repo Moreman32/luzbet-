@@ -1,8 +1,8 @@
 import { nextReplay, showReplay, clearReplay, officeEnabled, replayAccess } from "./replay.js?v=4";
 import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen } from "./dashboard.js?v=6";
 import { startBroadcast } from "./broadcast-client.js?v=7";
-import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor } from "./show.js?v=9";
-import { configureEggs, feedEggs } from "./eggs-banner.js?v=1";
+import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive } from "./show.js?v=10";
+import { configureEggs, feedEggs } from "./eggs-banner.js?v=2";
 import { officeRequested } from "./office-auth.js?v=6";
 import { setDashboardBroadcastPosition } from "./dashboard.js?v=6";
 import { ensureOfficeConnection, deviceToken } from "./office-auth.js?v=6";
@@ -447,6 +447,7 @@ function hostWidget(h) {
 async function renderBroadcast(f, data) {
   const token = ++transition;
   hostWidget(data?.settings?.host);
+  setLive(data?.settings);
   $("screen").dataset.materialId = f.id;
   if ((f.kind === "news" || f.kind === "breaking") && f.show) {
     clearReplay();
@@ -577,6 +578,7 @@ async function bootstrap() {
         unavailable: broadcastUnavailable,
         validate: async (st) => {
           try { feedEggs(st?.settings?.egg_feed); } catch { /* плашка — украшение */ }
+          setLive(st?.settings);
           if (mode === "replay" && broadcastReplay && !(await replayAccess(broadcastReplay.frame, broadcastReplay.id)))
             broadcastUnavailable("Повтор недоступен. Статистика продолжается.");
         },

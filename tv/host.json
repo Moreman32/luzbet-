@@ -521,5 +521,38 @@
         "gap"
       ]
     }
-  ]
+  ],
+  "emotions": {
+    "think": [
+      "analyst",
+      "calculator",
+      "professor",
+      "detective"
+    ],
+    "win": [
+      "laughing",
+      "awards"
+    ],
+    "bigwin": [
+      "shocked",
+      "awards"
+    ],
+    "loss": [
+      "disappointed",
+      "tired"
+    ],
+    "bigloss": [
+      "crisis",
+      "emergency"
+    ],
+    "broke": [
+      "bankruptcy"
+    ],
+    "even": [
+      "desk"
+    ],
+    "rescue": [
+      "director"
+    ]
+  }
 }

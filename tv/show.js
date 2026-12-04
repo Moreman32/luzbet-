@@ -33,7 +33,52 @@ const DEFAULT_GAGS = [
 ];
 
 let poses = {}, gags = DEFAULT_GAGS, frame = null, serverNow = () => Date.now(), loop = 0, lastKey = "", gag = null, nextGagAt = 0;
-let typedPart = -1, gapGagDone = -1, blinkAt = 0, office = false;
+let typedPart = -1, gapGagDone = -1, blinkAt = 0, office = false, emoPose = null;
+
+// ── Эмоции ведущего ─────────────────────────────────────────────────────────
+// Эмоция → список поз. Codex добавляет новые позы в host.json и дописывает их id в host.json → "emotions";
+// здесь только запасной вариант на уже нарисованных позах. Поза берётся, только если она есть в host.json.
+export const EMO_DEFAULT = {
+  think: ["analyst", "calculator", "professor", "detective"],
+  win: ["laughing", "awards"],
+  bigwin: ["shocked", "awards"],
+  loss: ["disappointed", "tired"],
+  bigloss: ["crisis", "emergency"],
+  broke: ["bankruptcy"],
+  even: ["desk"],
+  rescue: ["director"],
+};
+const BIG = 300;
+// Какая эмоция у ведущего в данный момент «Ставки ведущего».
+export function hostEmotion(hb, tl) {
+  if (!hb || !tl) return null;
+  if (tl.phase === "intro") return hb.rescued ? "rescue" : null;
+  if (tl.phase === "bet") {
+    const b = hb.bets?.[tl.i];
+    if (!b) return null;
+    if (tl.sub === "think") return "think";
+    const net = Number(b.net) || 0, bet = Number(b.bet) || 0;
+    if (net > 0) return net >= BIG || (bet > 0 && net >= bet * 3) ? "bigwin" : "win";
+    if (net < 0) return Number(b.balance) < 100 ? "broke" : -net >= BIG ? "bigloss" : "loss";
+    return "even";
+  }
+  if (tl.phase === "outro") {
+    const seg = Number(hb.segment_net) || 0;
+    if (seg > 0) return seg >= BIG ? "bigwin" : "win";
+    if (seg < 0) return Number(hb.after?.balance) < 100 ? "broke" : seg <= -BIG ? "bigloss" : "loss";
+    return "even";
+  }
+  return null;
+}
+// Поза для эмоции: стабильная внутри одной реплики (seed), только из нарисованных.
+export function emotionPose(emo, seed, table = poses) {
+  if (!emo) return null;
+  const list = (Array.isArray(table?.emotions?.[emo]) ? table.emotions[emo] : EMO_DEFAULT[emo] || []).filter((p) => table?.[p]?.idle);
+  if (!list.length) return null;
+  let h = 0;
+  for (const ch of String(seed)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return list[h % list.length];
+}
 
 export function configureShow(hostJson, nowFn, isOffice) {
   poses = hostJson || {};
@@ -108,7 +153,10 @@ export function nextShowLabel(settings, nowMs) {
 
 export function tickerFor(f, settings, nowMs) {
   const next = "Следующий выпуск с ведущим " + nextShowLabel(settings, nowMs);
-  const lines = f?.show ? ["В эфире: " + f.show.title, ...TICKER_LINES.slice(0, 3)] : [next, ...TICKER_LINES];
+  const ch = settings?.challenge;
+  const chLine = ch?.title ? (ch.won ? "🏆 Челлендж часа «" + ch.title + "» выполнен" + (office && ch.winner ? ": " + String(ch.winner).slice(0, 40) : "") : "🎯 Челлендж часа: " + ch.title + " — +" + money(ch.reward) + " ЛК первому" + (ch.min_bet > 1 ? " (ставка от " + money(ch.min_bet) + " ЛК)" : "")) : null;
+  const lines = (f?.show ? ["В эфире: " + f.show.title, ...TICKER_LINES.slice(0, 3)] : [next, ...TICKER_LINES]);
+  if (chLine) lines.splice(1, 0, chLine);
   return lines.join("    •    ") + "    •    ";
 }
 
@@ -185,6 +233,7 @@ export async function renderShow(f) {
   const rp = $("show-replay");
   if (rp) rp.remove();
   $("hbStats")?.remove();
+  $("quizBox")?.remove();
   if (breaking && f.replay) {
     const box = document.createElement("div");
     box.id = "show-replay";
@@ -248,6 +297,7 @@ export function stopShow() {
   document.body.classList.remove("show", "hostbet");
   document.getElementById("showPerson")?.remove();
   $("hbStats")?.remove();
+  $("quizBox")?.remove();
   const cap = $("caption");
   if (cap) cap.classList.remove("fading", "gone", "compact");
   for (const id of ["speech", "headline"]) { const el = $(id); if (el) el.style.fontSize = ""; }
@@ -299,7 +349,9 @@ const rand = (a, b) => a + Math.random() * (b - a);
 function step() {
   if (!frame) return;
   if (frame.show.hostbet) return hostbetStep();
+  if (frame.show.quiz) return quizStep();
   const f = frame, s = f.show, now = serverNow(), tl = timeline(f, now), breaking = f.kind === "breaking";
+  emoPose = breaking ? emotionPose(s.win === false ? "bigloss" : "bigwin", f.id) : null;
   const cap = $("caption");
   // Заставка
   if (tl.phase === "title") {
@@ -386,7 +438,7 @@ function chip(seconds) {
 // ── Ведущий: речь, моргание, гэги ──────────────────────────────────────────
 function host(state) {
   if (gag) return;
-  const pose = frame?.show?.pose || "desk";
+  const pose = emoPose || frame?.show?.pose || "desk";
   const now = Date.now();
   let st = "idle";
   if (!reduced) {
@@ -505,7 +557,7 @@ function gameReplay(cap, b, i) {
   fr.title = "Повтор раунда ведущего";
   fr.setAttribute("tabindex", "-1");
   const fx = location.hostname === "127.0.0.1" ? new URLSearchParams(location.search).get("replayFixture") : null; // локальная проверка
-  fr.src = "../replay.html?id=" + encodeURIComponent(b.round_id) + "&v=2.5.4" + (fx ? "&fixture=" + encodeURIComponent(fx) : "");
+  fr.src = "../replay.html?id=" + encodeURIComponent(b.round_id) + "&v=2.5.5" + (fx ? "&fixture=" + encodeURIComponent(fx) : "");
   box.append(fr);
   cap.append(box);
   const fit = () => { fr.style.transform = "scale(" + (box.clientWidth / 1280) + ")"; };
@@ -586,6 +638,8 @@ function typeInto(text, t) {
 function hostbetStep() {
   const f = frame, s = f.show, hb = s.hostbet, now = serverNow(), tl = hostbetTimeline(f, now), cap = $("caption");
   const game = (hb.game_name || "").toUpperCase();
+  const emo = hostEmotion(hb, tl);
+  emoPose = emotionPose(emo, f.id + ":" + (tl.i ?? tl.phase) + ":" + emo);
   if (tl.phase === "title") {
     if (hbKey !== "title") {
       titleCard(s.title, hbIntro("title"), "LUZBET TV · ВЕДУЩИЙ ИГРАЕТ НА СВОИ");
@@ -678,4 +732,83 @@ function hostbetStep() {
     startGag(gctx, now);
   }
   gagOrIdle(null, now);
+}
+
+// ── Викторина ───────────────────────────────────────────────────────────────
+// Вопрос и варианты — из кадра (без правильного ответа). Сколько ответили, правильный ответ и победители —
+// из settings.quiz, который сервер отдаёт на каждом опросе (setLive). Отвечают на сайте.
+let live = null, qzKey = "";
+export function setLive(settings) { live = settings || null; }
+const LETTERS = ["A", "B", "C", "D"];
+const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c);
+export function quizState(q, lv, now) {
+  const opens = Date.parse(q.opens_at), closes = Date.parse(q.closes_at);
+  const info = lv?.quiz && lv.quiz.id === q.id ? lv.quiz : null;
+  if (now < opens) return { phase: "title" };
+  if (now < closes) return { phase: "ask", left: Math.max(0, Math.ceil((closes - now) / 1000)), answers: info?.answers ?? null, t: (now - opens) / 1000 };
+  return { phase: "reveal", correct: info && Number.isInteger(info.correct) ? info.correct : null, right: info?.right ?? null,
+    answers: info?.answers ?? null, winners: Array.isArray(info?.winners) ? info.winners : null, t: (now - closes) / 1000 };
+}
+function quizBox(q, st) {
+  let el = $("quizBox");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "quizBox";
+    $("headline").after(el);
+  }
+  const opts = q.options.map((o, i) => {
+    const cls = st.phase === "reveal" && st.correct !== null ? (i === st.correct ? "ok" : "no") : "";
+    return `<div class="${cls}"><i>${LETTERS[i]}</i><span>${esc(o)}</span></div>`;
+  }).join("");
+  let foot;
+  if (st.phase === "ask") {
+    foot = `<b class="qz-timer">0:${String(st.left).padStart(2, "0")}</b><span>Отвечайте на сайте LuzBet · призы ${q.prizes.map((x) => money(x)).join(" / ")} ЛК</span>`
+      + (st.answers !== null ? `<em>Ответили: ${st.answers}</em>` : "");
+  } else if (st.winners && st.winners.length) {
+    const who = (w) => (office && w.name ? esc(String(w.name).slice(0, 40)) : "Игрок");
+    foot = `<span class="qz-win">${st.winners.map((w) => `${w.place}. ${who(w)} <b>+${money(w.reward)}</b>`).join(" · ")}</span>`;
+  } else if (st.winners) {
+    foot = "<span>Правильно не ответил никто — призы остаются в кассе</span>";
+  } else {
+    foot = "<span>Подводим итоги…</span>";
+  }
+  const html = `<div class="qz-opts">${opts}</div><div class="qz-foot">${foot}</div>`;
+  if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
+}
+const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function quizStep() {
+  const f = frame, s = f.show, q = s.quiz, now = serverNow(), st = quizState(q, live, now), cap = $("caption");
+  emoPose = emotionPose(st.phase === "ask" ? "think" : st.correct !== null ? "win" : null, f.id + st.phase);
+  if (st.phase === "title") {
+    if (qzKey !== "title") {
+      titleCard(s.title, s.intro, "LUZBET TV · ВИКТОРИНА · ПРИЗЫ " + q.prizes.map((x) => money(x)).join(" / ") + " ЛК");
+      cap.classList.add("gone");
+      qzKey = "title";
+    }
+    host("idle");
+    return;
+  }
+  hideTitle();
+  let text;
+  if (st.phase === "ask") text = "Внимание, вопрос! Отвечайте на сайте LuzBet.";
+  else if (st.correct === null) text = "Время вышло! Считаем ответы…";
+  else {
+    const r = st.right ?? 0;
+    text = "Правильный ответ — " + LETTERS[st.correct] + ": " + q.options[st.correct] + ". "
+      + (r ? "Угадали " + r + " " + plural(r, "человек", "человека", "человек") + " из " + (st.answers ?? r) + "." : "Никто не угадал. Касса довольна.");
+  }
+  const key = f.id + ":" + st.phase + ":" + (st.correct ?? "");
+  if (qzKey !== key) {
+    cap.classList.remove("gone", "fading");
+    $("nextchip")?.setAttribute("hidden", "");
+    $("kicker").textContent = "ВИКТОРИНА · " + (st.phase === "ask" ? "ОТВЕЧАЙТЕ НА САЙТЕ" : "ИТОГИ");
+    $("headline").textContent = q.question;
+    const sp = $("speech");
+    sp.dataset.full = sp.dataset.n = "";
+    fitCaption(text);
+    qzKey = key;
+  }
+  quizBox(q, st);
+  if (typeInto(text, st.t)) { host("talk"); return; }
+  host("idle");
 }

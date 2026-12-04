@@ -1,4 +1,4 @@
-// Плашка «нашёл пасхалку» на LuzBet TV: каждая находка из settings.egg_feed показывается один раз,
+// Плашка «нашёл пасхалку» (а также викторина и челлендж часа) на LuzBet TV: каждая находка из settings.egg_feed показывается один раз,
 // по очереди, на 8 секунд. Ждёт, пока на экране заставка или срочная новость.
 // Имя — только на офисном экране (как в Breaking News), на публичном — «Кто-то из игроков».
 const SHOW_MS = 8000, KEY = "tv-eggs-shown", MAX_BACKLOG = 5;
@@ -13,9 +13,13 @@ const money = (n) => Math.round(Number(n) || 0).toLocaleString("ru-RU");
 
 export function eggLine(e, isOffice) {
   const who = isOffice && e.name ? String(e.name).slice(0, 40) : "Кто-то из игроков";
+  const sum = "+" + money(e.reward) + " ЛК";
+  if (e.kind === "quiz") return { icon: "🧠", text: `Викторина: ${who} — ${e.place || 1}-е место`, sum };
+  if (e.kind === "challenge") return { icon: "🎯", text: `Челлендж часа: ${e.title}` + (e.min_bet > 1 ? ` (ставка от ${money(e.min_bet)} ЛК)` : ""), sum };
+  if (e.kind === "challenge_win") return { icon: "🏆", text: `${who} выполнил челлендж «${e.title}»`, sum };
   return e.kind === "rare"
-    ? { icon: "✨", text: `${who}: редкость «${e.title}»`, sum: "+" + money(e.reward) + " ЛК" }
-    : { icon: "🥚", text: `${who} нашёл пасхалку «${e.title}»`, sum: "+" + money(e.reward) + " ЛК" };
+    ? { icon: "✨", text: `${who}: редкость «${e.title}»`, sum }
+    : { icon: "🥚", text: `${who} нашёл пасхалку «${e.title}»`, sum };
 }
 
 export function configureEggs(isOffice) { office = !!isOffice; }
@@ -59,7 +63,7 @@ function tick() {
   current = queue.shift();
   remember(current.id);
   const l = eggLine(current, office), b = el();
-  b.className = current.kind === "rare" ? "rare" : "";
+  b.className = ["rare", "quiz", "challenge", "challenge_win"].includes(current.kind) ? current.kind : "";
   b.querySelector(".eb-i").textContent = l.icon;
   b.querySelector(".eb-t").textContent = l.text;
   b.querySelector(".eb-s").textContent = l.sum;
