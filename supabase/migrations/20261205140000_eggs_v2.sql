@@ -30,6 +30,9 @@ begin
      or exists(select 1 from public.tv_host_state where user_id=p_user) then
     return jsonb_build_object('ok',false,'error','not_eligible');
   end if;
+  if p_egg='archeologist' and (select count(*) from public.egg_finds where user_id=p_user and egg_id<>'archeologist')<>25 then
+    return jsonb_build_object('ok',false,'error','incomplete_collection');
+  end if;
   -- Serializes concurrently presented discoveries for the same wallet.
   perform 1 from public.wallets where user_id=p_user for update;
   insert into public.egg_finds(user_id,egg_id,reward,round_id)
