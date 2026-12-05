@@ -34,10 +34,41 @@ export function recordRare(id) {
 export function eggsFound() { const ids = EGGS.map(([id]) => id); return read().filter((x) => ids.includes(x)); }
 
 let toast = () => {}, modal = null, setBalance = () => {};
+function coinShower() {
+  const box = document.createElement("div");
+  box.setAttribute("aria-hidden", "true");
+  Object.assign(box.style, { position:"fixed", inset:"0", pointerEvents:"none", zIndex:"9999", overflow:"hidden" });
+  document.body.append(box);
+  for (let i=0; i<18; i++) {
+    const coin = document.createElement("span");
+    coin.textContent = "🪙";
+    Object.assign(coin.style, { position:"absolute", top:"25%", left:(15+Math.random()*70)+"%", fontSize:(20+Math.random()*25)+"px" });
+    box.append(coin);
+    coin.animate([{transform:"translateY(-25px) rotate(0deg)",opacity:1},
+      {transform:"translateY(70vh) rotate(620deg)",opacity:0}],{duration:1400+Math.random()*1200,delay:i*40,fill:"forwards"});
+  }
+  setTimeout(()=>box.remove(),3500);
+}
+function backupProgress() {
+  if (document.getElementById("eggBackup")) return;
+  const panel=h("aside", { id:"eggBackup", role:"status", style:{
+    position:"fixed", left:"50%", top:"18%", transform:"translateX(-50%)",
+    zIndex:"9998", background:"#16191e", color:"#f2d89b", border:"1px solid #d5ab63",
+    padding:"24px", borderRadius:"12px", width:"min(430px,85vw)", textAlign:"center",
+    boxShadow:"0 20px 70px #000b" } },
+    h("b", {}, "Тише, идёт бэкап"),
+    h("div", { style:{height:"8px",marginTop:"16px",background:"#50535a",borderRadius:"8px",overflow:"hidden"} },
+      h("i", { style:{display:"block",height:"100%",width:"0%",background:"#f2d89b"} })));
+  document.body.append(panel);
+  const fill=panel.querySelector("i");
+  fill.animate([{width:"0%"},{width:"100%"}],{duration:4000,fill:"forwards"});
+  setTimeout(()=>panel.remove(),4700);
+}
 const SERVER_EGGS = new Set(["leet", "error404", "devil_dozen", "seed_luzbet", "night_backup"]);
 async function claimServer(id) {
   try {
     const r = await rpc("rpc_egg_check", { p_egg: id });
+    if (id === "night_backup" && r?.ok) backupProgress();
     if (r?.fresh) toast(`🥚 Пасхалка «${r.title}» — ${r.found} из ${r.total} · +${fmt(r.reward)} ЛК`, "ok");
     if (r?.balance != null) setBalance(r.balance);
     return r;
@@ -204,6 +235,7 @@ export function installEggs(toastFn, modalFn, setBalanceFn) {
     const strength = Math.sqrt((a.x||0)**2 + (a.y||0)**2 + (a.z||0)**2);
     if (strength > 26 && Date.now() - prev > 12000) {
       prev = Date.now();
+      coinShower();
       toast("🪙 Касса высыпала монеты. На баланс это не влияет.");
       void found("shake", "Отдел инвентаризации потрясён.");
     }
