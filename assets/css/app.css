@@ -1118,3 +1118,4 @@ body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-sp
 .hunt-ny-spots li { padding: 8px 10px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface-2); font-size: 14px; }
 .hunt-ny-spots li.got { color: var(--text-2); border-color: color-mix(in srgb, var(--win) 45%, transparent); }
 .hunt-ny-spots a { color: var(--text); text-decoration: none; display: block; }
+.funnyEvent .funny-note { display: block; margin-top: 6px; font-size: 12px; opacity: .75; }

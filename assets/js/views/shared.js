@@ -34,10 +34,11 @@ export function maybeFunnyEvent(game, net, rare = false) {
     h("div", { class: "inner" },
       h("div", { class: "emoji" }, emoji),
       h("div", { class: "eyebrow" }, net > 0 ? "Особое мнение комиссии" : "Служебная записка"),
-      h("p", {}, line)));
+      h("p", {}, line),
+      h("small", { class: "funny-note" }, "Шутка кассы, примерно раз в 25 раундов, без премии. Настоящие редкости — на странице «Пасхалки».")));
   el.addEventListener("click", () => el.remove());
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 4200);
+  setTimeout(() => el.remove(), 6000);
   const esc = ESCAPE_MAP[game];
   if (esc) looseObject(document.querySelector(esc.selector), esc);
 }
