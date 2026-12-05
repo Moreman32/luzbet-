@@ -3,6 +3,7 @@ import { h, clear, fmt, dt, toast, actionButton, sleep, reducedMotion } from "..
 import { meme } from "../memes.js?v=2.5.7";
 import { sha256hex, rouletteNumber, shuffle, blackjackReplay, roulettePayout, colorOf,
   diceReplay, minesPositions, minesPayout, crashPoint, plinkoReplay, horseReplay, slotsReplay, hlReplay } from "../fair.js?v=2.5.7";
+import { checkEgg } from "../eggs.js?v=2.5.7";
 import { cardLabel } from "./shared.js?v=2.5.7";
 
 // ---------- жаргон на человеческий: наводишь курсор/палец — получаешь перевод ----------
@@ -82,6 +83,7 @@ export async function mount(root, { app, sub, params }) {
         try {
           const r = await rpc("rpc_rotate_seed", { p_new_client_seed: clientInput.value.trim() || null });
           toast("Сид раскрыт. Теперь все его раунды можно проверить.", "ok");
+          await checkEgg("seed_luzbet");
           app.route();
           return r;
         } catch (e) { toast(e.message, "error"); }
