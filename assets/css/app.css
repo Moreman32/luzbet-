@@ -1095,3 +1095,21 @@ body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-sp
   #lbLive:not(.has-quiz) { right: 70px; max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { #lbLive { animation: none; } }
+
+/* Страница «Пасхалки» (views/eggs.js) */
+.hunt-progress { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); align-items: end; }
+.hunt-big { font-size: 26px; color: var(--text); }
+.hunt-bar { grid-column: 1 / -1; height: 10px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+.hunt-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-2)); border-radius: inherit; }
+.hunt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.hunt-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.hunt-item { padding: 12px 14px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface-2); display: grid; gap: 8px; }
+.hunt-item.got { border-color: color-mix(in srgb, var(--win) 55%, transparent); }
+.hunt-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.hunt-hint { margin: 0; color: var(--text-2); }
+.hunt-strong { margin: 0; padding: 8px 10px; border-left: 3px solid var(--gold); background: var(--surface-3); border-radius: var(--r-xs); color: var(--text); }
+.hunt-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+.hunt-leaders { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.hunt-leaders li { display: flex; justify-content: space-between; gap: 10px; }
+.hunt-note { text-align: center; font-size: 13px; }
+@media (max-width: 560px) { .hunt-progress { grid-template-columns: 1fr; } }

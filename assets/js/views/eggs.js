@@ -1,0 +1,80 @@
+// Страница «Пасхалки»: все секреты конторы с подсказками, премиями и статусом находок.
+// Подсказка видна сразу; прямой рецепт — по кнопке «Сильная подсказка», чтобы искать было интересно.
+import { rpc } from "../api.js?v=2.5.6";
+import { h, fmt } from "../ui.js?v=2.5.6";
+
+const HINTS = {
+  drop: ["Самый страшный сон DBA. Наберите его в любом текстовом поле сайта — сохранять не нужно.",
+    "Откройте «Профиль» и в поле имени напечатайте: DROP TABLE users. Имя не сохраняйте — пасхалка сработает при вводе."],
+  select: ["Касса — не база данных. Но что, если задать ей вопрос на её родном языке?",
+    "В любом текстовом поле (например, имя в «Профиле») напечатайте: SELECT * FROM wallets."],
+  logo: ["Логотип в шапке очень не любит, когда в него настойчиво стучат.",
+    "Кликните по логотипу «ЛУЗБЕТ» в левом верхнем углу 7 раз подряд, быстро — без пауз больше двух секунд."],
+  complaint: ["В конторе есть отдел, куда все ходят ругаться. Дверь в него спрятана за логотипом.",
+    "После 7 быстрых кликов по логотипу откроется форма жалобы. Выберите тему и нажмите «Подать жалобу»."],
+  buh: ["Главбух — геймер старой школы. Его код помнит каждый, кто держал в руках приставку в 90-х.",
+    "С клавиатуры компьютера (не в поле ввода) нажмите: ↑ ↑ ↓ ↓ ← → ← → B A. На телефоне не сработает."],
+};
+const RARE_GAME = {
+  rare_roulette: ["Рулетка", "roulette"], rare_crash: ["Крэш", "crash"], rare_bj: ["Блэкджек", "blackjack"],
+  rare_dice: ["Кубик", "dice"], rare_mines: ["Сапёр", "mines"], rare_slots: ["Бусинка", "slots"],
+  rare_plinko: ["Плинко", "plinko"], rare_hl: ["Больше / Меньше", "higher_lower"], rare_horse: ["Скачки", "horse"],
+};
+
+const who = (x) => x.finders ? `Нашли: ${x.finders}` + (x.first ? ` · первым — ${x.first}` : "") : "Ещё никто не нашёл — будьте первым";
+
+function eggCard(x) {
+  const [soft, strong] = HINTS[x.id] || ["Подсказка появится позже.", null];
+  const strongEl = h("p", { class: "hunt-strong", hidden: true }, strong || "");
+  const btn = strong && !x.mine ? h("button", { class: "btn ghost sm", type: "button", onclick: () => { strongEl.hidden = false; btn.remove(); } }, "Сильная подсказка") : null;
+  if (x.mine && strong) strongEl.hidden = false;
+  return h("li", { class: ["hunt-item", x.mine && "got"] },
+    h("div", { class: "hunt-top" },
+      h("b", {}, (x.mine ? "✅ " : "🥚 ") + x.title),
+      h("span", { class: ["badge", x.mine ? "ok" : "gold"] }, (x.mine ? "получено +" : "премия ") + fmt(x.reward) + " ЛК")),
+    h("p", { class: "hunt-hint" }, soft),
+    strongEl,
+    h("div", { class: "hunt-foot" }, h("span", { class: "muted" }, who(x)), btn));
+}
+
+function rareCard(x) {
+  const [game, route] = RARE_GAME[x.id] || ["Игра", "lobby"];
+  return h("li", { class: ["hunt-item", "hunt-rare", x.mine && "got"] },
+    h("div", { class: "hunt-top" },
+      h("b", {}, (x.mine ? "✅ " : "✨ ") + x.title),
+      h("span", { class: ["badge", x.mine ? "ok" : "gold"] }, (x.mine ? "+" : "") + fmt(x.reward) + " ЛК")),
+    h("div", { class: "hunt-foot" }, h("a", { href: "#/" + route }, "Играть: " + game), h("span", { class: "muted" }, who(x))));
+}
+
+export async function mount(root) {
+  const body = h("div", { class: "stack" }, h("p", { class: "muted" }, "Сверяемся с архивом…"));
+  root.append(h("div", { class: "container stack hunt" },
+    h("div", { class: "game-head" }, h("div", {},
+      h("div", { class: "eyebrow" }, "Охота за секретами конторы"), h("h1", {}, "Пасхалки"),
+      h("p", { class: "muted" }, "На сайте спрятаны секреты. За каждую находку контора сразу платит премию, а имя нашедшего показывают на LuzBet TV. Каждую пасхалку можно получить один раз."))),
+    body));
+  let j;
+  try { j = await rpc("rpc_egg_hunt"); } catch {
+    body.replaceChildren(h("p", { class: "muted" }, "Архив временно недоступен. Загляните позже."));
+    return;
+  }
+  const items = j.items || [], eggs = items.filter((x) => x.kind === "egg"), rare = items.filter((x) => x.kind === "rare");
+  const pct = j.pool ? Math.round((j.earned / j.pool) * 100) : 0;
+  body.replaceChildren(...[
+    h("div", { class: "card hunt-progress" },
+      h("div", {}, h("div", { class: "eyebrow" }, "Ваш прогресс"), h("b", { class: "num hunt-big" }, j.found + " из " + j.total)),
+      h("div", {}, h("div", { class: "eyebrow" }, "Заработано"), h("b", { class: "num hunt-big" }, fmt(j.earned) + " из " + fmt(j.pool) + " ЛК")),
+      h("div", { class: "hunt-bar", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-label": "Прогресс по премиям" },
+        h("i", { style: { width: pct + "%" } }))),
+    h("section", { class: "card stack" },
+      h("div", { class: "row between" }, h("h3", {}, "Секреты сайта"), h("b", { class: "num" }, eggs.filter((x) => x.mine).length + " из " + eggs.length)),
+      h("ul", { class: "hunt-list" }, eggs.map(eggCard))),
+    h("section", { class: "card stack" },
+      h("div", { class: "row between" }, h("h3", {}, "Редкости в играх"), h("b", { class: "num" }, rare.filter((x) => x.mine).length + " из " + rare.length)),
+      h("p", { class: "muted" }, "Случаются сами, примерно раз на 500 раундов, и решаются на сервере — подстроить нельзя. Ставка может быть любой. Секрет один: играйте во все девять игр."),
+      h("ul", { class: "hunt-list hunt-grid" }, rare.map(rareCard))),
+    (j.leaders || []).length ? h("section", { class: "card stack" },
+      h("h3", {}, "Лучшие охотники"),
+      h("ol", { class: "hunt-leaders" }, j.leaders.map((l) => h("li", {}, h("b", {}, l.name), h("span", { class: "muted num" }, l.n + " · +" + fmt(l.sum) + " ЛК"))))) : null,
+    h("p", { class: "muted hunt-note" }, "Говорят, контора прячет и другие секреты. Новые пасхалки появятся в этом списке, как только кто-нибудь проговорится.")].filter(Boolean));
+}
