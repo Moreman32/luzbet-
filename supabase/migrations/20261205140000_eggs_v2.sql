@@ -88,11 +88,11 @@ begin
       where r.user_id=me.id and r.game_slug='roulette' and r.status::text='finished'
         and exists (
           select 1 from jsonb_array_elements(
-            case when jsonb_typeof(to_jsonb(r.state)->'bets')='array'
-              then to_jsonb(r.state)->'bets' else '[]'::jsonb end) b
-          where lower(coalesce(b->>'type',b->>'kind',''))='straight'
+            case when jsonb_typeof(to_jsonb(r.state)->'lines')='array'
+              then to_jsonb(r.state)->'lines' else '[]'::jsonb end) b
+          where lower(coalesce(b->>'t',''))='straight'
             and (b->>'a') ~ '^[0-9]+$' and (b->>'a')::int=13
-            and (b->'numbers'='[13]'::jsonb or b->'nums'='[13]'::jsonb or b->'selection'='[13]'::jsonb)
+            and b->'n'='[13]'::jsonb
         )) into qualifies;
   elsif p_egg = 'night_backup' then
     qualifies := (now() at time zone 'Asia/Nicosia')::time >= time '03:00'
