@@ -1,7 +1,7 @@
 // Страница «Пасхалки»: все секреты конторы с подсказками, премиями и статусом находок.
 // Подсказка видна сразу; прямой рецепт — по кнопке «Сильная подсказка», чтобы искать было интересно.
-import { rpc } from "../api.js?v=2.5.6";
-import { h, fmt } from "../ui.js?v=2.5.6";
+import { rpc } from "../api.js?v=2.5.7";
+import { h, fmt } from "../ui.js?v=2.5.7";
 
 const HINTS = {
   drop: ["Самый страшный сон DBA. Наберите его в любом текстовом поле сайта — сохранять не нужно.",
@@ -20,6 +20,28 @@ const RARE_GAME = {
   rare_dice: ["Кубик", "dice"], rare_mines: ["Сапёр", "mines"], rare_slots: ["Бусинка", "slots"],
   rare_plinko: ["Плинко", "plinko"], rare_hl: ["Больше / Меньше", "higher_lower"], rare_horse: ["Скачки", "horse"],
 };
+
+// Мандарины: номер места = индекс страницы (как MAND_ROUTES в newyear.js).
+const MAND_PAGES = [["lobby", "Игры"], ["line", "Линия"], ["rating", "Рейтинг"], ["history", "История"], ["fairness", "Честность"], ["office", "Контора"],
+  ["profile", "Профиль"], ["roulette", "Рулетка"], ["blackjack", "Блэкджек"], ["slots", "Бусинка"], ["crash", "Крэш"], ["dice", "Кубик"]];
+
+function mandarinsCard(m) {
+  if (!m) return null;
+  const mine = new Set(m.mine || []), n = mine.size, done = n >= 12;
+  const nextPrize = (m.winners || []).length ? m.prize : m.first_prize;
+  return h("section", { class: "card stack hunt-ny" },
+    h("div", { class: "row between" }, h("h3", {}, "🍊 Мандарины"), h("b", { class: "num" }, n + " из 12")),
+    h("p", { class: "muted" }, done
+      ? "Вы собрали все 12 мандаринов — премия уже на счету."
+      : `12 мандаринов спрятаны по одному на страницах ниже. Ищите оранжевый мандарин у левого или правого края страницы — он появляется не при каждом заходе, загляните ещё раз. Склад принимает не чаще раза в 15 секунд. За полный комплект — ${fmt(nextPrize)} ЛК` + ((m.winners || []).length ? "." : " первому, остальным — " + fmt(m.prize) + " ЛК.")),
+    !m.season ? h("p", { class: "muted" }, "Сезон мандаринов сейчас закрыт.") : null,
+    h("ul", { class: "hunt-ny-spots" }, MAND_PAGES.map(([route, label], i) => mine.has(i)
+      ? h("li", { class: "got" }, "✅ " + label)
+      : h("li", {}, h("a", { href: "#/" + route }, "🍊 " + label)))),
+    (m.winners || []).length ? h("div", { class: "stack" }, h("b", {}, "Собрали все 12"),
+      h("ol", { class: "hunt-leaders" }, m.winners.map((w) => h("li", {}, h("b", {}, w.name), h("span", { class: "muted num" }, "+" + fmt(w.prize) + " ЛК"))))) : null,
+    (m.players || []).filter((p) => p.n < 12).length ? h("p", { class: "muted" }, "В процессе: " + m.players.filter((p) => p.n < 12).map((p) => `${p.name} — ${p.n}`).join(", ") + ".") : null);
+}
 
 const who = (x) => x.finders ? `Нашли: ${x.finders}` + (x.first ? ` · первым — ${x.first}` : "") : "Ещё никто не нашёл — будьте первым";
 
@@ -73,6 +95,7 @@ export async function mount(root) {
       h("div", { class: "row between" }, h("h3", {}, "Редкости в играх"), h("b", { class: "num" }, rare.filter((x) => x.mine).length + " из " + rare.length)),
       h("p", { class: "muted" }, "Случаются сами, примерно раз на 500 раундов, и решаются на сервере — подстроить нельзя. Ставка может быть любой. Секрет один: играйте во все девять игр."),
       h("ul", { class: "hunt-list hunt-grid" }, rare.map(rareCard))),
+    mandarinsCard(j.mandarins),
     (j.leaders || []).length ? h("section", { class: "card stack" },
       h("h3", {}, "Лучшие охотники"),
       h("ol", { class: "hunt-leaders" }, j.leaders.map((l) => h("li", {}, h("b", {}, l.name), h("span", { class: "muted num" }, l.n + " · +" + fmt(l.sum) + " ЛК"))))) : null,
