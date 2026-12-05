@@ -5,7 +5,7 @@ import { supportButton } from "./support.js?v=2.5.7";
 import { switcher, howTo, GAMES } from "./views/game-kit.js?v=2.5.7";
 import { avatarEl } from "./avatars.js?v=2.5.7";
 import { initAchievements, checkNow } from "./achievements.js?v=2.5.7";
-import { installEggs } from "./eggs.js?v=2.5.7";
+import { installEggs, checkEgg } from "./eggs.js?v=2.5.7";
 import { installLive } from "./live.js?v=2.5.7";
 import { decorateShell, nyActive, NY_TICKER, nyLoading, placeMandarin, showOrderOnce, syncMandarins } from "./newyear.js?v=2.5.7";
 import { sfx } from "./sound.js?v=2.5.7";
@@ -94,11 +94,25 @@ async function route() {
   if (!app.me) return renderLogin();
   const { view: rawView, sub, params } = parseHash();
   const view = ALIAS[rawView] || rawView;
-  const key = VIEWS[view] ? view : "lobby";
+  const key = VIEWS[view] ? view : "missing";
   if (key === "admin" && !["admin", "owner"].includes(app.me.role)) return app.go("lobby");
   const seq = ++routeSeq;
   if (app.cleanup) { try { app.cleanup(); } catch { /* ignore */ } app.cleanup = null; }
-  const main = shell(key);
+  const main = shell(key === "missing" ? "lobby" : key);
+  if (key === "missing") {
+    const index = h("button", { class: "btn ghost", onclick: async () => {
+      const { rpc } = await import("./api.js?v=2.5.7");
+      const r = await rpc("rpc_egg_found", { p_egg: "not_found" });
+      if (r?.fresh) toast(`🥚 Пасхалка «${r.title}» — ${r.found} из ${r.total} · +${fmt(r.reward)} ЛК`, "ok");
+      if (r?.balance != null) app.setBalance(r.balance);
+    } }, "индекса");
+    clear(main, h("div", { class: "container card stack" },
+      h("h1", {}, "404: строка не найдена, план запроса прилагается"),
+      h("p", {}, "EXPLAIN: Seq Scan → Missing Relation → поиск ", index, " → 0 rows."),
+      h("a", { href: "#/lobby" }, "Вернуться в реестр")));
+    return;
+  }
+  void checkEgg("night_backup");
   main.appendChild(h("div", { class: "container muted" }, nyLoading() || "Загрузка…"));
   try {
     const mod = await VIEWS[key]();
