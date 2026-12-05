@@ -14,6 +14,7 @@ const money = (n) => Math.round(Number(n) || 0).toLocaleString("ru-RU");
 export function eggLine(e, isOffice) {
   const who = isOffice && e.name ? String(e.name).slice(0, 40) : "Кто-то из игроков";
   const sum = "+" + money(e.reward) + " ЛК";
+  if (e.egg_id === "archeologist") return { icon: "🏆", text: `${who} — Главный археолог конторы!`, sum };
   if (e.kind === "quiz") return { icon: "🧠", text: `Викторина: ${who} — ${e.place || 1}-е место`, sum };
   if (e.kind === "challenge") return { icon: "🎯", text: `Челлендж часа: ${e.title}` + (e.min_bet > 1 ? ` (ставка от ${money(e.min_bet)} ЛК)` : ""), sum };
   if (e.kind === "challenge_win") return { icon: "🏆", text: `${who} выполнил челлендж «${e.title}»`, sum };
