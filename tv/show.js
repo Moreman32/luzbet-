@@ -157,6 +157,8 @@ export function tickerFor(f, settings, nowMs) {
   const chLine = ch?.title ? (ch.won ? "🏆 Челлендж часа «" + ch.title + "» выполнен" + (office && ch.winner ? ": " + String(ch.winner).slice(0, 40) : "") : "🎯 Челлендж часа: " + ch.title + " — +" + money(ch.reward) + " ЛК первому" + (ch.min_bet > 1 ? " (ставка от " + money(ch.min_bet) + " ЛК)" : "")) : null;
   const lines = (f?.show ? ["В эфире: " + f.show.title, ...TICKER_LINES.slice(0, 3)] : [next, ...TICKER_LINES]);
   if (chLine) lines.splice(1, 0, chLine);
+  if (settings?.egg_word && Math.floor((nowMs || Date.now()) / 30000) % 5 === 0)
+    lines.splice(1, 0, "Слово дня для внимательных: " + String(settings.egg_word).slice(0, 40));
   return lines.join("    •    ") + "    •    ";
 }
 
@@ -557,7 +559,7 @@ function gameReplay(cap, b, i) {
   fr.title = "Повтор раунда ведущего";
   fr.setAttribute("tabindex", "-1");
   const fx = location.hostname === "127.0.0.1" ? new URLSearchParams(location.search).get("replayFixture") : null; // локальная проверка
-  fr.src = "../replay.html?id=" + encodeURIComponent(b.round_id) + "&v=2.5.7" + (fx ? "&fixture=" + encodeURIComponent(fx) : "");
+  fr.src = "../replay.html?id=" + encodeURIComponent(b.round_id) + "&v=2.6.0" + (fx ? "&fixture=" + encodeURIComponent(fx) : "");
   box.append(fr);
   cap.append(box);
   const fit = () => { fr.style.transform = "scale(" + (box.clientWidth / 1280) + ")"; };
