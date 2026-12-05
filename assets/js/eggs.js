@@ -43,6 +43,14 @@ async function claimServer(id) {
   } catch { return null; }
 }
 export const checkEgg = (id) => SERVER_EGGS.has(id) ? claimServer(id) : Promise.resolve(null);
+export async function requestEggMotion() {
+  if (!("DeviceMotionEvent" in window)) return false;
+  if (typeof DeviceMotionEvent.requestPermission === "function") {
+    try { return await DeviceMotionEvent.requestPermission() === "granted"; }
+    catch { return false; }
+  }
+  return true;
+}
 export async function submitEggWord(word) {
   const r = await rpc("rpc_egg_word", { p_word: String(word).trim() });
   if (r?.fresh) toast(`🥚 Пасхалка «${r.title}» — ${r.found} из ${r.total} · +${fmt(r.reward)} ЛК`, "ok");
@@ -178,6 +186,16 @@ export function installEggs(toastFn, modalFn, setBalanceFn) {
   window.luzbet = Object.freeze({ confess: () => found("devtools", "📋 Признание зарегистрировано. Протокол распечатан и съеден.") });
   window.addEventListener("hashchange", () => { void checkEgg("night_backup"); });
   void checkEgg("night_backup");
+  // Finished-round facts and active seed are always verified by Postgres.
+  // Run occasionally only while the page is visible; never touch game settlement.
+  const scan = async () => {
+    if (document.hidden) return;
+    for (const id of ["leet", "error404", "devil_dozen", "seed_luzbet"]) {
+      await checkEgg(id);
+    }
+  };
+  void scan();
+  setInterval(scan, 120000);
   let prev = 0;
   window.addEventListener("devicemotion", (e) => {
     const a = e.accelerationIncludingGravity;
