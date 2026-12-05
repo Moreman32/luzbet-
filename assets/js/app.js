@@ -6,6 +6,7 @@ import { switcher, howTo, GAMES } from "./views/game-kit.js?v=2.5.7";
 import { avatarEl } from "./avatars.js?v=2.5.7";
 import { initAchievements, checkNow } from "./achievements.js?v=2.5.7";
 import { installEggs, checkEgg } from "./eggs.js?v=2.5.7";
+import { missingRoute } from "./egg-logic.mjs?v=2.5.7";
 import { installLive } from "./live.js?v=2.5.7";
 import { decorateShell, nyActive, NY_TICKER, nyLoading, placeMandarin, showOrderOnce, syncMandarins } from "./newyear.js?v=2.5.7";
 import { sfx } from "./sound.js?v=2.5.7";
@@ -88,7 +89,7 @@ function shell(active) {
     const r = await rpc("rpc_egg_found", { p_egg: "footer_dot" });
     if (r?.fresh) toast(`🥚 Пасхалка «${r.title}» — ${r.found} из ${r.total} · +${fmt(r.reward)} ЛК`, "ok");
     if (r?.balance != null) app.setBalance(r.balance);
-  } }, ".");
+  }, style: { background: "transparent", border: 0, color: "inherit", padding: 0, cursor: "default", font: "inherit" } }, ".");
   const footer = h("footer", { class: "container muted", style: { textAlign: "center", fontSize: "11px", padding: "20px" } }, "Все операции протоколируются", dot);
   clear(app.root, header, ticker, main, footer, h("nav", { class: "tabbar", "aria-label": "Меню" }, tabs), supportButton(app));
   try { decorateShell(header); } catch (e) { console.warn("ny", e); }
@@ -100,7 +101,7 @@ async function route() {
   if (!app.me) return renderLogin();
   const { view: rawView, sub, params } = parseHash();
   const view = ALIAS[rawView] || rawView;
-  const key = VIEWS[view] ? view : "missing";
+  const key = missingRoute(view,VIEWS) ? "missing" : view;
   if (key === "admin" && !["admin", "owner"].includes(app.me.role)) return app.go("lobby");
   const seq = ++routeSeq;
   if (app.cleanup) { try { app.cleanup(); } catch { /* ignore */ } app.cleanup = null; }
