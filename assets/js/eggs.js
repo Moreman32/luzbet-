@@ -3,10 +3,11 @@
 // 1) SQL в любом поле ввода; 2) семь кликов по логотипу → «Отдел жалоб»; 3) код Konami → «режим главбуха».
 import { h, fmt } from "./ui.js?v=2.5.7";
 import { rpc } from "./api.js?v=2.5.7";
+import { sudoNext, eggRank } from "./egg-logic.mjs?v=2.5.7";
 
 const KEY = "lb-eggs";
-export const sudoStep = (buffer, key) => (buffer + String(key).toLowerCase()).slice(-4);
-export const eggTitle = (n) => n >= 26 ? "Главный археолог конторы" : n >= 18 ? "Хранитель запасников" : n >= 10 ? "Старший смотритель архива" : n >= 5 ? "Младший раскопщик" : n >= 1 ? "Стажёр-археолог" : "Без допуска к раскопкам";
+export const sudoStep = (buffer, key) => sudoNext(buffer, key);
+export const eggTitle = eggRank;
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
 const save = (list) => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* приватный режим */ } };
 
