@@ -1,10 +1,13 @@
 // Пасхалки конторы. Каждая засчитывается на сервере один раз (rpc_egg_found) и приносит ЛК;
 // находки видны в профиле и на LuzBet TV. Локальный журнал — только кэш.
 // 1) SQL в любом поле ввода; 2) семь кликов по логотипу → «Отдел жалоб»; 3) код Konami → «режим главбуха».
-import { h, fmt } from "./ui.js?v=2.5.7";
-import { rpc } from "./api.js?v=2.5.7";
+import { h, fmt } from "./ui.js?v=2.6.0";
+import { rpc } from "./api.js?v=2.6.0";
+import { sudoNext, eggRank } from "./egg-logic.mjs?v=2.6.0";
 
 const KEY = "lb-eggs";
+export const sudoStep = (buffer, key) => sudoNext(buffer, key);
+export const eggTitle = eggRank;
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
 const save = (list) => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* приватный режим */ } };
 
@@ -31,6 +34,62 @@ export function recordRare(id) {
 export function eggsFound() { const ids = EGGS.map(([id]) => id); return read().filter((x) => ids.includes(x)); }
 
 let toast = () => {}, modal = null, setBalance = () => {};
+function coinShower() {
+  const box = document.createElement("div");
+  box.setAttribute("aria-hidden", "true");
+  Object.assign(box.style, { position:"fixed", inset:"0", pointerEvents:"none", zIndex:"9999", overflow:"hidden" });
+  document.body.append(box);
+  for (let i=0; i<18; i++) {
+    const coin = document.createElement("span");
+    coin.textContent = "🪙";
+    Object.assign(coin.style, { position:"absolute", top:"25%", left:(15+Math.random()*70)+"%", fontSize:(20+Math.random()*25)+"px" });
+    box.append(coin);
+    coin.animate([{transform:"translateY(-25px) rotate(0deg)",opacity:1},
+      {transform:"translateY(70vh) rotate(620deg)",opacity:0}],{duration:1400+Math.random()*1200,delay:i*40,fill:"forwards"});
+  }
+  setTimeout(()=>box.remove(),3500);
+}
+function backupProgress() {
+  if (document.getElementById("eggBackup")) return;
+  const panel=h("aside", { id:"eggBackup", role:"status", style:{
+    position:"fixed", left:"50%", top:"18%", transform:"translateX(-50%)",
+    zIndex:"9998", background:"#16191e", color:"#f2d89b", border:"1px solid #d5ab63",
+    padding:"24px", borderRadius:"12px", width:"min(430px,85vw)", textAlign:"center",
+    boxShadow:"0 20px 70px #000b" } },
+    h("b", {}, "Тише, идёт бэкап"),
+    h("div", { style:{height:"8px",marginTop:"16px",background:"#50535a",borderRadius:"8px",overflow:"hidden"} },
+      h("i", { style:{display:"block",height:"100%",width:"0%",background:"#f2d89b"} })));
+  document.body.append(panel);
+  const fill=panel.querySelector("i");
+  fill.animate([{width:"0%"},{width:"100%"}],{duration:4000,fill:"forwards"});
+  setTimeout(()=>panel.remove(),4700);
+}
+const SERVER_EGGS = new Set(["leet", "error404", "devil_dozen", "seed_luzbet", "night_backup"]);
+async function claimServer(id) {
+  try {
+    const r = await rpc("rpc_egg_check", { p_egg: id });
+    if (id === "night_backup" && r?.ok) backupProgress();
+    if (r?.fresh) toast(`🥚 Пасхалка «${r.title}» — ${r.found} из ${r.total} · +${fmt(r.reward)} ЛК`, "ok");
+    if (r?.balance != null) setBalance(r.balance);
+    return r;
+  } catch { return null; }
+}
+export const checkEgg = (id) => SERVER_EGGS.has(id) ? claimServer(id) : Promise.resolve(null);
+export async function requestEggMotion() {
+  if (!("DeviceMotionEvent" in window)) return false;
+  if (typeof DeviceMotionEvent.requestPermission === "function") {
+    try { return await DeviceMotionEvent.requestPermission() === "granted"; }
+    catch { return false; }
+  }
+  return true;
+}
+export async function submitEggWord(word) {
+  const r = await rpc("rpc_egg_word", { p_word: String(word).trim() });
+  if (r?.fresh) toast(`🥚 Пасхалка «${r.title}» — ${r.found} из ${r.total} · +${fmt(r.reward)} ЛК`, "ok");
+  if (r?.balance != null) setBalance(r.balance);
+  return r;
+}
+
 // Награда за находку: сервер засчитывает один раз и сам начисляет ЛК.
 async function claim(id) {
   try {
@@ -44,7 +103,7 @@ async function found(id, msg) {
   if (!list.includes(id)) save([...list, id]);
   const r = await claim(id);
   const egg = EGGS.find(([k]) => k === id);
-  toast(msg + (r?.fresh ? ` 🥚 Пасхалка «${egg[1]}» — ${r.found} из ${r.total}. Премия ${fmt(r.reward)} ЛК уже на счету!` : ""), "ok");
+  toast(msg + (r?.fresh ? ` 🥚 Пасхалка «${r.title || egg?.[1] || "секрет"}» — ${r.found} из ${r.total}. +${fmt(r.reward)} ЛК` : ""), "ok");
 }
 // Старые находки из этого браузера (до наград) — отправить на сервер один раз: их тоже оплачивают.
 async function syncOld() {
@@ -118,11 +177,19 @@ function complaintForm() {
 
 // ---------- 3. Konami → режим главбуха на 30 секунд ----------
 const KONAMI = ["arrowup", "arrowup", "arrowdown", "arrowdown", "arrowleft", "arrowright", "arrowleft", "arrowright", "b", "a"];
-let pos = 0, buhTimer = 0;
+let pos = 0, buhTimer = 0, sudoBuffer = "";
 function onKey(e) {
   const k = (e.key || "").toLowerCase();
   const t = e.target;
   if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) { pos = 0; return; }
+  if (k.length === 1 && /^[a-z]$/.test(k)) {
+    sudoBuffer = sudoStep(sudoBuffer, k);
+    if (sudoBuffer === "sudo") {
+      sudoBuffer = "";
+      toast("⛔ Пользователь не в sudoers. Инцидент будет зарегистрирован.");
+      void found("sudo", "Попытка повышения полномочий зафиксирована.");
+    }
+  } else sudoBuffer = "";
   pos = k === KONAMI[pos] ? pos + 1 : k === KONAMI[0] ? 1 : 0;
   if (pos === KONAMI.length) { pos = 0; buhMode(); }
 }
@@ -147,6 +214,32 @@ let installed = false;
 export function installEggs(toastFn, modalFn, setBalanceFn) {
   toast = toastFn; modal = modalFn; if (setBalanceFn) setBalance = setBalanceFn;
   void syncOld();
+  console.info("%c LUZBET / АРХИВ %c\\n Для признаний: luzbet.confess()", "font-weight:bold;font-size:18px", "font-size:13px");
+  window.luzbet = Object.freeze({ confess: () => found("devtools", "📋 Признание зарегистрировано. Протокол распечатан и съеден.") });
+  window.addEventListener("hashchange", () => { void checkEgg("night_backup"); });
+  void checkEgg("night_backup");
+  // Finished-round facts and active seed are always verified by Postgres.
+  // Run occasionally only while the page is visible; never touch game settlement.
+  const scan = async () => {
+    if (document.hidden) return;
+    for (const id of ["leet", "error404", "devil_dozen", "seed_luzbet"]) {
+      await checkEgg(id);
+    }
+  };
+  void scan();
+  setInterval(scan, 120000);
+  let prev = 0;
+  window.addEventListener("devicemotion", (e) => {
+    const a = e.accelerationIncludingGravity;
+    if (!a) return;
+    const strength = Math.sqrt((a.x||0)**2 + (a.y||0)**2 + (a.z||0)**2);
+    if (strength > 26 && Date.now() - prev > 12000) {
+      prev = Date.now();
+      coinShower();
+      toast("🪙 Касса высыпала монеты. На баланс это не влияет.");
+      void found("shake", "Отдел инвентаризации потрясён.");
+    }
+  });
   if (installed) return;
   installed = true;
   document.addEventListener("change", onInput, true);
@@ -158,14 +251,21 @@ export function installEggs(toastFn, modalFn, setBalanceFn) {
 // Журнал находок для профиля.
 // Журнал с сервера: что найдено и сколько заплатили; у ненайденных видна только премия.
 export function eggsCard() {
+  const word = h("input", { class: "input", placeholder: "Секретное слово", maxlength: 80, autocomplete: "off" });
+  const wordSubmit = h("button", { class: "btn sm", onclick: async () => {
+    try { const r = await submitEggWord(word.value); toast(r?.fresh ? "Слово принято." : "Слово проверено."); word.value = ""; }
+    catch (e) { toast(e.message || "Слово не принято", "error"); }
+  } }, "Проверить слово");
   const card = h("div", { class: "card stack egg-journal" }, h("h3", {}, "Журнал пасхалок"), h("p", { class: "muted" }, "Сверяемся с архивом…"));
   rpc("rpc_egg_journal").then((j) => {
     const items = j.items || [], eggs = items.filter((x) => x.kind === "egg"), rare = items.filter((x) => x.kind === "rare");
     const row = (x, icon) => x.title
-      ? h("li", { class: "got" }, h("b", {}, icon + " " + x.title), h("span", { class: "muted" }, "+" + fmt(x.reward) + " ЛК"))
-      : h("li", {}, h("b", {}, "❔ ???"), h("span", { class: "muted" }, "премия " + fmt(x.reward) + " ЛК"));
+      ? h("li", { class: "got" }, h("b", {}, icon + " " + x.title + (x.found_at ? " · " + new Date(x.found_at).toLocaleDateString("ru-RU") : "")), h("span", { class: "muted" }, "+" + fmt(x.reward) + " ЛК"))
+      : h("li", {}, h("b", {}, "❔ ???"), h("span", { class: "muted" }, (x.level || "секрет") + " · " + fmt(x.reward) + " ЛК"));
     card.replaceChildren(
       h("div", { class: "row between" }, h("h3", {}, "Журнал пасхалок"), h("b", { class: "num" }, eggs.filter((x) => x.title).length + " из " + eggs.length)),
+      h("p", { class: "muted" }, `Найдено ${j.found} из ${j.total} · ${eggTitle(j.found)}`),
+      h("div", { class: "row" }, word, wordSubmit),
       h("p", { class: "muted egg-small" }, "Контора спрятала несколько секретов. За каждую находку — премия, а весь офис узнаёт о ней по телевизору."),
       h("a", { class: "btn sm block", href: "#/eggs" }, "🥚 Подсказки и все пасхалки"),
       h("ul", { class: "egg-list" }, eggs.map((x) => row(x, "🥚"))),

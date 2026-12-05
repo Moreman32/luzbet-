@@ -1,6 +1,7 @@
 // Плашка «нашёл пасхалку» (а также викторина и челлендж часа) на LuzBet TV: каждая находка из settings.egg_feed показывается один раз,
 // по очереди, на 8 секунд. Ждёт, пока на экране заставка или срочная новость.
 // Имя — только на офисном экране (как в Breaking News), на публичном — «Кто-то из игроков».
+import { canAdvanceBanner } from "../assets/js/egg-logic.mjs?v=2.6.0";
 const SHOW_MS = 8000, KEY = "tv-eggs-shown", MAX_BACKLOG = 5;
 let queue = [], current = null, until = 0, office = false, timer = 0;
 
@@ -14,6 +15,7 @@ const money = (n) => Math.round(Number(n) || 0).toLocaleString("ru-RU");
 export function eggLine(e, isOffice) {
   const who = isOffice && e.name ? String(e.name).slice(0, 40) : "Кто-то из игроков";
   const sum = "+" + money(e.reward) + " ЛК";
+  if (e.egg_id === "archeologist") return { icon: "🏆", text: `${who} — Главный археолог конторы!`, sum };
   if (e.kind === "quiz") return { icon: "🧠", text: `Викторина: ${who} — ${e.place || 1}-е место`, sum };
   if (e.kind === "challenge") return { icon: "🎯", text: `Челлендж часа: ${e.title}` + (e.min_bet > 1 ? ` (ставка от ${money(e.min_bet)} ЛК)` : ""), sum };
   if (e.kind === "challenge_win") return { icon: "🏆", text: `${who} выполнил челлендж «${e.title}»`, sum };
@@ -59,7 +61,7 @@ function tick() {
   if (current && now < until) { timer = setTimeout(tick, until - now); return; }
   if (current) { el().classList.remove("on"); current = null; }
   if (!queue.length) return;
-  if (busy()) { timer = setTimeout(tick, 2000); return; }
+  if (!canAdvanceBanner(current, busy())) { timer = setTimeout(tick, 2000); return; }
   current = queue.shift();
   remember(current.id);
   const l = eggLine(current, office), b = el();

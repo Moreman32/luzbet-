@@ -7,8 +7,9 @@ export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 export const dateLabel=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)?d.slice(8)+'.'+d.slice(5,7):'—';
 export const pageItems=(items,page,size=5)=>items.slice((page%Math.max(1,Math.ceil(items.length/size)))*size,(page%Math.max(1,Math.ceil(items.length/size))+1)*size);
 export function validSnapshot(d){return d?.ok===true&&d.version===2&&d.timezone==='Asia/Nicosia'&&Number.isFinite(Date.parse(d.generated_at))&&d.today&&Array.isArray(d.hourly)&&d.hourly.length===24&&Array.isArray(d.daily)&&d.daily.length===14&&d.games&&Array.isArray(d.editorial_events)}
-export function screenPlan(data,office){
- const groups=[[{kind:'overview'}],[],[],[],[{kind:'events'}]];
+export function screenPlan(data,office,eggs=[]){
+ const groups=[[{kind:'overview'}],[],[],[],[{kind:'events'}],[]];
+ if(eggs.length)for(let p=0;p<Math.ceil(eggs.length/5);p++)groups[5].push({kind:'archeologists',page:p});
  for(let p=0;p<Math.max(1,Math.ceil((data?.games?.today?.length||0)/5));p++)groups[1].push({kind:'games',page:p});
  if(office&&data?.participants)for(const period of ['today','all_time'])for(let p=0;p<Math.max(1,Math.ceil((data.participants[period]?.length||0)/5));p++)groups[2].push({kind:'participants',period,page:p});
  for(const period of ['week','month','all_time'])for(let p=0;p<Math.max(1,Math.ceil((data?.games?.[period]?.length||0)/5));p++)groups[3].push({kind:'history',period,page:p});
