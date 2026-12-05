@@ -559,7 +559,7 @@ function gameReplay(cap, b, i) {
   fr.title = "Повтор раунда ведущего";
   fr.setAttribute("tabindex", "-1");
   const fx = location.hostname === "127.0.0.1" ? new URLSearchParams(location.search).get("replayFixture") : null; // локальная проверка
-  fr.src = "../replay.html?id=" + encodeURIComponent(b.round_id) + "&v=2.5.7" + (fx ? "&fixture=" + encodeURIComponent(fx) : "");
+  fr.src = "../replay.html?id=" + encodeURIComponent(b.round_id) + "&v=2.6.0" + (fx ? "&fixture=" + encodeURIComponent(fx) : "");
   box.append(fr);
   cap.append(box);
   const fit = () => { fr.style.transform = "scale(" + (box.clientWidth / 1280) + ")"; };

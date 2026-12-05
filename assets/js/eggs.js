@@ -65,9 +65,20 @@ function backupProgress() {
   setTimeout(()=>panel.remove(),4700);
 }
 const SERVER_EGGS = new Set(["leet", "error404", "devil_dozen", "seed_luzbet", "night_backup"]);
+const claimed = new Set();
+// Ночной бэкап имеет смысл проверять только в окне 03:00–03:10 по Кипру — сервер всё равно перепроверит.
+function nicosiaNightWindow() {
+  try {
+    const [hh, mm] = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Nicosia", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()).split(":").map(Number);
+    return hh === 3 && mm < 10;
+  } catch { return true; }
+}
 async function claimServer(id) {
+  if (claimed.has(id)) return null;
+  if (id === "night_backup" && !nicosiaNightWindow()) return null;
   try {
     const r = await rpc("rpc_egg_check", { p_egg: id });
+    if (r?.ok) claimed.add(id);
     if (id === "night_backup" && r?.ok) backupProgress();
     if (r?.fresh) toast(`🥚 Пасхалка «${r.title}» — ${r.found} из ${r.total} · +${fmt(r.reward)} ЛК`, "ok");
     if (r?.balance != null) setBalance(r.balance);
@@ -220,8 +231,10 @@ export function installEggs(toastFn, modalFn, setBalanceFn) {
   void checkEgg("night_backup");
   // Finished-round facts and active seed are always verified by Postgres.
   // Run occasionally only while the page is visible; never touch game settlement.
+  // Уже найденные серверные пасхалки больше не проверяем.
+  rpc("rpc_egg_journal").then((j) => { for (const x of j?.items || []) if (x.id && SERVER_EGGS.has(x.id)) claimed.add(x.id); }).catch(() => {});
   const scan = async () => {
-    if (document.hidden) return;
+    if (document.hidden || claimed.size >= 4 && ["leet", "error404", "devil_dozen", "seed_luzbet"].every((id) => claimed.has(id))) return;
     for (const id of ["leet", "error404", "devil_dozen", "seed_luzbet"]) {
       await checkEgg(id);
     }
