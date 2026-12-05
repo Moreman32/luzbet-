@@ -1113,3 +1113,8 @@ body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-sp
 .hunt-leaders li { display: flex; justify-content: space-between; gap: 10px; }
 .hunt-note { text-align: center; font-size: 13px; }
 @media (max-width: 560px) { .hunt-progress { grid-template-columns: 1fr; } }
+.hunt-ny { border-color: color-mix(in srgb, #ff9a3c 45%, var(--line-2)); }
+.hunt-ny-spots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.hunt-ny-spots li { padding: 8px 10px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface-2); font-size: 14px; }
+.hunt-ny-spots li.got { color: var(--text-2); border-color: color-mix(in srgb, var(--win) 45%, transparent); }
+.hunt-ny-spots a { color: var(--text); text-decoration: none; display: block; }
