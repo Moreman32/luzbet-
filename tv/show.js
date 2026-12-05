@@ -157,6 +157,8 @@ export function tickerFor(f, settings, nowMs) {
   const chLine = ch?.title ? (ch.won ? "🏆 Челлендж часа «" + ch.title + "» выполнен" + (office && ch.winner ? ": " + String(ch.winner).slice(0, 40) : "") : "🎯 Челлендж часа: " + ch.title + " — +" + money(ch.reward) + " ЛК первому" + (ch.min_bet > 1 ? " (ставка от " + money(ch.min_bet) + " ЛК)" : "")) : null;
   const lines = (f?.show ? ["В эфире: " + f.show.title, ...TICKER_LINES.slice(0, 3)] : [next, ...TICKER_LINES]);
   if (chLine) lines.splice(1, 0, chLine);
+  if (settings?.egg_word && Math.floor((nowMs || Date.now()) / 30000) % 5 === 0)
+    lines.splice(1, 0, "Слово дня для внимательных: " + String(settings.egg_word).slice(0, 40));
   return lines.join("    •    ") + "    •    ";
 }
 
