@@ -1,7 +1,7 @@
-import { h, fmt, reducedMotion } from "../ui.js?v=2.5.7";
-import { meme } from "../memes.js?v=2.5.7";
-import { sfx } from "../sound.js?v=2.5.7";
-import { maybeRare } from "../rare.js?v=2.5.7";
+import { h, fmt, reducedMotion } from "../ui.js?v=2.5.8";
+import { meme } from "../memes.js?v=2.5.8";
+import { sfx } from "../sound.js?v=2.5.8";
+import { maybeRare } from "../rare.js?v=2.5.8";
 
 const BIG_WIN_IMAGES = ["assets/img/big-win.png", "assets/img/big-win1.png", "assets/img/big-win2.png"];
 const GAME_EMOJI = { roulette: "🎡", bj: "🃏", dice: "🎲", mines: "💣", crash: "🚀", slots: "🎰", plinko: "🔵", horse: "🐎", hl: "🔮" };
@@ -34,10 +34,11 @@ export function maybeFunnyEvent(game, net, rare = false) {
     h("div", { class: "inner" },
       h("div", { class: "emoji" }, emoji),
       h("div", { class: "eyebrow" }, net > 0 ? "Особое мнение комиссии" : "Служебная записка"),
-      h("p", {}, line)));
+      h("p", {}, line),
+      h("small", { class: "funny-note" }, "Шутка кассы, примерно раз в 25 раундов, без премии. Настоящие редкости — на странице «Пасхалки».")));
   el.addEventListener("click", () => el.remove());
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 4200);
+  setTimeout(() => el.remove(), 6000);
   const esc = ESCAPE_MAP[game];
   if (esc) looseObject(document.querySelector(esc.selector), esc);
 }
