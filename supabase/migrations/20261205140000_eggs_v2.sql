@@ -276,7 +276,7 @@ end $$;
 -- Existing hunt page automatically enumerates the expanded catalogue.
 -- Count only eligible finders; preserve the existing mandarin integration.
 create or replace function public.rpc_egg_hunt()
-returns jsonb language plpgsql stable security definer set search_path to '' as $
+returns jsonb language plpgsql stable security definer set search_path to '' as $hunt$
 declare me public.profiles;
 begin
   me := private.caller();
@@ -306,7 +306,7 @@ begin
         and not exists(select 1 from public.tv_host_state h where h.user_id=f.user_id)
       group by p.id,p.display_name,p.username
       order by count(*) desc,min(f.found_at) limit 5) l));
-end $;
+end $hunt$;
 revoke all on function public.rpc_egg_hunt() from public,anon,service_role;
 grant execute on function public.rpc_egg_hunt() to authenticated;
 
