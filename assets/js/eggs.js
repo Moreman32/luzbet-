@@ -5,6 +5,8 @@ import { h, fmt } from "./ui.js?v=2.5.7";
 import { rpc } from "./api.js?v=2.5.7";
 
 const KEY = "lb-eggs";
+export const sudoStep = (buffer, key) => (buffer + String(key).toLowerCase()).slice(-4);
+export const eggTitle = (n) => n >= 26 ? "Главный археолог конторы" : n >= 18 ? "Хранитель запасников" : n >= 10 ? "Старший смотритель архива" : n >= 5 ? "Младший раскопщик" : n >= 1 ? "Стажёр-археолог" : "Без допуска к раскопкам";
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
 const save = (list) => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* приватный режим */ } };
 
@@ -31,6 +33,23 @@ export function recordRare(id) {
 export function eggsFound() { const ids = EGGS.map(([id]) => id); return read().filter((x) => ids.includes(x)); }
 
 let toast = () => {}, modal = null, setBalance = () => {};
+const SERVER_EGGS = new Set(["leet", "error404", "devil_dozen", "seed_luzbet", "night_backup"]);
+async function claimServer(id) {
+  try {
+    const r = await rpc("rpc_egg_check", { p_egg: id });
+    if (r?.fresh) toast(`🥚 Пасхалка «${r.title}» — ${r.found} из ${r.total} · +${fmt(r.reward)} ЛК`, "ok");
+    if (r?.balance != null) setBalance(r.balance);
+    return r;
+  } catch { return null; }
+}
+export const checkEgg = (id) => SERVER_EGGS.has(id) ? claimServer(id) : Promise.resolve(null);
+export async function submitEggWord(word) {
+  const r = await rpc("rpc_egg_word", { p_word: String(word).trim() });
+  if (r?.fresh) toast(`🥚 Пасхалка «${r.title}» — ${r.found} из ${r.total} · +${fmt(r.reward)} ЛК`, "ok");
+  if (r?.balance != null) setBalance(r.balance);
+  return r;
+}
+
 // Награда за находку: сервер засчитывает один раз и сам начисляет ЛК.
 async function claim(id) {
   try {
@@ -44,7 +63,7 @@ async function found(id, msg) {
   if (!list.includes(id)) save([...list, id]);
   const r = await claim(id);
   const egg = EGGS.find(([k]) => k === id);
-  toast(msg + (r?.fresh ? ` 🥚 Пасхалка «${egg[1]}» — ${r.found} из ${r.total}. Премия ${fmt(r.reward)} ЛК уже на счету!` : ""), "ok");
+  toast(msg + (r?.fresh ? ` 🥚 Пасхалка «${r.title || egg?.[1] || "секрет"}» — ${r.found} из ${r.total}. +${fmt(r.reward)} ЛК` : ""), "ok");
 }
 // Старые находки из этого браузера (до наград) — отправить на сервер один раз: их тоже оплачивают.
 async function syncOld() {
@@ -118,11 +137,19 @@ function complaintForm() {
 
 // ---------- 3. Konami → режим главбуха на 30 секунд ----------
 const KONAMI = ["arrowup", "arrowup", "arrowdown", "arrowdown", "arrowleft", "arrowright", "arrowleft", "arrowright", "b", "a"];
-let pos = 0, buhTimer = 0;
+let pos = 0, buhTimer = 0, sudoBuffer = "";
 function onKey(e) {
   const k = (e.key || "").toLowerCase();
   const t = e.target;
   if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement) { pos = 0; return; }
+  if (k.length === 1 && /^[a-z]$/.test(k)) {
+    sudoBuffer = sudoStep(sudoBuffer, k);
+    if (sudoBuffer === "sudo") {
+      sudoBuffer = "";
+      toast("⛔ Пользователь не в sudoers. Инцидент будет зарегистрирован.");
+      void found("sudo", "Попытка повышения полномочий зафиксирована.");
+    }
+  } else sudoBuffer = "";
   pos = k === KONAMI[pos] ? pos + 1 : k === KONAMI[0] ? 1 : 0;
   if (pos === KONAMI.length) { pos = 0; buhMode(); }
 }
@@ -147,6 +174,21 @@ let installed = false;
 export function installEggs(toastFn, modalFn, setBalanceFn) {
   toast = toastFn; modal = modalFn; if (setBalanceFn) setBalance = setBalanceFn;
   void syncOld();
+  console.info("%c LUZBET / АРХИВ %c\\n Для признаний: luzbet.confess()", "font-weight:bold;font-size:18px", "font-size:13px");
+  window.luzbet = Object.freeze({ confess: () => found("devtools", "📋 Признание зарегистрировано. Протокол распечатан и съеден.") });
+  window.addEventListener("hashchange", () => { void checkEgg("night_backup"); });
+  void checkEgg("night_backup");
+  let prev = 0;
+  window.addEventListener("devicemotion", (e) => {
+    const a = e.accelerationIncludingGravity;
+    if (!a) return;
+    const strength = Math.sqrt((a.x||0)**2 + (a.y||0)**2 + (a.z||0)**2);
+    if (strength > 26 && Date.now() - prev > 12000) {
+      prev = Date.now();
+      toast("🪙 Касса высыпала монеты. На баланс это не влияет.");
+      void found("shake", "Отдел инвентаризации потрясён.");
+    }
+  });
   if (installed) return;
   installed = true;
   document.addEventListener("change", onInput, true);
@@ -158,14 +200,21 @@ export function installEggs(toastFn, modalFn, setBalanceFn) {
 // Журнал находок для профиля.
 // Журнал с сервера: что найдено и сколько заплатили; у ненайденных видна только премия.
 export function eggsCard() {
+  const word = h("input", { class: "input", placeholder: "Секретное слово", maxlength: 80, autocomplete: "off" });
+  const wordSubmit = h("button", { class: "btn sm", onclick: async () => {
+    try { const r = await submitEggWord(word.value); toast(r?.fresh ? "Слово принято." : "Слово проверено."); word.value = ""; }
+    catch (e) { toast(e.message || "Слово не принято", "error"); }
+  } }, "Проверить слово");
   const card = h("div", { class: "card stack egg-journal" }, h("h3", {}, "Журнал пасхалок"), h("p", { class: "muted" }, "Сверяемся с архивом…"));
   rpc("rpc_egg_journal").then((j) => {
     const items = j.items || [], eggs = items.filter((x) => x.kind === "egg"), rare = items.filter((x) => x.kind === "rare");
     const row = (x, icon) => x.title
-      ? h("li", { class: "got" }, h("b", {}, icon + " " + x.title), h("span", { class: "muted" }, "+" + fmt(x.reward) + " ЛК"))
-      : h("li", {}, h("b", {}, "❔ ???"), h("span", { class: "muted" }, "премия " + fmt(x.reward) + " ЛК"));
+      ? h("li", { class: "got" }, h("b", {}, icon + " " + x.title + (x.found_at ? " · " + new Date(x.found_at).toLocaleDateString("ru-RU") : "")), h("span", { class: "muted" }, "+" + fmt(x.reward) + " ЛК"))
+      : h("li", {}, h("b", {}, "❔ ???"), h("span", { class: "muted" }, (x.level || "секрет") + " · " + fmt(x.reward) + " ЛК"));
     card.replaceChildren(
       h("div", { class: "row between" }, h("h3", {}, "Журнал пасхалок"), h("b", { class: "num" }, eggs.filter((x) => x.title).length + " из " + eggs.length)),
+      h("p", { class: "muted" }, `Найдено ${j.found} из ${j.total} · ${eggTitle(j.found)}`),
+      h("div", { class: "row" }, word, wordSubmit),
       h("p", { class: "muted egg-small" }, "Контора спрятала несколько секретов. За каждую находку — премия, а весь офис узнаёт о ней по телевизору."),
       h("a", { class: "btn sm block", href: "#/eggs" }, "🥚 Подсказки и все пасхалки"),
       h("ul", { class: "egg-list" }, eggs.map((x) => row(x, "🥚"))),
