@@ -1,7 +1,7 @@
 // «Сейчас в эфире LuzBet TV» на сайте: викторина (ответить кнопкой) и челлендж часа.
 // Опрос rpc_tv_live: раз в 10 секунд, во время открытой викторины — раз в 3 секунды; во вкладке в фоне — реже.
-import { rpc } from "./api.js?v=2.5.5";
-import { h, fmt } from "./ui.js?v=2.5.5";
+import { rpc } from "./api.js?v=2.5.6";
+import { h, fmt } from "./ui.js?v=2.5.6";
 
 const LETTERS = ["A", "B", "C", "D"];
 let lastSig = "", app = null, toast = () => {}, data = null, skew = 0, timer = 0, clock = 0, box = null, sending = false, hiddenQuiz = null;

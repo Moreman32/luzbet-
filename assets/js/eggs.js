@@ -1,8 +1,8 @@
 // Пасхалки конторы. Каждая засчитывается на сервере один раз (rpc_egg_found) и приносит ЛК;
 // находки видны в профиле и на LuzBet TV. Локальный журнал — только кэш.
 // 1) SQL в любом поле ввода; 2) семь кликов по логотипу → «Отдел жалоб»; 3) код Konami → «режим главбуха».
-import { h, fmt } from "./ui.js?v=2.5.5";
-import { rpc } from "./api.js?v=2.5.5";
+import { h, fmt } from "./ui.js?v=2.5.6";
+import { rpc } from "./api.js?v=2.5.6";
 
 const KEY = "lb-eggs";
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } };
@@ -166,7 +166,8 @@ export function eggsCard() {
       : h("li", {}, h("b", {}, "❔ ???"), h("span", { class: "muted" }, "премия " + fmt(x.reward) + " ЛК"));
     card.replaceChildren(
       h("div", { class: "row between" }, h("h3", {}, "Журнал пасхалок"), h("b", { class: "num" }, eggs.filter((x) => x.title).length + " из " + eggs.length)),
-      h("p", { class: "muted egg-small" }, "Контора спрятала несколько секретов. За каждую находку — премия, а весь офис узнаёт о ней по телевизору. Подсказки не выдаются, взятки не принимаются."),
+      h("p", { class: "muted egg-small" }, "Контора спрятала несколько секретов. За каждую находку — премия, а весь офис узнаёт о ней по телевизору."),
+      h("a", { class: "btn sm block", href: "#/eggs" }, "🥚 Подсказки и все пасхалки"),
       h("ul", { class: "egg-list" }, eggs.map((x) => row(x, "🥚"))),
       h("div", { class: "row between egg-rare-head" }, h("h3", {}, "Журнал редкостей"), h("b", { class: "num" }, rare.filter((x) => x.title).length + " из " + rare.length)),
       h("p", { class: "muted egg-small" }, "Событие случается примерно раз на 500 раундов и решается на сервере. Каждая первая редкость — премия 1 000 ЛК."),
