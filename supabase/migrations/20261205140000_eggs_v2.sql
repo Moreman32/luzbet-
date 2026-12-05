@@ -79,7 +79,7 @@ begin
   elsif p_egg = 'error404' then
     select exists(select 1 from public.casino_rounds where user_id=me.id and status::text='finished' and bet_total=404) into qualifies;
   elsif p_egg = 'seed_luzbet' then
-    select exists(select 1 from public.casino_rounds where user_id=me.id and client_seed='luzbet') into qualifies;
+    select exists(select 1 from public.fair_seeds where user_id=me.id and client_seed='luzbet') into qualifies;
   elsif p_egg = 'devil_dozen' then
     -- The straight line and stake must be on the SAME completed roulette round.
     -- State is checked server-side; never trust a client's claimed stake.
