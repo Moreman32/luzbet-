@@ -84,7 +84,13 @@ function shell(active) {
   const main = h("main", { class: "page", id: "main" });
   const tick = [...(nyActive() ? NY_TICKER : []), ...lines("office.ticker")].sort(() => Math.random() - 0.5).slice(0, 12);   // cosmetic order only
   const ticker = h("div", { class: "ticker", "aria-hidden": "true" }, h("div", { class: "ticker-track" }, [...tick, ...tick].map((t) => h("span", {}, t))));
-  clear(app.root, header, ticker, main, h("nav", { class: "tabbar", "aria-label": "Меню" }, tabs), supportButton(app));
+  const dot = h("button", { class: "footer-dot", title: "", onclick: async () => {
+    const r = await rpc("rpc_egg_found", { p_egg: "footer_dot" });
+    if (r?.fresh) toast(`🥚 Пасхалка «${r.title}» — ${r.found} из ${r.total} · +${fmt(r.reward)} ЛК`, "ok");
+    if (r?.balance != null) app.setBalance(r.balance);
+  } }, ".");
+  const footer = h("footer", { class: "container muted", style: { textAlign: "center", fontSize: "11px", padding: "20px" } }, "Все операции протоколируются", dot);
+  clear(app.root, header, ticker, main, footer, h("nav", { class: "tabbar", "aria-label": "Меню" }, tabs), supportButton(app));
   try { decorateShell(header); } catch (e) { console.warn("ny", e); }
   return main;
 }
