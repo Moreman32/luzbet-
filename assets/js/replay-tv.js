@@ -3,7 +3,7 @@
 // сервера и «нажимает кнопки» так же, как играл ведущий. Новых ставок не делается: все rpc/таблицы
 // отвечает этот модуль (api.js в режиме __lbReplay). Старт — по сообщению {type:"lb-replay-play"} от ТВ
 // или сразу с ?autoplay=1. По окончании родителю уходит {type:"lb-replay-done"}.
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=2.6.0";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=2.6.1";
 
 const P = new URLSearchParams(location.search);
 const ID = P.get("id");
@@ -217,7 +217,7 @@ async function main() {
   const app = { me, root, cleanup: null, balanceEl: null, setBalance(v) { if (v != null) me.balance = v; }, async refreshMe() { return me; }, go() {}, route() {} };
   const view = VIEWS[R.game];
   if (!view) { post("lb-replay-error", { error: "game" }); return; }
-  const mod = await import("./views/" + view + ".js?v=2.6.0");
+  const mod = await import("./views/" + view + ".js?v=2.6.1");
   const page = document.createElement("main");
   page.className = "page";
   root.replaceChildren(page);

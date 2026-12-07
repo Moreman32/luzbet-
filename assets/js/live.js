@@ -1,7 +1,7 @@
 // «Сейчас в эфире LuzBet TV» на сайте: викторина (ответить кнопкой) и челлендж часа.
 // Опрос rpc_tv_live: раз в 10 секунд, во время открытой викторины — раз в 3 секунды; во вкладке в фоне — реже.
-import { rpc } from "./api.js?v=2.6.0";
-import { h, fmt } from "./ui.js?v=2.6.0";
+import { rpc } from "./api.js?v=2.6.1";
+import { h, fmt } from "./ui.js?v=2.6.1";
 
 const LETTERS = ["A", "B", "C", "D"];
 let lastSig = "", app = null, toast = () => {}, data = null, skew = 0, timer = 0, clock = 0, box = null, sending = false, hiddenQuiz = null;
@@ -33,6 +33,13 @@ async function poll() {
 // Награды: тост и обновление баланса один раз.
 function notify() {
   const q = data?.quiz, c = data?.challenge;
+  // Призы за прошлые вопросы этой же викторины (сейчас уже идёт следующий).
+  for (const r of data?.rewards || []) {
+    if (told.has("q" + r.id)) continue;
+    told.add("q" + r.id);
+    toast(`🧠 Викторина: ${r.place}-е место — +${fmt(r.reward)} ЛК на счёт!`, "ok");
+    void app.refreshMe?.();
+  }
   if (q && q.my_reward > 0 && !told.has("q" + q.id)) {
     told.add("q" + q.id);
     toast(`🧠 Викторина: ${q.my_place}-е место — +${fmt(q.my_reward)} ЛК на счёт!`, "ok");

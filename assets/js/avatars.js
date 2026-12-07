@@ -1,6 +1,6 @@
 // Аватарки игроков: файлы лежат на самом сайте (assets/avatars/<логин>.webp), список — в index.json.
 // Нет фото — показываем инициалы, ничего не ломается.
-import { h } from "./ui.js?v=2.6.0";
+import { h } from "./ui.js?v=2.6.1";
 
 let map = null, loading = null;
 export function loadAvatars() {
