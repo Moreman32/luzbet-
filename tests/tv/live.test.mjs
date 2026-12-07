@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 
 globalThis.matchMedia = () => ({ matches: false });
 globalThis.fetch = async () => ({ ok: false, json: async () => ({}) });
-const { hostEmotion, emotionPose, quizState } = await import("../../tv/show.js");
+const { hostEmotion, emotionPose, quizState, currentQuiz } = await import("../../tv/show.js");
 const { eggLine } = await import("../../tv/eggs-banner.js");
 
 const hb = { rescued: 0, segment_net: -350, after: { balance: 600 },
@@ -46,4 +46,12 @@ test("плашки викторины и челленджа", () => {
   assert.equal(eggLine({ kind: "quiz", name: "Паша", place: 1, reward: 500 }, false).text, "Викторина: Кто-то из игроков — 1-е место");
   assert.equal(eggLine({ kind: "challenge", title: "Поймать ×20 в «Крэше»", min_bet: 20, reward: 500 }, true).text, "Челлендж часа: Поймать ×20 в «Крэше» (ставка от 20 ЛК)");
   assert.equal(eggLine({ kind: "challenge_win", name: "Катя", title: "Поймать ×20 в «Крэше»", reward: 500 }, true).icon, "🏆");
+});
+
+test("викторина из трёх вопросов: текущий — последний открывшийся", () => {
+  const qs = [0, 1, 2].map((i) => ({ id: "q" + i, opens_at: new Date(Date.UTC(2026, 11, 8, 8, 30, 3 + i * 57)).toISOString() }));
+  const s = { quiz: qs[0], quizzes: qs }, at = (sec) => Date.UTC(2026, 11, 8, 8, 30, sec);
+  assert.deepEqual([at(1), at(40), at(59), at(61), at(130)].map((t) => currentQuiz(s, t).q.id), ["q0", "q0", "q0", "q1", "q2"]);
+  assert.equal(currentQuiz(s, at(61)).n, 3);
+  assert.equal(currentQuiz({ quiz: qs[0] }, at(130)).q.id, "q0", "старый кадр с одним вопросом");
 });

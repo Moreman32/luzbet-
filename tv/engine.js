@@ -1,7 +1,7 @@
 import { nextReplay, showReplay, clearReplay, officeEnabled, replayAccess } from "./replay.js?v=4";
 import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen, setEggBoard } from "./dashboard.js?v=7";
 import { startBroadcast } from "./broadcast-client.js?v=7";
-import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive } from "./show.js?v=11";
+import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive } from "./show.js?v=12";
 import { configureEggs, feedEggs } from "./eggs-banner.js?v=2";
 import { officeRequested } from "./office-auth.js?v=6";
 import { setDashboardBroadcastPosition } from "./dashboard.js?v=7";
