@@ -1,8 +1,8 @@
 // Ачивки: выполнение проверяет база (rpc_achievements_check), награда в ЛК приходит один раз.
 // Сайт только просит «проверь меня» после раунда и при входе — подделать ачивку из браузера нельзя.
-import { rpc } from "./api.js?v=2.6.1";
-import { h, fmt } from "./ui.js?v=2.6.1";
-import { avatarEl } from "./avatars.js?v=2.6.1";
+import { rpc } from "./api.js?v=2.7.0";
+import { h, fmt } from "./ui.js?v=2.7.0";
+import { avatarWithFrame, nameplate } from "./cosmetics.js?v=2.7.0";
 
 let app = null, toast = () => {}, timer = 0, running = false, again = false, last = null;
 
@@ -59,8 +59,8 @@ export async function topBoard() {
   const medals = ["🥇", "🥈", "🥉"];
   return players.map((p, i) => h("div", { class: "rating-row" },
     h("div", { class: "rating-rank" }, p.n > 0 ? medals[i] || "#" + (i + 1) : "—"),
-    avatarEl(p.username, p.name, "md"),
-    h("div", { class: "rating-person" }, h("strong", {}, p.name),
+    avatarWithFrame(p, "md"),
+    h("div", { class: "rating-person" }, nameplate(p),
       h("span", { class: "muted ach-icons" }, (p.icons || []).join(" ") || "Наград пока нет. Отдел кадров ждёт.")),
     h("div", { class: "rating-stat" }, h("strong", { class: "num gold" }, p.n + " / " + r.total), h("small", {}, "ачивок")),
     h("div", { class: "rating-stat hide-mobile" }, h("strong", { class: "num" }, "+" + fmt(p.earned)), h("small", {}, "ЛК наградами"))));

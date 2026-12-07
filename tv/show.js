@@ -1,5 +1,7 @@
 // LuzBet TV — простой эфир: заставка шоу, печатная машинка, затухание, паузы, Breaking + повтор, гэги ведущего.
 // Время задаёт сервер (started_at/ends_at кадра); клиент только рисует.
+import { shopTickerLines } from "../assets/js/shop-logic.mjs?v=2.7.0";
+import { shopPerson } from "./shop.js?v=1";
 import { drawReplay } from "./show-replay.js?v=3";
 
 const $ = (id) => document.getElementById(id);
@@ -157,6 +159,7 @@ export function tickerFor(f, settings, nowMs) {
   const chLine = ch?.title ? (ch.won ? "🏆 Челлендж часа «" + ch.title + "» выполнен" + (office && ch.winner ? ": " + String(ch.winner).slice(0, 40) : "") : "🎯 Челлендж часа: " + ch.title + " — +" + money(ch.reward) + " ЛК первому" + (ch.min_bet > 1 ? " (ставка от " + money(ch.min_bet) + " ЛК)" : "")) : null;
   const lines = (f?.show ? ["В эфире: " + f.show.title, ...TICKER_LINES.slice(0, 3)] : [next, ...TICKER_LINES]);
   if (chLine) lines.splice(1, 0, chLine);
+  lines.splice(1, 0, ...shopTickerLines(settings?.ticker_custom, office));
   if (settings?.egg_word && Math.floor((nowMs || Date.now()) / 30000) % 5 === 0)
     lines.splice(1, 0, "Слово дня для внимательных: " + String(settings.egg_word).slice(0, 40));
   return lines.join("    •    ") + "    •    ";
@@ -203,8 +206,9 @@ export async function renderShow(f) {
   frame = f;
   const s = f.show, breaking = f.kind === "breaking";
   const pose = s.pose || "desk";
+  const studio = breaking ? "breaking" : /^[a-z-]+$/.test(s.studio || "") ? s.studio : studioFor(s.program);
   const ok = await Promise.all([
-    preload("assets/studios/" + (breaking ? "breaking" : studioFor(s.program)) + ".webp"),
+    preload("assets/studios/" + studio + ".webp"),
     preload(posePath(pose, "idle")),
     preload("assets/intros/" + s.intro + ".webp"),
     ...["talk", "talkWide", "blink"].map((k) => preload(posePath(pose, k))),
@@ -219,7 +223,7 @@ export async function renderShow(f) {
   document.body.classList.toggle("hostbet", !!s.hostbet);
   hbKey = "";
   $("screen").style.setProperty("--accent", ACCENTS[breaking ? "breaking" : s.program] || ACCENTS.news);
-  setSrc($("studio"), "assets/studios/" + (breaking ? "breaking" : studioFor(s.program)) + ".webp");
+  setSrc($("studio"), "assets/studios/" + studio + ".webp");
   setSrc($("host"), posePath(pose, "idle"));
   $("studio").hidden = $("host").hidden = false;
   $("channel").textContent = breaking ? "СРОЧНО" : s.title.toUpperCase();
@@ -229,6 +233,7 @@ export async function renderShow(f) {
   cap.classList.remove("fading", "gone");
   $("headline").textContent = headlineFor(f);
   personBadge(f);
+  shopCredits(s);
   $("headline").hidden = !!document.getElementById("showPerson");
   $("speech").textContent = "";
   $("kicker").textContent = "";
@@ -252,6 +257,9 @@ export async function renderShow(f) {
   gag = null;
   hideGag(false);
   nextGagAt = serverNow() + rand(35, 70) * 1000;
+  if (s.shoutout && gags.some((g) => g.id === "megaphone") && serverNow() - Date.parse(f.started_at) < 2800) {
+    startGag("shoutout", serverNow(), { payload: "megaphone", started_at: f.started_at });
+  }
   lastKey = "";
   if (!loop) loop = setInterval(step, 80);
   step();
@@ -300,6 +308,7 @@ export function stopShow() {
   document.getElementById("showPerson")?.remove();
   $("hbStats")?.remove();
   $("quizBox")?.remove();
+  $("shopCredits")?.remove();
   const cap = $("caption");
   if (cap) cap.classList.remove("fading", "gone", "compact");
   for (const id of ["speech", "headline"]) { const el = $(id); if (el) el.style.fontSize = ""; }
@@ -338,6 +347,19 @@ function personBadge(f) {
   el.append(ph, txt);
   $("caption").prepend(el);
 }
+function shopCredits(show) {
+  $("shopCredits")?.remove();
+  if (!office) return;
+  const credits = document.createElement("div");
+  credits.id = "shopCredits";
+  if (show.shoutout?.author && show.shoutout?.target) {
+    credits.append("От ", shopPerson(show.shoutout.author), " → ", shopPerson(show.shoutout.target));
+  } else if (show.shop_credits?.length) {
+    credits.append("По заказу: ");
+    for (const order of show.shop_credits) credits.append(shopPerson(order.author, { photo: false }));
+  } else return;
+  $("caption").append(credits);
+}
 function headlineFor(f) {
   const s = f.show;
   if (f.kind !== "breaking") return s.headline;
@@ -358,11 +380,13 @@ function step() {
   // Заставка
   if (tl.phase === "title") {
     if (lastKey !== "title") {
-      titleCard(s.title, s.intro, breaking ? "LUZBET TV · ЭКСТРЕННЫЙ ВЫПУСК" : "LUZBET TV ПРЕДСТАВЛЯЕТ");
+      const orderedBy = office ? (s.shop_credits || []).map((order) => order.author?.name).filter(Boolean) : [];
+      titleCard(s.title, s.intro, breaking ? "LUZBET TV · ЭКСТРЕННЫЙ ВЫПУСК"
+        : orderedBy.length ? "ПО ЗАКАЗУ: " + [...new Set(orderedBy)].join(" · ") : "LUZBET TV ПРЕДСТАВЛЯЕТ");
       cap.classList.add("gone");
     }
     lastKey = "title";
-    host("idle");
+    if (gag) playGag(now); else host("idle");
     return;
   }
   hideTitle();
@@ -402,7 +426,7 @@ function step() {
       }
     }
     // Медленное затухание в конце части (у Breaking — нет, держится весь кадр).
-    if (!breaking && tl.len - tl.t <= FADE) cap.classList.add("fading");
+    if (!breaking && !s.shoutout && tl.len - tl.t <= FADE) cap.classList.add("fading");
     if (typing) host("talk");
     else gagOrIdle(breaking ? (s.win ? "win" : "loss") : "hold", now);
     return;
@@ -477,12 +501,18 @@ function lruPick(kind, list, idOf) {
 }
 const INTROS = ["finance", "luzbet-tv", "news", "times", "evening", "night", "awards", "court", "investigation", "science", "shopping", "sport", "weather", "breaking-news", "technical-break"];
 export const pickIntro = () => lruPick("intro", INTROS, (x) => x);
-function startGag(context, now) {
-  if (reduced) return;
+function startGag(context, now, order) {
+  if (reduced && !order) return;
   const list = gags.filter((g) => g.when.includes(context));
-  if (!list.length) return;
-  const g = lruPick("gag", list, (x) => x.id);
-  gag = { g, start: now };
+  const g = order ? gags.find((x) => x.id === order.payload) : list.length ? lruPick("gag", list, (x) => x.id) : null;
+  if (!g) return;
+  gag = { g, start: order ? Date.parse(order.started_at) : now, order: order?.id };
+  if (order && context === "order") {
+    const credit = document.createElement("div");
+    credit.id = "shopGagCredit";
+    credit.append("🎬 По заказу: ", shopPerson(order.author, { photo: false }));
+    $("screen").append(credit);
+  }
   nextGagAt = now + rand(45, 90) * 1000;
   let el = $("gag");
   if (!el) {
@@ -492,6 +522,7 @@ function startGag(context, now) {
     el.alt = "";
     $("host").after(el);
   }
+  el.classList.toggle("ordered", context === "order");
   setSrc(el, g.frames[0]);
   el.hidden = false;
   requestAnimationFrame(() => el.classList.add("on"));
@@ -505,18 +536,38 @@ function playGag(now) {
     hideGag(true);
     return;
   }
-  if (g.frames.length > 1) {
+  if (!reduced && g.frames.length > 1) {
     const i = Math.floor(t * (g.fps || 8)) % g.frames.length;
     setSrc($("gag"), g.loop === false ? g.frames[Math.min(g.frames.length - 1, Math.floor(t * (g.fps || 8)))] : g.frames[i]);
   }
 }
 function hideGag(fade) {
+  $("shopGagCredit")?.remove();
   const el = $("gag");
   $("host")?.classList.remove("under");
   if (!el) return;
   el.classList.remove("on");
   if (!fade) el.hidden = true;
   else setTimeout(() => !el.classList.contains("on") && (el.hidden = true), 450);
+}
+
+let orderAnimation = 0, lastOrder = null;
+export function syncShopGag(orders, now) {
+  const order = office && Array.isArray(orders) ? orders[0] : null;
+  if (!order?.id) {
+    cancelAnimationFrame(orderAnimation);
+    if (gag?.order) { gag = null; hideGag(false); }
+    return;
+  }
+  if (lastOrder === order.id || Date.parse(order.expires_at) <= now) return;
+  lastOrder = order.id;
+  startGag("order", now, order);
+  const advance = () => {
+    if (gag?.order !== order.id) return;
+    playGag(serverNow());
+    if (gag?.order === order.id) orderAnimation = requestAnimationFrame(advance);
+  };
+  if (gag?.order) orderAnimation = requestAnimationFrame(advance);
 }
 
 // ── «Ставка ведущего»: 5 ставок в одной игре, ~5 минут ─────────────────────
@@ -767,7 +818,7 @@ function quizBox(q, st) {
     foot = `<b class="qz-timer">0:${String(st.left).padStart(2, "0")}</b><span>Отвечайте на сайте LuzBet · призы ${q.prizes.map((x) => money(x)).join(" / ")} ЛК</span>`
       + (st.answers !== null ? `<em>Ответили: ${st.answers}</em>` : "");
   } else if (st.winners && st.winners.length) {
-    const who = (w) => (office && w.name ? esc(String(w.name).slice(0, 40)) : "Игрок");
+    const who = (w) => office && w.author ? shopPerson(w.author).outerHTML : office && w.name ? esc(String(w.name).slice(0, 40)) : "Игрок";
     foot = `<span class="qz-win">${st.winners.map((w) => `${w.place}. ${who(w)} <b>+${money(w.reward)}</b>`).join(" · ")}</span>`;
   } else if (st.winners) {
     foot = "<span>Правильно не ответил никто — призы остаются в кассе</span>";
@@ -794,7 +845,7 @@ function quizStep() {
       cap.classList.add("gone");
       qzKey = "title";
     }
-    host("idle");
+    if (gag) playGag(now); else host("idle");
     return;
   }
   hideTitle();

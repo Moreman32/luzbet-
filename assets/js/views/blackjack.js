@@ -1,11 +1,11 @@
-import { rpc, sb, ApiError } from "../api.js?v=2.6.1";
-import { afterRound } from "../achievements.js?v=2.6.1";
-import { h, clear, fmt, signed, toast, store, newKey } from "../ui.js?v=2.6.1";
-import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.6.1";
-import { sfx } from "../sound.js?v=2.6.1";
-import { cardEl, bigWin, maybeFunnyEvent } from "./shared.js?v=2.6.1";
-import { fairBadge } from "./game-kit.js?v=2.6.1";
-import { nyCelebrate } from "../newyear.js?v=2.6.1";
+import { rpc, sb, ApiError } from "../api.js?v=2.7.0";
+import { afterRound } from "../achievements.js?v=2.7.0";
+import { h, clear, fmt, signed, toast, store, newKey } from "../ui.js?v=2.7.0";
+import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.7.0";
+import { sfx } from "../sound.js?v=2.7.0";
+import { cardEl, bigWin, maybeFunnyEvent } from "./shared.js?v=2.7.0";
+import { fairBadge } from "./game-kit.js?v=2.7.0";
+import { nyCelebrate } from "../newyear.js?v=2.7.0";
 
 const CHIPS = [1, 5, 25, 100, 500, 1000];
 const RESULT = { win: "Выигрыш", lose: "Проигрыш", push: "Ничья", bust: "Перебор", blackjack: "Блэкджек" };

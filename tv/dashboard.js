@@ -1,3 +1,4 @@
+import { shopPerson } from "./shop.js?v=1";
 import {gameInfo} from './games.js?v=2';
 import {tvAuth,officeRequested,SUPABASE_URL,SUPABASE_KEY,deviceToken,forgetDevice} from './office-auth.js?v=6';
 import {fmt,money,signed,sign,esc,dateLabel,pageItems,screenPlan,validSnapshot,barChart,financialChart} from './dashboard-model.js?v=4';
@@ -27,10 +28,12 @@ function archeologists(s) {
   return '<div class="db-section-note">Найдено N из 26 · учёт по серверу <span>Страница '+(s.page+1)+' / '+Math.max(1,Math.ceil(eggBoard.length/5))+'</span></div>'+
     panel('Отдел раскопок', !part.length?empty('Первые археологи ещё не прибыли'):
       '<div class="db-table db-people"><div class="db-row db-labels"><span>Участник</span><span>Находки</span><span>Звание</span><span>Награды, ЛК</span></div>'+
-      part.map((p,i)=>'<div class="db-row"><strong>'+esc(authorized?p.name:'Игрок '+(s.page*5+i+1))+'</strong><b>'+fmt(p.found)+' из 26</b><span>'+esc(p.title)+'</span><b>'+fmt(p.earned)+'</b></div>').join('')+'</div>');
+      part.map((p,i)=>'<div class="db-row"><strong>'+(authorized && p.author ? shopPerson(p.author).outerHTML : esc(authorized?p.name:'Игрок '+(s.page*5+i+1)))+'</strong><b>'+fmt(p.found)+' из 26</b><span>'+esc(p.title)+'</span><b>'+fmt(p.earned)+'</b></div>').join('')+'</div>');
 }
 export function setEggBoard(items) {
-  eggBoard=Array.isArray(items)?items.filter(p=>p && Number.isFinite(Number(p.found))).slice(0,200):[];
+  const next=Array.isArray(items)?items.filter(p=>p && Number.isFinite(Number(p.found))).slice(0,200):[];
+  if(JSON.stringify(next)===JSON.stringify(eggBoard))return;
+  eggBoard=next;
   lastMarkup='';
   if(!holder.hidden)render();
 }
