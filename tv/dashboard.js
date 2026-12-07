@@ -1,13 +1,13 @@
 import {gameInfo} from './games.js?v=2';
 import {tvAuth,officeRequested,SUPABASE_URL,SUPABASE_KEY,deviceToken,forgetDevice} from './office-auth.js?v=6';
-import {fmt,money,signed,sign,esc,dateLabel,pageItems,screenPlan,validSnapshot,barChart,financialChart} from './dashboard-model.js?v=3';
+import {fmt,money,signed,sign,esc,dateLabel,pageItems,screenPlan,validSnapshot,barChart,financialChart} from './dashboard-model.js?v=4';
 const holder=document.getElementById('dashboard'),endpoint=SUPABASE_URL+'/functions/v1/tv-stats-v2';
-let broadcastPage=null,broadcastPageSeconds=180;
+let broadcastPage=null,broadcastPageSeconds=180,eggBoard=[];
 let snapshot=null,publicSnapshot=null,authorized=false,expiresAt=0,requesting=false,failed=false,index=0,screenAt=Date.now(),plan=[],revision=0,lastMarkup='',lastScreenKey='',numberFrame=0;
 const calendar=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Nicosia',year:'numeric',month:'2-digit',day:'2-digit'});
 let currentDay=calendar.format(new Date());
 const time=v=>new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Nicosia',hour:'2-digit',minute:'2-digit'}).format(new Date(v));
-const names={overview:'Общая картина',games:'Игры за сегодня',participants:'Игроки',history:'Историческая аналитика',events:'События дня'};
+const names={overview:'Общая картина',games:'Игры за сегодня',participants:'Игроки',history:'Историческая аналитика',events:'События дня',archeologists:'Археологи'};
 const periods={today:'Сегодня',last_24h:'Последние 24 часа',week:'Эта неделя',month:'Этот месяц',all_time:'Всё время'};
 const panel=(title,body,cls='')=>`<section class="db-panel ${cls}"><h3>${title}</h3>${body}</section>`;
 const empty=(text='За сегодня завершённых раундов пока нет')=>`<div class="db-empty"><span>—</span><strong>${text}</strong><p>Бухгалтерия сохраняет подозрительное спокойствие.</p></div>`;
@@ -22,6 +22,18 @@ function avatar(p){const initials=String(p.name||'Участник').trim().spli
 function participants(s){const items=snapshot.participants?.[s.period]||[];return `<div class="db-section-note">${periods[s.period]} · только участники с согласием на офисный эфир <span>Страница ${s.page+1} / ${Math.max(1,Math.ceil(items.length/5))}</span></div>`+panel('Совет директоров принимает отчёт',!items.length?empty('За выбранный период завершённых раундов нет'):`<div class="db-table db-people"><div class="db-row db-labels"><span>Участник</span><span>Раунды</span><span>Ставки, ЛК</span><span>Выплаты, ЛК</span><span>Итог, ЛК</span></div>${pageItems(items,s.page).map(p=>`<div class="db-row"><strong>${avatar(p)}<span style="font-size:${String(p.name||'').length>40?1.1:1.35}cqw">${esc(p.name||'Участник')}</span></strong><b>${fmt(p.rounds)}</b><span>${fmt(p.wagered)}</span><span>${fmt(p.paid)}</span><b class="${sign(p.player_net)}">${p.player_net>0?'+':''}${fmt(p.player_net)}</b></div>`).join('')}</div>`,'db-participants-panel')+`<p class="db-caption">Итог = выплаты − ставки. Виртуальные ЛК. Показаны только завершённые раунды.</p>`}
 function history(s){const p=snapshot[s.period],items=snapshot.games[s.period]||[];return `<div class="db-period-cards">${['week','month','all_time'].map(key=>`<div class="${key===s.period?'selected':''}"><span>${periods[key]}</span><b>${fmt(snapshot[key].rounds)} <small>раундов</small></b><p>${fmt(snapshot[key].active_players)} активных игроков</p></div>`).join('')}</div><div class="db-history-body">${panel('Активность за 14 дней',barChart(snapshot.daily,'rounds',x=>dateLabel(x.day))+`<p class="db-caption">Календарные дни Кипра · неделя начинается в понедельник</p>`)}${panel(`Популярность · ${periods[s.period]} <small>${s.page+1} / ${Math.max(1,Math.ceil(items.length/5))}</small>`,distribution(items,s.page))}</div><p class="db-caption db-limitation">${p.financial_complete?`Ставки: ${money(p.wagered)} · выплаты: ${money(p.paid)} · итог игроков: ${signed(p.player_net)}`:'Исторические суммы до 25.09.2026 не подтверждены. Показаны раунды и активность.'}</p>`}
 function events(){const e=snapshot.editorial_events||[];return `<div class="db-event-hero"><span>МИНИСТЕРСТВО ФИНАНСОВОГО НЕДОУМЕНИЯ</span><h2>${snapshot.today.rounds?'Факты на столе.\nБухгалтерия спокойна.':'Бюро статистики объявило минуту тишины'}</h2><p>${snapshot.today.rounds?'Подтверждённые данные текущего календарного дня.':'За сегодня завершённых раундов пока нет.'}</p></div><div class="db-event-cards">${kpi('Раундов завершено сегодня',fmt(snapshot.today.rounds),'Серверная статистика')}${kpi('Подтверждено Event Engine',fmt(e.filter(x=>x.kind==='round_completed').reduce((a,x)=>a+Number(x.count),0)),'События завершения раундов')}${kpi('Сводок активности',fmt(e.filter(x=>x.kind==='activity_digest').reduce((a,x)=>a+Number(x.count),0)),'Проверенные сводки редакции')}</div><p class="db-caption">События редакции — отдельные подтверждённые сообщения, их количество может отличаться от числа раундов.</p>`}
+function archeologists(s) {
+  const part=pageItems(eggBoard,s.page);
+  return '<div class="db-section-note">Найдено N из 26 · учёт по серверу <span>Страница '+(s.page+1)+' / '+Math.max(1,Math.ceil(eggBoard.length/5))+'</span></div>'+
+    panel('Отдел раскопок', !part.length?empty('Первые археологи ещё не прибыли'):
+      '<div class="db-table db-people"><div class="db-row db-labels"><span>Участник</span><span>Находки</span><span>Звание</span><span>Награды, ЛК</span></div>'+
+      part.map((p,i)=>'<div class="db-row"><strong>'+esc(authorized?p.name:'Игрок '+(s.page*5+i+1))+'</strong><b>'+fmt(p.found)+' из 26</b><span>'+esc(p.title)+'</span><b>'+fmt(p.earned)+'</b></div>').join('')+'</div>');
+}
+export function setEggBoard(items) {
+  eggBoard=Array.isArray(items)?items.filter(p=>p && Number.isFinite(Number(p.found))).slice(0,200):[];
+  lastMarkup='';
+  if(!holder.hidden)render();
+}
 function stale(){return failed||snapshot?.stale||Date.now()-Date.parse(snapshot?.generated_at)>120000}
 function status(){const el=holder.querySelector('.db-status');if(el&&snapshot)el.innerHTML=`<span class="${stale()?'db-stale':''}">${stale()?'Данные устарели · восстанавливаем связь':'Данные актуальны'} · ${time(snapshot.generated_at)}</span><span>${authorized?'Авторизованный офисный эфир':'Обезличенный публичный эфир'} · Кипр · виртуальные ЛК</span>`}
 function animateNumbers(previous){
@@ -36,9 +48,9 @@ function animateNumbers(previous){
 }
 function render(){
  if(!snapshot){lastMarkup='';holder.innerHTML=`<div class="db-head"><strong>Бюро статистики</strong><span>LUZBET LIVE / 2.0</span></div>${empty('Статистика временно недоступна. Эфир продолжается.')}<div class="db-status">Повторное подключение каждые 60 секунд</div>`;return}
- plan=screenPlan(snapshot,authorized);if(broadcastPage!==null)index=broadcastPage;index%=plan.length;const s=plan[index];
+ plan=screenPlan(snapshot,authorized,eggBoard);if(broadcastPage!==null)index=broadcastPage;index%=plan.length;const s=plan[index];
  const title=s.kind==='participants'?`${periods[s.period]} · игроки`:names[s.kind];
- const markup=`<div class="db-head"><div><span class="db-eyebrow">LUZBET LIVE / АНАЛИТИКА 2.0</span><h2>${title}</h2></div><div class="db-head-right"><span>${new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Nicosia',day:'numeric',month:'long'}).format(new Date())}</span><small>${index+1} / ${plan.length} · ${broadcastPage!==null?broadcastPageSeconds:180} с на экран</small></div></div><div class="db-content db-${s.kind}">${({overview,games,participants,history,events}[s.kind])(s)}</div><div class="db-status"></div><div class="db-progress"><i></i></div>`;
+ const markup=`<div class="db-head"><div><span class="db-eyebrow">LUZBET LIVE / АНАЛИТИКА 2.0</span><h2>${title}</h2></div><div class="db-head-right"><span>${new Intl.DateTimeFormat('ru-RU',{timeZone:'Asia/Nicosia',day:'numeric',month:'long'}).format(new Date())}</span><small>${index+1} / ${plan.length} · ${broadcastPage!==null?broadcastPageSeconds:180} с на экран</small></div></div><div class="db-content db-${s.kind}">${({overview,games,participants,history,events,archeologists}[s.kind])(s)}</div><div class="db-status"></div><div class="db-progress"><i></i></div>`;
  if(markup===lastMarkup){status();return}
  if(numberFrame){cancelAnimationFrame(numberFrame);numberFrame=0}
  const screenKey=[s.kind,s.period,s.page].join(':');

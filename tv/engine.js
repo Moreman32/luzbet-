@@ -1,10 +1,10 @@
 import { nextReplay, showReplay, clearReplay, officeEnabled, replayAccess } from "./replay.js?v=4";
-import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen } from "./dashboard.js?v=6";
+import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen, setEggBoard } from "./dashboard.js?v=7";
 import { startBroadcast } from "./broadcast-client.js?v=7";
-import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive } from "./show.js?v=10";
+import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive } from "./show.js?v=11";
 import { configureEggs, feedEggs } from "./eggs-banner.js?v=2";
 import { officeRequested } from "./office-auth.js?v=6";
-import { setDashboardBroadcastPosition } from "./dashboard.js?v=6";
+import { setDashboardBroadcastPosition } from "./dashboard.js?v=7";
 import { ensureOfficeConnection, deviceToken } from "./office-auth.js?v=6";
 let lastKind = "",
   broadcastController = null,
@@ -448,6 +448,7 @@ async function renderBroadcast(f, data) {
   const token = ++transition;
   hostWidget(data?.settings?.host);
   setLive(data?.settings);
+  setEggBoard(data?.settings?.egg_board);
   $("screen").dataset.materialId = f.id;
   if ((f.kind === "news" || f.kind === "breaking") && f.show) {
     clearReplay();

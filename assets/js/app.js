@@ -1,35 +1,36 @@
-import { sb, rpc, login, logout, ApiError } from "./api.js?v=2.5.7";
-import { h, clear, icon, fmt, toast, modal, actionButton } from "./ui.js?v=2.5.7";
-import { meme, lines } from "./memes.js?v=2.5.7";
-import { supportButton } from "./support.js?v=2.5.7";
-import { switcher, howTo, GAMES } from "./views/game-kit.js?v=2.5.7";
-import { avatarEl } from "./avatars.js?v=2.5.7";
-import { initAchievements, checkNow } from "./achievements.js?v=2.5.7";
-import { installEggs } from "./eggs.js?v=2.5.7";
-import { installLive } from "./live.js?v=2.5.7";
-import { decorateShell, nyActive, NY_TICKER, nyLoading, placeMandarin, showOrderOnce, syncMandarins } from "./newyear.js?v=2.5.7";
-import { sfx } from "./sound.js?v=2.5.7";
+import { sb, rpc, login, logout, ApiError } from "./api.js?v=2.6.0";
+import { h, clear, icon, fmt, toast, modal, actionButton } from "./ui.js?v=2.6.0";
+import { meme, lines } from "./memes.js?v=2.6.0";
+import { supportButton } from "./support.js?v=2.6.0";
+import { switcher, howTo, GAMES } from "./views/game-kit.js?v=2.6.0";
+import { avatarEl } from "./avatars.js?v=2.6.0";
+import { initAchievements, checkNow } from "./achievements.js?v=2.6.0";
+import { installEggs, checkEgg } from "./eggs.js?v=2.6.0";
+import { missingRoute } from "./egg-logic.mjs?v=2.6.0";
+import { installLive } from "./live.js?v=2.6.0";
+import { decorateShell, nyActive, NY_TICKER, nyLoading, placeMandarin, showOrderOnce, syncMandarins } from "./newyear.js?v=2.6.0";
+import { sfx } from "./sound.js?v=2.6.0";
 if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash);
 
 const VIEWS = {
-  lobby: () => import("./views/lobby.js?v=2.5.7"),
-  roulette: () => import("./views/roulette.js?v=2.5.7"),
-  blackjack: () => import("./views/blackjack.js?v=2.5.7"),
-  slots: () => import("./views/slots.js?v=2.5.7"),
-  crash: () => import("./views/crash.js?v=2.5.7"),
-  dice: () => import("./views/dice.js?v=2.5.7"),
-  mines: () => import("./views/mines.js?v=2.5.7"),
-  higher_lower: () => import("./views/higher-lower.js?v=2.5.7"),
-  plinko: () => import("./views/plinko.js?v=2.5.7"),
-  horse: () => import("./views/horse.js?v=2.5.7"),
-  rating: () => import("./views/rating.js?v=2.5.7"),
-  line: () => import("./views/line.js?v=2.5.7"),
-  office: () => import("./views/office.js?v=2.5.7"),
-  history: () => import("./views/history.js?v=2.5.7"),
-  fairness: () => import("./views/fairness.js?v=2.5.7"),
-  profile: () => import("./views/profile.js?v=2.5.7"),
-  eggs: () => import("./views/eggs.js?v=2.5.7"),
-  admin: () => import("./views/admin.js?v=2.5.7"),
+  lobby: () => import("./views/lobby.js?v=2.6.0"),
+  roulette: () => import("./views/roulette.js?v=2.6.0"),
+  blackjack: () => import("./views/blackjack.js?v=2.6.0"),
+  slots: () => import("./views/slots.js?v=2.6.0"),
+  crash: () => import("./views/crash.js?v=2.6.0"),
+  dice: () => import("./views/dice.js?v=2.6.0"),
+  mines: () => import("./views/mines.js?v=2.6.0"),
+  higher_lower: () => import("./views/higher-lower.js?v=2.6.0"),
+  plinko: () => import("./views/plinko.js?v=2.6.0"),
+  horse: () => import("./views/horse.js?v=2.6.0"),
+  rating: () => import("./views/rating.js?v=2.6.0"),
+  line: () => import("./views/line.js?v=2.6.0"),
+  office: () => import("./views/office.js?v=2.6.0"),
+  history: () => import("./views/history.js?v=2.6.0"),
+  fairness: () => import("./views/fairness.js?v=2.6.0"),
+  profile: () => import("./views/profile.js?v=2.6.0"),
+  eggs: () => import("./views/eggs.js?v=2.6.0"),
+  admin: () => import("./views/admin.js?v=2.6.0"),
 };
 const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", businka: "slots", businka_slots: "slots" };
 const GAME_ROUTES = new Set(["roulette", "blackjack", "slots", "crash", "dice", "mines", "higher_lower", "plinko", "horse"]);
@@ -84,7 +85,13 @@ function shell(active) {
   const main = h("main", { class: "page", id: "main" });
   const tick = [...(nyActive() ? NY_TICKER : []), ...lines("office.ticker")].sort(() => Math.random() - 0.5).slice(0, 12);   // cosmetic order only
   const ticker = h("div", { class: "ticker", "aria-hidden": "true" }, h("div", { class: "ticker-track" }, [...tick, ...tick].map((t) => h("span", {}, t))));
-  clear(app.root, header, ticker, main, h("nav", { class: "tabbar", "aria-label": "Меню" }, tabs), supportButton(app));
+  const dot = h("button", { class: "footer-dot", title: "", onclick: async () => {
+    const r = await rpc("rpc_egg_found", { p_egg: "footer_dot" });
+    if (r?.fresh) toast(`🥚 Пасхалка «${r.title}» — ${r.found} из ${r.total} · +${fmt(r.reward)} ЛК`, "ok");
+    if (r?.balance != null) app.setBalance(r.balance);
+  }, style: { background: "transparent", border: 0, color: "inherit", padding: 0, cursor: "default", font: "inherit" } }, ".");
+  const footer = h("footer", { class: "container muted", style: { textAlign: "center", fontSize: "11px", padding: "20px" } }, "Все операции протоколируются", dot);
+  clear(app.root, header, ticker, main, footer, h("nav", { class: "tabbar", "aria-label": "Меню" }, tabs), supportButton(app));
   try { decorateShell(header); } catch (e) { console.warn("ny", e); }
   return main;
 }
@@ -94,11 +101,25 @@ async function route() {
   if (!app.me) return renderLogin();
   const { view: rawView, sub, params } = parseHash();
   const view = ALIAS[rawView] || rawView;
-  const key = VIEWS[view] ? view : "lobby";
+  const key = missingRoute(view,VIEWS) ? "missing" : view;
   if (key === "admin" && !["admin", "owner"].includes(app.me.role)) return app.go("lobby");
   const seq = ++routeSeq;
   if (app.cleanup) { try { app.cleanup(); } catch { /* ignore */ } app.cleanup = null; }
-  const main = shell(key);
+  const main = shell(key === "missing" ? "lobby" : key);
+  if (key === "missing") {
+    const index = h("button", { class: "btn ghost", onclick: async () => {
+      const { rpc } = await import("./api.js?v=2.6.0");
+      const r = await rpc("rpc_egg_found", { p_egg: "not_found" });
+      if (r?.fresh) toast(`🥚 Пасхалка «${r.title}» — ${r.found} из ${r.total} · +${fmt(r.reward)} ЛК`, "ok");
+      if (r?.balance != null) app.setBalance(r.balance);
+    } }, "индекса");
+    clear(main, h("div", { class: "container card stack" },
+      h("h1", {}, "404: строка не найдена, план запроса прилагается"),
+      h("p", {}, "EXPLAIN: Seq Scan → Missing Relation → поиск ", index, " → 0 rows."),
+      h("a", { href: "#/lobby" }, "Вернуться в реестр")));
+    return;
+  }
+  void checkEgg("night_backup");
   main.appendChild(h("div", { class: "container muted" }, nyLoading() || "Загрузка…"));
   try {
     const mod = await VIEWS[key]();
