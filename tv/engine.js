@@ -1,11 +1,11 @@
 import { loadShopAvatars, paintPortrait } from "./shop.js?v=1";
 import { nextReplay, showReplay, clearReplay, officeEnabled, replayAccess } from "./replay.js?v=4";
-import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen, setEggBoard } from "./dashboard.js?v=8";
+import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen, setEggBoard } from "./dashboard.js?v=9";
 import { startBroadcast } from "./broadcast-client.js?v=7";
-import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive, reactToChallenge, syncShopGag } from "./show.js?v=16";
-import { configureEggs, feedEggs } from "./eggs-banner.js?v=5";
+import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive, reactToChallenge, syncShopGag } from "./show.js?v=17";
+import { configureEggs, feedEggs } from "./eggs-banner.js?v=6";
 import { officeRequested } from "./office-auth.js?v=6";
-import { setDashboardBroadcastPosition } from "./dashboard.js?v=8";
+import { setDashboardBroadcastPosition } from "./dashboard.js?v=9";
 import { ensureOfficeConnection, deviceToken } from "./office-auth.js?v=6";
 let lastKind = "",
   broadcastController = null,

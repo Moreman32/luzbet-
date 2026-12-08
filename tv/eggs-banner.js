@@ -79,7 +79,7 @@ function tick() {
   const decoration = b.querySelector(".eb-player");
   decoration?.remove();
   if (office && current.author) {
-    const person = shopPerson(current.author);
+    const person = shopPerson(current.author, { title: true });
     person.classList.add("eb-player");
     person.querySelector(".tv-shop-name").firstChild?.remove();
     label.before(person);
