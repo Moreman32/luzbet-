@@ -55,3 +55,46 @@ test("викторина из трёх вопросов: текущий — по
   assert.equal(currentQuiz(s, at(61)).n, 3);
   assert.equal(currentQuiz({ quiz: qs[0] }, at(130)).q.id, "q0", "старый кадр с одним вопросом");
 });
+
+test("у каждого контекста есть запасной в исходном каталоге", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { GAG_FALLBACKS, gagCandidates, startGag } = await import("../../tv/show.js");
+  const catalog = JSON.parse(await readFile(new URL("../../tv/host.json", import.meta.url))).gags
+    .filter((g) => !g.from && !g.until);
+  const oldContexts = new Set(["hold", "gap", "win", "loss"]);
+  const oldGags = catalog.filter((g) => g.when.every((w) => oldContexts.has(w)));
+  const now = Date.parse("2026-07-14T12:00:00Z");
+  for (const [context, chain] of Object.entries(GAG_FALLBACKS)) {
+    assert.ok(oldGags.some((g) => g.when.includes(chain.at(-1))), context);
+    assert.ok(gagCandidates(oldGags, context, now).length > 0, context);
+    assert.deepEqual(gagCandidates([], context, now), [], context);
+  }
+  assert.equal(startGag("unused-context", now), false);
+  const loss = { id: "loss", when: ["loss"] }, bigloss = { id: "bigloss", when: ["bigloss"] };
+  assert.deepEqual(gagCandidates([loss, bigloss], "broke", now), [bigloss]);
+  assert.deepEqual(gagCandidates([loss], "broke", now), [loss]);
+});
+
+test("паузу выбирает кипрский час, пятница и доступный сезон", async () => {
+  const { gagContext, gagCandidates } = await import("../../tv/show.js");
+  const roll = (n) => () => n;
+  assert.equal(gagContext("gap", { hour: 9, random: roll(0.32) }), "morning");
+  assert.equal(gagContext("gap", { hour: 11, random: roll(0) }), "gap");
+  assert.equal(gagContext("gap", { hour: 18, random: roll(0.32) }), "evening");
+  assert.equal(gagContext("gap", { hour: 19, random: roll(0) }), "gap");
+  assert.equal(gagContext("gap", { wd: 5, random: roll(0.24) }), "friday");
+  assert.equal(gagContext("gap", { season: true, random: roll(0.25) }), "gap");
+  const winterFriday = { season: true, wd: 5, hour: 9 };
+  assert.deepEqual([0.24, 0.49, 0.82, 0.84].map((n) => gagContext("gap", { ...winterFriday, random: roll(n) })),
+    ["season", "friday", "morning", "gap"]);
+  const gap = { id: "gap", when: ["gap"] }, morning = { id: "morning", when: ["morning"] };
+  const santa = { id: "santa", when: ["season", "gap"], from: "12-01", until: "01-10" };
+  const catalog = [gap, morning, santa];
+  const pick = (date, id) => gagCandidates(catalog, "gap", Date.parse(date), id, roll(0));
+  assert.deepEqual(pick("2026-07-14T06:00:00Z"), [morning], "летнее время Кипра");
+  assert.deepEqual(pick("2026-11-30T22:00:00Z"), [santa], "на Кипре уже декабрь");
+  assert.deepEqual(pick("2027-01-10T21:59:00Z"), [santa]);
+  assert.deepEqual(pick("2027-01-10T22:00:00Z", "santa"), [gap]);
+  assert.deepEqual(pick("2027-01-10T21:59:00Z", "morning"), [morning], "заказ имеет приоритет");
+  assert.deepEqual(pick("2027-01-10T21:59:00Z", "missing"), [santa]);
+});

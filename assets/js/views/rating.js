@@ -1,17 +1,15 @@
-import { rpc } from "../api.js?v=2.6.1";
-import { h, fmt, signed } from "../ui.js?v=2.6.1";
-import { avatarEl } from "../avatars.js?v=2.6.1";
-import { topBoard } from "../achievements.js?v=2.6.1";
+import { rpc } from "../api.js?v=2.7.0";
+import { h, fmt, signed } from "../ui.js?v=2.7.0";
+import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.7.0";
+import { topBoard } from "../achievements.js?v=2.7.0";
 
 const medals = ["🥇","🥈","🥉"];
 function playerRow(p, i) {
   const rank = Number(p.balanceRank || i + 1);
   return h("div", { class: "rating-row" },
     h("div", { class: "rating-rank" }, medals[rank - 1] || "#" + rank),
-    avatarEl(p.username, p.displayName || p.username, "md"),
-    h("div", { class: "rating-person" },
-      h("strong", {}, p.displayName || p.username),
-      h("span", { class: "muted" }, p.title || "Квалифицированный инвестор в ЛК")),
+    avatarWithFrame(p, "md"),
+    h("div", { class: "rating-person" }, nameplate(p, p.title || "Квалифицированный инвестор в ЛК")),
     h("div", { class: "rating-stat" }, h("strong", { class: "num gold" }, fmt(p.balance)), h("small", {}, "ЛК на руках")),
     h("div", { class: "rating-stat hide-mobile" }, h("strong", { class: ["num", p.net > 0 ? "win" : p.net < 0 ? "loss" : ""] }, signed(p.net)), h("small", {}, "результат")),
     h("div", { class: "rating-stat hide-mobile" }, h("strong", { class: "num" }, fmt(p.wagered)), h("small", {}, "оборот"))
@@ -30,7 +28,7 @@ export async function mount(root) {
       const players = r.players || [];
       body.replaceChildren(...players.map((p,i) => h("div", { class: "rating-row" },
         h("div", { class: "rating-rank" }, medals[i] || "#" + (i+1)),
-        h("div", { class: "rating-person" }, h("strong", {}, (p.badge || "🥚") + " " + p.name), h("span", { class: "muted" }, p.title)),
+        avatarWithFrame(p.author || p), h("div", { class: "rating-person" }, nameplate(p.author || p, p.title)),
         h("div", { class: "rating-stat" }, h("strong", { class: "num gold" }, p.found + " из " + (r.total || 26)), h("small", {}, "находок")),
         h("div", { class: "rating-stat" }, h("strong", { class: "num" }, fmt(p.earned)), h("small", {}, "ЛК премий")))));
       note.textContent = "Архив не обсуждает, какие именно секреты раскрыты. При равенстве выше тот, кто закончил раньше.";

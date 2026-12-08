@@ -1,0 +1,852 @@
+{
+  "cover": {
+    "asset": "/assets/shop/cover.webp",
+    "source": "tools/shop/draw.py",
+    "prompt": "Склад конторы. Вымышленный кладовщик-бухгалтер за прилавком."
+  },
+  "items": [
+    {
+      "id": "frame-paper",
+      "kind": "frame",
+      "title": "Канцелярская",
+      "price": 300,
+      "description": "Лист в клетку, аккуратно прихваченный скрепкой.",
+      "asset": "/assets/shop/frame-paper.webp",
+      "sort": 1,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Канцелярская. Лист в клетку, аккуратно прихваченный скрепкой.",
+      "small": "/assets/shop/frame-paper-128.webp"
+    },
+    {
+      "id": "frame-tape",
+      "kind": "frame",
+      "title": "Изолента",
+      "price": 300,
+      "description": "Синяя изолента крест-накрест. Держится лучше временного решения.",
+      "asset": "/assets/shop/frame-tape.webp",
+      "sort": 2,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Изолента. Синяя изолента крест-накрест. Держится лучше временного решения.",
+      "small": "/assets/shop/frame-tape-128.webp"
+    },
+    {
+      "id": "frame-ledger",
+      "kind": "frame",
+      "title": "Бухгалтерская книга",
+      "price": 500,
+      "description": "Зелёная разлиновка и печать «ПРОВЕДЕНО».",
+      "asset": "/assets/shop/frame-ledger.webp",
+      "sort": 3,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Бухгалтерская книга. Зелёная разлиновка и печать «ПРОВЕДЕНО».",
+      "small": "/assets/shop/frame-ledger-128.webp"
+    },
+    {
+      "id": "frame-server",
+      "kind": "frame",
+      "title": "Серверная стойка",
+      "price": 800,
+      "description": "Светодиоды по кругу. Зелёный значит почти всё в порядке.",
+      "asset": "/assets/shop/frame-server.webp",
+      "sort": 4,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Серверная стойка. Светодиоды по кругу. Зелёный значит почти всё в порядке.",
+      "small": "/assets/shop/frame-server-128.webp"
+    },
+    {
+      "id": "frame-index",
+      "kind": "frame",
+      "title": "B-tree",
+      "price": 800,
+      "description": "Ветви индекса обнимают аватарку.",
+      "asset": "/assets/shop/frame-index.webp",
+      "sort": 5,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "B-tree. Ветви индекса обнимают аватарку.",
+      "small": "/assets/shop/frame-index-128.webp"
+    },
+    {
+      "id": "frame-neon",
+      "kind": "frame",
+      "title": "Неон казино",
+      "price": 1000,
+      "description": "Две светящиеся трубки, розовая и бирюзовая.",
+      "asset": "/assets/shop/frame-neon.webp",
+      "sort": 6,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Неон казино. Две светящиеся трубки, розовая и бирюзовая.",
+      "small": "/assets/shop/frame-neon-128.webp"
+    },
+    {
+      "id": "frame-roulette",
+      "kind": "frame",
+      "title": "Колесо рулетки",
+      "price": 1200,
+      "description": "Красные и чёрные сектора, зелёное зеро сверху.",
+      "asset": "/assets/shop/frame-roulette.webp",
+      "sort": 7,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Колесо рулетки. Красные и чёрные сектора, зелёное зеро сверху.",
+      "small": "/assets/shop/frame-roulette-128.webp"
+    },
+    {
+      "id": "frame-cards",
+      "kind": "frame",
+      "title": "Веер карт",
+      "price": 1200,
+      "description": "Четыре туза охраняют фотографию по углам.",
+      "asset": "/assets/shop/frame-cards.webp",
+      "sort": 8,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Веер карт. Четыре туза охраняют фотографию по углам.",
+      "small": "/assets/shop/frame-cards-128.webp"
+    },
+    {
+      "id": "frame-laurel",
+      "kind": "frame",
+      "title": "Лавры",
+      "price": 1500,
+      "description": "Золотые ветви за выслугу лет в запросах.",
+      "asset": "/assets/shop/frame-laurel.webp",
+      "sort": 9,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Лавры. Золотые ветви за выслугу лет в запросах.",
+      "small": "/assets/shop/frame-laurel-128.webp"
+    },
+    {
+      "id": "frame-gold",
+      "kind": "frame",
+      "title": "Золото конторы",
+      "price": 3000,
+      "description": "Массивный обод с гравировкой LUZBET.",
+      "asset": "/assets/shop/frame-gold.webp",
+      "sort": 10,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Золото конторы. Массивный обод с гравировкой LUZBET.",
+      "small": "/assets/shop/frame-gold-128.webp"
+    },
+    {
+      "id": "frame-diamond",
+      "kind": "frame",
+      "title": "Бриллиантовая",
+      "price": 5000,
+      "description": "Огранка, холодные блики и зависть бухгалтерии.",
+      "asset": "/assets/shop/frame-diamond.webp",
+      "sort": 11,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Бриллиантовая. Огранка, холодные блики и зависть бухгалтерии.",
+      "small": "/assets/shop/frame-diamond-128.webp"
+    },
+    {
+      "id": "frame-ny",
+      "kind": "frame",
+      "title": "Новогодняя",
+      "price": 700,
+      "description": "Гирлянда и мандарины по краю.",
+      "asset": "/assets/shop/frame-ny.webp",
+      "sort": 12,
+      "meta": {},
+      "available_until": "2027-01-11T00:00:00+02:00",
+      "source": "tools/shop/draw.py",
+      "prompt": "Новогодняя. Гирлянда и мандарины по краю.",
+      "small": "/assets/shop/frame-ny-128.webp"
+    },
+    {
+      "id": "badge-coffee",
+      "kind": "badge",
+      "title": "Кофеман",
+      "price": 200,
+      "description": "Коллекционный значок рядом с именем.",
+      "asset": "/assets/shop/badge-coffee.webp",
+      "sort": 13,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Кофеман. Коллекционный значок рядом с именем."
+    },
+    {
+      "id": "badge-duck",
+      "kind": "badge",
+      "title": "Уточка-дебаггер",
+      "price": 300,
+      "description": "Коллекционный значок рядом с именем.",
+      "asset": "/assets/shop/badge-duck.webp",
+      "sort": 14,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Уточка-дебаггер. Коллекционный значок рядом с именем."
+    },
+    {
+      "id": "badge-dba",
+      "kind": "badge",
+      "title": "DBA",
+      "price": 500,
+      "description": "Коллекционный значок рядом с именем.",
+      "asset": "/assets/shop/badge-dba.webp",
+      "sort": 15,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "DBA. Коллекционный значок рядом с именем."
+    },
+    {
+      "id": "badge-fire",
+      "kind": "badge",
+      "title": "На полной",
+      "price": 500,
+      "description": "Коллекционный значок рядом с именем.",
+      "asset": "/assets/shop/badge-fire.webp",
+      "sort": 16,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "На полной. Коллекционный значок рядом с именем."
+    },
+    {
+      "id": "badge-receipt",
+      "kind": "badge",
+      "title": "Должник",
+      "price": 300,
+      "description": "Коллекционный значок рядом с именем.",
+      "asset": "/assets/shop/badge-receipt.webp",
+      "sort": 17,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Должник. Коллекционный значок рядом с именем."
+    },
+    {
+      "id": "badge-target",
+      "kind": "badge",
+      "title": "Снайпер",
+      "price": 800,
+      "description": "Коллекционный значок рядом с именем.",
+      "asset": "/assets/shop/badge-target.webp",
+      "sort": 18,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Снайпер. Коллекционный значок рядом с именем."
+    },
+    {
+      "id": "badge-shield",
+      "kind": "badge",
+      "title": "Неуязвимый",
+      "price": 800,
+      "description": "Коллекционный значок рядом с именем.",
+      "asset": "/assets/shop/badge-shield.webp",
+      "sort": 19,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Неуязвимый. Коллекционный значок рядом с именем."
+    },
+    {
+      "id": "badge-turtle",
+      "kind": "badge",
+      "title": "Медленный запрос",
+      "price": 300,
+      "description": "Коллекционный значок рядом с именем.",
+      "asset": "/assets/shop/badge-turtle.webp",
+      "sort": 20,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Медленный запрос. Коллекционный значок рядом с именем."
+    },
+    {
+      "id": "badge-bolt",
+      "kind": "badge",
+      "title": "Индекс по всему",
+      "price": 700,
+      "description": "Коллекционный значок рядом с именем.",
+      "asset": "/assets/shop/badge-bolt.webp",
+      "sort": 21,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Индекс по всему. Коллекционный значок рядом с именем."
+    },
+    {
+      "id": "badge-hat",
+      "kind": "badge",
+      "title": "Аристократ",
+      "price": 1000,
+      "description": "Коллекционный значок рядом с именем.",
+      "asset": "/assets/shop/badge-hat.webp",
+      "sort": 22,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Аристократ. Коллекционный значок рядом с именем."
+    },
+    {
+      "id": "badge-brain",
+      "kind": "badge",
+      "title": "Эрудит",
+      "price": 700,
+      "description": "Коллекционный значок рядом с именем.",
+      "asset": "/assets/shop/badge-brain.webp",
+      "sort": 23,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Эрудит. Коллекционный значок рядом с именем."
+    },
+    {
+      "id": "badge-clover",
+      "kind": "badge",
+      "title": "Счастливчик",
+      "price": 1000,
+      "description": "Коллекционный значок рядом с именем.",
+      "asset": "/assets/shop/badge-clover.webp",
+      "sort": 24,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Счастливчик. Коллекционный значок рядом с именем."
+    },
+    {
+      "id": "badge-rocket",
+      "kind": "badge",
+      "title": "Прод",
+      "price": 600,
+      "description": "Коллекционный значок рядом с именем.",
+      "asset": "/assets/shop/badge-rocket.webp",
+      "sort": 25,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Прод. Коллекционный значок рядом с именем."
+    },
+    {
+      "id": "badge-sleep",
+      "kind": "badge",
+      "title": "Ночной бэкап",
+      "price": 400,
+      "description": "Коллекционный значок рядом с именем.",
+      "asset": "/assets/shop/badge-sleep.webp",
+      "sort": 26,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Ночной бэкап. Коллекционный значок рядом с именем."
+    },
+    {
+      "id": "badge-tree",
+      "kind": "badge",
+      "title": "Ёлка",
+      "price": 300,
+      "description": "Коллекционный значок рядом с именем.",
+      "asset": "/assets/shop/badge-tree.webp",
+      "sort": 27,
+      "meta": {},
+      "available_until": "2027-01-11T00:00:00+02:00",
+      "source": "tools/shop/draw.py",
+      "prompt": "Ёлка. Коллекционный значок рядом с именем."
+    },
+    {
+      "id": "badge-crown",
+      "kind": "badge",
+      "title": "Корона",
+      "price": 1500,
+      "description": "Коллекционный значок рядом с именем.",
+      "asset": "/assets/shop/badge-crown.webp",
+      "sort": 28,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Корона. Коллекционный значок рядом с именем."
+    },
+    {
+      "id": "title-debtor",
+      "kind": "title",
+      "title": "Почётный должник",
+      "price": 300,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 29,
+      "meta": {}
+    },
+    {
+      "id": "title-access",
+      "kind": "title",
+      "title": "Лицо с допуском",
+      "price": 400,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 30,
+      "meta": {}
+    },
+    {
+      "id": "title-backup",
+      "kind": "title",
+      "title": "Хранитель бэкапов",
+      "price": 600,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 31,
+      "meta": {}
+    },
+    {
+      "id": "title-indexes",
+      "kind": "title",
+      "title": "Повелитель индексов",
+      "price": 850,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 32,
+      "meta": {}
+    },
+    {
+      "id": "title-coffee",
+      "kind": "title",
+      "title": "Главный по кофе",
+      "price": 400,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 33,
+      "meta": {}
+    },
+    {
+      "id": "title-rollback",
+      "kind": "title",
+      "title": "Заслуженный ROLLBACK",
+      "price": 900,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 34,
+      "meta": {}
+    },
+    {
+      "id": "title-intern",
+      "kind": "title",
+      "title": "Стажёр навсегда",
+      "price": 300,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 35,
+      "meta": {}
+    },
+    {
+      "id": "title-dealer",
+      "kind": "title",
+      "title": "Гроза дилера",
+      "price": 750,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 36,
+      "meta": {}
+    },
+    {
+      "id": "title-martingale",
+      "kind": "title",
+      "title": "Мастер мартингейла",
+      "price": 700,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 37,
+      "meta": {}
+    },
+    {
+      "id": "title-1337",
+      "kind": "title",
+      "title": "Тот самый с 1337",
+      "price": 1337,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 38,
+      "meta": {}
+    },
+    {
+      "id": "title-friday",
+      "kind": "title",
+      "title": "Пятничный деплой",
+      "price": 600,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 39,
+      "meta": {}
+    },
+    {
+      "id": "title-replica",
+      "kind": "title",
+      "title": "Человек-реплика",
+      "price": 500,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 40,
+      "meta": {}
+    },
+    {
+      "id": "title-where",
+      "kind": "title",
+      "title": "Без WHERE",
+      "price": 800,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 41,
+      "meta": {}
+    },
+    {
+      "id": "title-complaints",
+      "kind": "title",
+      "title": "Отдел жалоб",
+      "price": 450,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 42,
+      "meta": {}
+    },
+    {
+      "id": "title-senior",
+      "kind": "title",
+      "title": "Сеньор-лудоман",
+      "price": 800,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 43,
+      "meta": {}
+    },
+    {
+      "id": "title-accountant",
+      "kind": "title",
+      "title": "Друг главбуха",
+      "price": 1100,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 44,
+      "meta": {}
+    },
+    {
+      "id": "title-roulette",
+      "kind": "title",
+      "title": "Ветеран рулетки",
+      "price": 1000,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 45,
+      "meta": {}
+    },
+    {
+      "id": "title-night",
+      "kind": "title",
+      "title": "Ночной смотритель",
+      "price": 650,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 46,
+      "meta": {}
+    },
+    {
+      "id": "title-quiz",
+      "kind": "title",
+      "title": "Победитель викторин",
+      "price": 1400,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 47,
+      "meta": {}
+    },
+    {
+      "id": "title-legend",
+      "kind": "title",
+      "title": "Легенда конторы",
+      "price": 2000,
+      "description": "Титул под вашим именем.",
+      "asset": null,
+      "sort": 48,
+      "meta": {}
+    },
+    {
+      "id": "background-servers",
+      "kind": "background",
+      "title": "Серверная",
+      "price": 1000,
+      "description": "Ряды стоек и холодные синие огни.",
+      "asset": "/assets/shop/background-servers.webp",
+      "sort": 49,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Серверная. Ряды стоек и холодные синие огни."
+    },
+    {
+      "id": "background-felt",
+      "kind": "background",
+      "title": "Казино-зал",
+      "price": 1200,
+      "description": "Изумрудное сукно, стежки и золотая разметка стола.",
+      "asset": "/assets/shop/background-felt.webp",
+      "sort": 50,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Казино-зал. Изумрудное сукно, стежки и золотая разметка стола."
+    },
+    {
+      "id": "background-archive",
+      "kind": "background",
+      "title": "Архив",
+      "price": 1500,
+      "description": "Высокие стеллажи с папками и тёплый свет ламп.",
+      "asset": "/assets/shop/background-archive.webp",
+      "sort": 51,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Архив. Высокие стеллажи с папками и тёплый свет ламп."
+    },
+    {
+      "id": "background-night",
+      "kind": "background",
+      "title": "Ночной офис",
+      "price": 1700,
+      "description": "Город за панорамными окнами.",
+      "asset": "/assets/shop/background-night.webp",
+      "sort": 52,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Ночной офис. Город за панорамными окнами."
+    },
+    {
+      "id": "background-space",
+      "kind": "background",
+      "title": "Космос мониторинга",
+      "price": 2400,
+      "description": "Созвездия мониторинга и орбиты графиков.",
+      "asset": "/assets/shop/background-space.webp",
+      "sort": 53,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Космос мониторинга. Созвездия мониторинга и орбиты графиков."
+    },
+    {
+      "id": "background-vault",
+      "kind": "background",
+      "title": "Золотой сейф",
+      "price": 3000,
+      "description": "Массивная дверь с золотым штурвалом.",
+      "asset": "/assets/shop/background-vault.webp",
+      "sort": 54,
+      "meta": {},
+      "source": "tools/shop/draw.py",
+      "prompt": "Золотой сейф. Массивная дверь с золотым штурвалом."
+    },
+    {
+      "id": "svc-shoutout",
+      "kind": "service",
+      "title": "Заказ в эфир",
+      "price": 500,
+      "description": "Привет коллеге в отдельном 25-секундном кадре.",
+      "asset": null,
+      "sort": 55,
+      "meta": {
+        "max_chars": 140
+      }
+    },
+    {
+      "id": "svc-ticker",
+      "kind": "service",
+      "title": "Своя строка",
+      "price": 200,
+      "description": "Строка в бегущей ленте на один эфирный час.",
+      "asset": null,
+      "sort": 56,
+      "meta": {
+        "max_chars": 80
+      }
+    },
+    {
+      "id": "svc-gag",
+      "kind": "service",
+      "title": "Гэг по заказу",
+      "price": 300,
+      "description": "Выберите гэг ведущего для ближайшей паузы.",
+      "asset": null,
+      "sort": 57,
+      "meta": {
+        "options": [
+          {
+            "id": "money-fan",
+            "label": "Веер"
+          },
+          {
+            "id": "spinner",
+            "label": "Спиннер"
+          },
+          {
+            "id": "cards-shuffle",
+            "label": "Тасует карты"
+          },
+          {
+            "id": "dice-throw",
+            "label": "Бросает кости"
+          },
+          {
+            "id": "chips-stack",
+            "label": "Башня фишек"
+          },
+          {
+            "id": "coffee-sip",
+            "label": "Глоток кофе"
+          },
+          {
+            "id": "watch-check",
+            "label": "Проверяет часы"
+          },
+          {
+            "id": "calculator-tears",
+            "label": "Слёзы над калькулятором"
+          },
+          {
+            "id": "tie-adjust",
+            "label": "Поправляет галстук"
+          },
+          {
+            "id": "yawn",
+            "label": "Зевает"
+          },
+          {
+            "id": "sunglasses-deal",
+            "label": "Очки дилера"
+          },
+          {
+            "id": "rubber-duck",
+            "label": "Уточка"
+          },
+          {
+            "id": "explain-scroll",
+            "label": "Длинный свиток"
+          },
+          {
+            "id": "prod-helmet",
+            "label": "Каска для прода"
+          },
+          {
+            "id": "party-popper-fail",
+            "label": "Хлопушка дала сбой"
+          },
+          {
+            "id": "magic-coin",
+            "label": "Фокус с монетой"
+          },
+          {
+            "id": "air-guitar",
+            "label": "Воздушная гитара"
+          },
+          {
+            "id": "disco-point",
+            "label": "Диско"
+          },
+          {
+            "id": "binoculars",
+            "label": "Бинокль"
+          },
+          {
+            "id": "glasses-over",
+            "label": "Взгляд поверх очков"
+          },
+          {
+            "id": "paper-plane",
+            "label": "Бумажный самолёт"
+          },
+          {
+            "id": "juggle-mandarins",
+            "label": "Жонглирует мандаринами"
+          }
+        ]
+      }
+    },
+    {
+      "id": "svc-studio",
+      "kind": "service",
+      "title": "Студия по заказу",
+      "price": 800,
+      "description": "Выберите декорации для следующего выпуска анекдотов.",
+      "asset": null,
+      "sort": 58,
+      "meta": {
+        "options": [
+          {
+            "id": "news",
+            "label": "Новости"
+          },
+          {
+            "id": "finance",
+            "label": "Финансы"
+          },
+          {
+            "id": "laboratory",
+            "label": "Лаборатория"
+          },
+          {
+            "id": "newspaper",
+            "label": "Редакция"
+          },
+          {
+            "id": "evening",
+            "label": "Вечерняя студия"
+          },
+          {
+            "id": "investigation",
+            "label": "Расследования"
+          },
+          {
+            "id": "weather",
+            "label": "Погода"
+          },
+          {
+            "id": "accounting",
+            "label": "Бухгалтерия"
+          },
+          {
+            "id": "night",
+            "label": "Ночная студия"
+          }
+        ]
+      }
+    },
+    {
+      "id": "svc-portrait",
+      "kind": "service",
+      "title": "Сотрудник часа",
+      "price": 400,
+      "description": "Ваш портрет на дашборде ТВ на 10 минут.",
+      "asset": null,
+      "sort": 59,
+      "meta": {}
+    },
+    {
+      "id": "svc-joke-topic",
+      "kind": "service",
+      "title": "Анекдот по заказу",
+      "price": 300,
+      "description": "Выберите тему следующего выпуска анекдотов.",
+      "asset": null,
+      "sort": 60,
+      "meta": {
+        "options": [
+          {
+            "id": "news",
+            "label": "Базы данных"
+          },
+          {
+            "id": "science",
+            "label": "Наука и дежурства"
+          },
+          {
+            "id": "investigation",
+            "label": "Расследования"
+          },
+          {
+            "id": "shopping",
+            "label": "Объявления"
+          },
+          {
+            "id": "evening",
+            "label": "Ночные истории"
+          },
+          {
+            "id": "finance",
+            "label": "Финансы"
+          }
+        ]
+      }
+    }
+  ]
+}

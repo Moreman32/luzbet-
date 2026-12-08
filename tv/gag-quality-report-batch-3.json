@@ -1,0 +1,250 @@
+{
+  "gags": [
+    {
+      "id": "facepalm-slow",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 57348,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "white-flag",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 70328,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "ctrl-z",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 69874,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "rain-cloud",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 74346,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "abacus",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 79248,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "crystal-ball",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 69408,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "piggy-bank-shake",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 65390,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "trophy-kiss",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 84864,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "confetti-cannon",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 96574,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "buzzer",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 73632,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "megaphone",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 69558,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "stopwatch",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 70748,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "santa-hat",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 71460,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "cash-register",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 100900,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "rollback-lever",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 80640,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "pawn-watch",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 64920,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "coin-flip-think",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 66484,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "alarm-clock",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 78304,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "tissue-offer",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 58726,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "drumroll",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 65222,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "empty-pockets",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 61458,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "victory-dance",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 53288,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "briefcase-pack",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 81872,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "tie-headband",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 77592,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "breaking-papers",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 90348,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "sign-iou",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 63416,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "whiteboard-math",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 57258,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    }
+  ],
+  "totalFrames": 162,
+  "totalWebpBytes": 10916208,
+  "generation": "Built-in image_gen; subsequent frames edit the key; no cats"
+}

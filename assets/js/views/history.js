@@ -1,7 +1,8 @@
-import { sb, rpc } from "../api.js?v=2.6.1";
-import { h, clear, fmt, signed, dt, drawer } from "../ui.js?v=2.6.1";
-import { meme } from "../memes.js?v=2.6.1";
-import { cardLabel } from "./shared.js?v=2.6.1";
+import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.7.0";
+import { sb, rpc } from "../api.js?v=2.7.0";
+import { h, clear, fmt, signed, dt, drawer } from "../ui.js?v=2.7.0";
+import { meme } from "../memes.js?v=2.7.0";
+import { cardLabel } from "./shared.js?v=2.7.0";
 
 const GAME = { roulette: "Рулетка", blackjack: "Блэкджек", dice: "Dice", higher_lower: "Больше / Меньше", mines: "Mines", crash: "Crash",
   plinko: "Plinko", horse: "Скачки", businka_slots: "Бусинка" };
@@ -31,7 +32,7 @@ function gamePick(cur, on) {
   return sel;
 }
 
-export async function mount(root) {
+export async function mount(root, { app } = {}) {
   let game = "all", period = "all", page = 0;
   const PAGE = 40;
   const statsEl = h("div", { class: "kpis" });
@@ -77,6 +78,7 @@ export async function mount(root) {
     h("div", { class: "game-head" }, h("div",{},h("div",{class:"eyebrow"},"Архив вещественных доказательств"),h("h1", {}, "История"),h("div",{class:"meme-sticker"},"УДАЛИТЬ ИСТОРИЮ ИЗ БУХГАЛТЕРИИ НЕЛЬЗЯ"))),
     h("div", { class: "row wrap" }, seg(PERIODS, period, (v) => { period = v; loadStats(); }), h("div", { class: "spacer" }),
       gamePick(game, (v) => { game = v; load(); })),
+    app?.me && h("div", { class: "row" }, avatarWithFrame(app.me, "sm"), nameplate(app.me)),
     statsEl,
     h("p", { class: "muted", style: { fontSize: "13px" } }, "Наблюдаемый RTP — это история, а не прогноз. Следующий раунд о ней ничего не знает."),
     h("div", { class: "card", style: { padding: 0 } }, h("div", { class: "table-wrap" }, h("table", { class: "table" },

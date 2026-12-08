@@ -7,7 +7,9 @@ from pathlib import Path
 from layered import ROOT, finalize
 
 def run(args):
-    subprocess.run([str(x) for x in args], check=True, stderr=subprocess.PIPE)
+    result = subprocess.run([str(x) for x in args], stderr=subprocess.PIPE)
+    if result.returncode:
+        raise RuntimeError(result.stderr.decode(errors='replace'))
 
 def build(batch=None, ids=None, frame_indices=None):
     catalog = json.loads((ROOT / 'gag-catalog.json').read_text())
@@ -49,7 +51,7 @@ def build(batch=None, ids=None, frame_indices=None):
             print(gag['id'], stem, output.stat().st_size, flush=True)
         preview = ROOT / 'assets/previews/gags' / (gag['id'] + '.gif')
         preview.parent.mkdir(parents=True, exist_ok=True)
-        if gag.get('batch') == 2:
+        if gag.get('batch', 1) >= 2:
             hold = '' if gag['loop'] else ',tpad=stop_mode=clone:stop_duration=2'
             run(['ffmpeg', '-y', '-v', 'error', '-loop', '1', '-framerate', gag['fps'],
                  '-i', ROOT / 'assets/studios/news.webp',

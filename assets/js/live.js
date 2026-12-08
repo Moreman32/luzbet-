@@ -1,7 +1,8 @@
+import { avatarWithFrame, nameplate } from "./cosmetics.js?v=2.7.0";
 // «Сейчас в эфире LuzBet TV» на сайте: викторина (ответить кнопкой) и челлендж часа.
 // Опрос rpc_tv_live: раз в 10 секунд, во время открытой викторины — раз в 3 секунды; во вкладке в фоне — реже.
-import { rpc } from "./api.js?v=2.6.1";
-import { h, fmt } from "./ui.js?v=2.6.1";
+import { rpc } from "./api.js?v=2.7.0";
+import { h, fmt } from "./ui.js?v=2.7.0";
 
 const LETTERS = ["A", "B", "C", "D"];
 let lastSig = "", app = null, toast = () => {}, data = null, skew = 0, timer = 0, clock = 0, box = null, sending = false, hiddenQuiz = null;
@@ -23,6 +24,7 @@ async function poll() {
   try {
     data = await rpc("rpc_tv_live");
     skew = Date.parse(data.server_time) - Date.now();
+    app.shopGifts(data.shop_gifts);
     notify();
     render();
   } catch { /* эфир — украшение, кассе не мешает */ }
@@ -90,7 +92,7 @@ function footText(q) {
   return q.my_reward > 0 ? `Верно! ${q.my_place}-е место — +${fmt(q.my_reward)} ЛК.` : "Верно, но трое оказались быстрее.";
 }
 
-function quizCard(q) {
+function quizCard(q, winners) {
   const closed = isClosed(q);
   const opts = q.options.map((o, i) => h("button", {
     class: ["lv-opt", q.my_choice === i && "mine", closed && q.correct === i && "ok", closed && q.correct !== null && q.my_choice === i && q.correct !== i && "bad"],
@@ -102,11 +104,15 @@ function quizCard(q) {
       h("button", { class: "lv-x", title: "Скрыть", "aria-label": "Скрыть викторину", onclick: () => { hiddenQuiz = q.id; render(); } }, "×")),
     h("p", { class: "lv-q" }, q.question),
     h("div", { class: "lv-opts" }, ...opts),
-    h("p", { class: "lv-foot" }, footText(q)));
+    h("p", { class: "lv-foot" }, footText(q)),
+    closed && winners?.length ? h("ol", { class: "lv-winners" }, winners.map((w) =>
+      h("li", { class: "row" }, w.author ? [avatarWithFrame(w.author, "sm"), nameplate(w.author)] : w.name,
+        h("span", { class: "gold" }, "+" + fmt(w.reward) + " ЛК")))) : null);
 }
 
 function challengeLine(c) {
-  if (c.won) return h("div", { class: ["lv-ch", "won"] }, c.mine ? `🏆 Вы выполнили челлендж часа: +${fmt(c.reward)} ЛК` : `🏆 Челлендж часа «${c.title}» уже выполнен${c.winner ? ": " + c.winner : ""}`);
+  if (c.won) return h("div", { class: ["lv-ch", "won"] }, c.mine ? `🏆 Вы выполнили челлендж часа: +${fmt(c.reward)} ЛК` : `🏆 Челлендж часа «${c.title}» уже выполнен`,
+    !c.mine && c.winner_person ? nameplate(c.winner_person) : !c.mine && c.winner ? " · " + c.winner : null);
   return h("div", { class: "lv-ch" }, h("b", {}, "🎯 Челлендж часа: "), c.title,
     h("span", {}, ` · +${fmt(c.reward)} ЛК первому` + (c.min_bet > 1 ? ` · ставка от ${fmt(c.min_bet)} ЛК` : "") + ` · ещё ${left(c.ends_at)}`));
 }
@@ -114,12 +120,12 @@ function challengeLine(c) {
 function render() {
   const q = data?.quiz && data.quiz.id !== hiddenQuiz ? data.quiz : null, c = data?.challenge;
   if (!q && !c) { box?.remove(); box = null; lastSig = ""; clearInterval(clock); clock = 0; return; }
-  const sig = JSON.stringify([q, c, sending, q && isClosed(q)]);
+  const sig = JSON.stringify([q, c, sending, q && isClosed(q), data?.quiz_winners]);
   if (box && sig === lastSig) return tick();
   lastSig = sig;
   if (!box) { box = h("aside", { id: "lbLive", "aria-live": "polite" }); document.body.append(box); }
   box.classList.toggle("has-quiz", !!q);
-  box.replaceChildren(...[q && quizCard(q), c && challengeLine(c)].filter(Boolean));
+  box.replaceChildren(...[q && quizCard(q, data?.quiz_winners), c && challengeLine(c)].filter(Boolean));
   // Таймер тикает каждую секунду между опросами: меняется только текст, кнопки не пересоздаются (не теряем клик).
   box.dataset.closed = q && isClosed(q) ? "1" : "";
   if (q && q.open && !clock) clock = setInterval(tick, 1000);

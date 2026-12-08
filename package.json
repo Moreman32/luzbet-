@@ -5,7 +5,7 @@
     "wrangler": "^4.104.0"
   },
   "scripts": {
-    "test": "node --test tests/eggs/*.test.mjs tests/ai-lab/*.test.mjs tests/editorial/*.test.mjs tests/humor/core.test.mjs tests/tv/*.test.mjs tests/universe/*.test.mjs tests/broadcast/model.test.mjs",
+    "test": "node --test tests/shop/*.test.mjs tests/eggs/*.test.mjs tests/ai-lab/*.test.mjs tests/editorial/*.test.mjs tests/humor/core.test.mjs tests/tv/*.test.mjs tests/universe/*.test.mjs tests/broadcast/model.test.mjs",
     "test:broadcast:db": "node --test tests/broadcast/database.test.mjs tests/broadcast/rollback.test.mjs",
     "test:broadcast:visual": "node tests/broadcast/visual.mjs",
     "test:broadcast:integration": "node tests/broadcast/integration.mjs",

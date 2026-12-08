@@ -1,6 +1,8 @@
 // LuzBet TV — простой эфир: заставка шоу, печатная машинка, затухание, паузы, Breaking + повтор, гэги ведущего.
 // Время задаёт сервер (started_at/ends_at кадра); клиент только рисует.
 import { drawReplay } from "./show-replay.js?v=3";
+import { shopTickerLines } from "../assets/js/shop-logic.mjs?v=2.7.0";
+import { shopPerson } from "./shop.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -32,8 +34,54 @@ const DEFAULT_GAGS = [
   { id: "facepalm", frames: ["assets/reactions/facepalm.webp"], seconds: 5, when: ["loss"] },
 ];
 
+// Порядок важен: ротация применяется только к первому доступному контексту.
+export const GAG_FALLBACKS = {
+  think: ["hold"], win: ["hold"], bigwin: ["win", "hold"],
+  loss: ["hold"], bigloss: ["loss", "hold"], broke: ["bigloss", "loss", "hold"],
+  rescue: ["loss", "hold"], quiz: ["hold"], challenge: ["hold"],
+  breaking: ["win", "hold"], order: ["hold"],
+  morning: ["gap"], evening: ["gap"], friday: ["gap"], season: ["gap"],
+};
+
+function inGagSeason(g, date) {
+  const { from, until } = g;
+  if (from && until && from > until) return date >= from || date <= until;
+  return (!from || date >= from) && (!until || date <= until);
+}
+
+export function gagContext(base, { hour, wd, season = false, random = Math.random } = {}) {
+  if (base !== "gap") return base;
+  let roll = random();
+  for (const [eligible, context, probability] of [
+    [season, "season", 1 / 4],
+    [wd === 5, "friday", 1 / 4],
+    [hour >= 9 && hour < 11, "morning", 1 / 3],
+    [hour >= 17 && hour < 19, "evening", 1 / 3],
+  ]) {
+    if (!eligible) continue;
+    if (roll < probability) return context;
+    roll -= probability;
+  }
+  return base;
+}
+
+export function gagCandidates(catalog, base, now, forcedId, random) {
+  if (!catalog.length) return [];
+  const local = nicosia(now);
+  const available = catalog.filter((g) => inGagSeason(g, local.date));
+  const forced = forcedId && available.find((g) => g.id === forcedId);
+  if (forced) return [forced];
+  const season = available.some((g) => g.when.includes("season") && (g.from || g.until));
+  const context = gagContext(base, { ...local, season, random });
+  for (const key of [context, ...(GAG_FALLBACKS[context] || [])]) {
+    const matches = available.filter((g) => g.when.includes(key));
+    if (matches.length) return matches;
+  }
+  return [];
+}
+
 let poses = {}, gags = DEFAULT_GAGS, frame = null, serverNow = () => Date.now(), loop = 0, lastKey = "", gag = null, nextGagAt = 0;
-let typedPart = -1, gapGagDone = -1, blinkAt = 0, office = false, emoPose = null;
+let typedPart = -1, gapGagDone = -1, cueKey = "", shoutoutLead = 0, blinkAt = 0, office = false, emoPose = null;
 
 // ── Эмоции ведущего ─────────────────────────────────────────────────────────
 // Эмоция → список поз. Codex добавляет новые позы в host.json и дописывает их id в host.json → "emotions";
@@ -83,7 +131,9 @@ export function emotionPose(emo, seed, table = poses) {
 export function configureShow(hostJson, nowFn, isOffice) {
   poses = hostJson || {};
   // Временно без кошки: гэги с котом не показываются, даже если их добавят в host.json.
-  if (Array.isArray(hostJson?.gags) && hostJson.gags.length) gags = hostJson.gags.filter(validGag).filter((g) => !/cat|businka|kitten/.test(g.id + g.frames.join())).concat(DEFAULT_GAGS.filter((d) => !hostJson.gags.some((g) => g.id === d.id)));
+  const custom = Array.isArray(hostJson?.gags) ? hostJson.gags.filter(validGag)
+    .filter((g) => !/cat|businka|kitten/.test(g.id + g.frames.join())) : [];
+  gags = custom.concat(DEFAULT_GAGS.filter((d) => !custom.some((g) => g.id === d.id)));
   serverNow = nowFn || serverNow;
   office = !!isOffice;
 }
@@ -132,7 +182,7 @@ export function timeline(f, now) {
 
 function nicosia(ms) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Nicosia", year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
-  return { day: p.year + p.month + p.day, hour: Number(p.hour) % 24, wd: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(p.weekday) + 1 };
+  return { day: p.year + p.month + p.day, date: p.month + "-" + p.day, hour: Number(p.hour) % 24, wd: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(p.weekday) + 1 };
 }
 const WD = ["", "в понедельник", "во вторник", "в среду", "в четверг", "в пятницу", "в субботу", "в воскресенье"];
 export function nextShowLabel(settings, nowMs) {
@@ -157,6 +207,7 @@ export function tickerFor(f, settings, nowMs) {
   const chLine = ch?.title ? (ch.won ? "🏆 Челлендж часа «" + ch.title + "» выполнен" + (office && ch.winner ? ": " + String(ch.winner).slice(0, 40) : "") : "🎯 Челлендж часа: " + ch.title + " — +" + money(ch.reward) + " ЛК первому" + (ch.min_bet > 1 ? " (ставка от " + money(ch.min_bet) + " ЛК)" : "")) : null;
   const lines = (f?.show ? ["В эфире: " + f.show.title, ...TICKER_LINES.slice(0, 3)] : [next, ...TICKER_LINES]);
   if (chLine) lines.splice(1, 0, chLine);
+  lines.splice(1, 0, ...shopTickerLines(settings?.ticker_custom, office));
   if (settings?.egg_word && Math.floor((nowMs || Date.now()) / 30000) % 5 === 0)
     lines.splice(1, 0, "Слово дня для внимательных: " + String(settings.egg_word).slice(0, 40));
   return lines.join("    •    ") + "    •    ";
@@ -203,8 +254,9 @@ export async function renderShow(f) {
   frame = f;
   const s = f.show, breaking = f.kind === "breaking";
   const pose = s.pose || "desk";
+  const studio = breaking ? "breaking" : /^[a-z-]+$/.test(s.studio || "") ? s.studio : studioFor(s.program);
   const ok = await Promise.all([
-    preload("assets/studios/" + (breaking ? "breaking" : studioFor(s.program)) + ".webp"),
+    preload("assets/studios/" + studio + ".webp"),
     preload(posePath(pose, "idle")),
     preload("assets/intros/" + s.intro + ".webp"),
     ...["talk", "talkWide", "blink"].map((k) => preload(posePath(pose, k))),
@@ -217,9 +269,9 @@ export async function renderShow(f) {
   document.body.classList.toggle("breaking", breaking);
   document.body.classList.toggle("news", !breaking);
   document.body.classList.toggle("hostbet", !!s.hostbet);
-  hbKey = "";
+  hbKey = hbGagKey = qzKey = "";
   $("screen").style.setProperty("--accent", ACCENTS[breaking ? "breaking" : s.program] || ACCENTS.news);
-  setSrc($("studio"), "assets/studios/" + (breaking ? "breaking" : studioFor(s.program)) + ".webp");
+  setSrc($("studio"), "assets/studios/" + studio + ".webp");
   setSrc($("host"), posePath(pose, "idle"));
   $("studio").hidden = $("host").hidden = false;
   $("channel").textContent = breaking ? "СРОЧНО" : s.title.toUpperCase();
@@ -229,6 +281,7 @@ export async function renderShow(f) {
   cap.classList.remove("fading", "gone");
   $("headline").textContent = headlineFor(f);
   personBadge(f);
+  shopCredits(s);
   $("headline").hidden = !!document.getElementById("showPerson");
   $("speech").textContent = "";
   $("kicker").textContent = "";
@@ -252,7 +305,8 @@ export async function renderShow(f) {
   gag = null;
   hideGag(false);
   nextGagAt = serverNow() + rand(35, 70) * 1000;
-  lastKey = "";
+  lastKey = cueKey = "";
+  shoutoutLead = 0;
   if (!loop) loop = setInterval(step, 80);
   step();
   return true;
@@ -300,6 +354,7 @@ export function stopShow() {
   document.getElementById("showPerson")?.remove();
   $("hbStats")?.remove();
   $("quizBox")?.remove();
+  $("shopCredits")?.remove();
   const cap = $("caption");
   if (cap) cap.classList.remove("fading", "gone", "compact");
   for (const id of ["speech", "headline"]) { const el = $(id); if (el) el.style.fontSize = ""; }
@@ -338,6 +393,19 @@ function personBadge(f) {
   el.append(ph, txt);
   $("caption").prepend(el);
 }
+function shopCredits(show) {
+  $("shopCredits")?.remove();
+  if (!office) return;
+  const credits = document.createElement("div");
+  credits.id = "shopCredits";
+  if (show.shoutout?.author && show.shoutout?.target) {
+    credits.append("От ", shopPerson(show.shoutout.author), " → ", shopPerson(show.shoutout.target));
+  } else if (show.shop_credits?.length) {
+    credits.append("По заказу: ");
+    for (const order of show.shop_credits) credits.append(shopPerson(order.author, { photo: false }));
+  } else return;
+  $("caption").append(credits);
+}
 function headlineFor(f) {
   const s = f.show;
   if (f.kind !== "breaking") return s.headline;
@@ -358,11 +426,13 @@ function step() {
   // Заставка
   if (tl.phase === "title") {
     if (lastKey !== "title") {
-      titleCard(s.title, s.intro, breaking ? "LUZBET TV · ЭКСТРЕННЫЙ ВЫПУСК" : "LUZBET TV ПРЕДСТАВЛЯЕТ");
+      const orderedBy = office ? (s.shop_credits || []).map((order) => order.author?.name).filter(Boolean) : [];
+      titleCard(s.title, s.intro, breaking ? "LUZBET TV · ЭКСТРЕННЫЙ ВЫПУСК"
+        : orderedBy.length ? "ПО ЗАКАЗУ: " + [...new Set(orderedBy)].join(" · ") : "LUZBET TV ПРЕДСТАВЛЯЕТ");
       cap.classList.add("gone");
     }
     lastKey = "title";
-    host("idle");
+    if (gag) playGag(now); else host("idle");
     return;
   }
   hideTitle();
@@ -382,9 +452,15 @@ function step() {
       }
       lastKey = key;
     }
+    if (tl.index === 0 && tl.t < 3) {
+      if (s.shoutout) {
+        if (cueGag("order", now, key)) shoutoutLead = tl.t + (gag.g.seconds || 5);
+      } else if (breaking && s.win === true) cueGag("breaking", now, key);
+    }
     const text = s.parts[tl.index] || "";
-    const typing = !reduced && tl.t < text.length / CPS + 0.8;
-    const shown = reduced ? text.length : Math.min(text.length, Math.floor(Math.max(0, tl.t - 0.4) * CPS));
+    const speechTime = tl.index === 0 ? tl.t - shoutoutLead : tl.t;
+    const typing = !reduced && speechTime < text.length / CPS + 0.8;
+    const shown = reduced ? text.length : Math.min(text.length, Math.floor(Math.max(0, speechTime - 0.4) * CPS));
     const sp = $("speech");
     const want = text.slice(0, shown);
     if (sp.dataset.full !== text || sp.dataset.n !== String(shown)) {
@@ -402,8 +478,9 @@ function step() {
       }
     }
     // Медленное затухание в конце части (у Breaking — нет, держится весь кадр).
-    if (!breaking && tl.len - tl.t <= FADE) cap.classList.add("fading");
-    if (typing) host("talk");
+    if (!breaking && !s.shoutout && tl.len - tl.t <= FADE) cap.classList.add("fading");
+    if (gag) playGag(now);
+    else if (typing) host("talk");
     else gagOrIdle(breaking ? (s.win ? "win" : "loss") : "hold", now);
     return;
   }
@@ -477,12 +554,22 @@ function lruPick(kind, list, idOf) {
 }
 const INTROS = ["finance", "luzbet-tv", "news", "times", "evening", "night", "awards", "court", "investigation", "science", "shopping", "sport", "weather", "breaking-news", "technical-break"];
 export const pickIntro = () => lruPick("intro", INTROS, (x) => x);
-function startGag(context, now) {
-  if (reduced) return;
-  const list = gags.filter((g) => g.when.includes(context));
-  if (!list.length) return;
-  const g = lruPick("gag", list, (x) => x.id);
-  gag = { g, start: now };
+// order — гэг по заказу из магазина ({ id, payload: id гэга, started_at, author }): показывается именно он,
+// с плашкой «По заказу: Имя», и идёт от started_at, чтобы все экраны были синхронны.
+export function startGag(context, now, forcedId, order) {
+  if (reduced && !order) return false;
+  const list = gagCandidates(gags, context, now, order ? order.payload : forcedId);
+  if (!list.length || (order && list[0].id !== order.payload)) return false;
+  const g = order ? list[0] : lruPick("gag", list, (x) => x.id);
+  gag = { g, start: order ? Date.parse(order.started_at) : now, order: order?.id };
+  if (order) {
+    $("shopGagCredit")?.remove();
+    const credit = document.createElement("div");
+    credit.id = "shopGagCredit";
+    credit.append("🎬 По заказу: ", shopPerson(order.author, { photo: false }));
+    $("screen").append(credit);
+  }
+  g.frames.forEach((p) => void preload(p));
   nextGagAt = now + rand(45, 90) * 1000;
   let el = $("gag");
   if (!el) {
@@ -493,9 +580,23 @@ function startGag(context, now) {
     $("host").after(el);
   }
   setSrc(el, g.frames[0]);
+  el.classList.toggle("ordered", !!order);
   el.hidden = false;
   requestAnimationFrame(() => el.classList.add("on"));
   $("host").classList.add("under");
+  return true;
+}
+
+function cueGag(context, now, key) {
+  const title = $("titlecard");
+  if (cueKey === key || (title && !title.hidden)) return false;
+  cueKey = key;
+  return startGag(context, now);
+}
+
+export function reactToChallenge() {
+  const title = $("titlecard");
+  if (frame && loop && !$("host").hidden && (!title || title.hidden)) startGag("challenge", serverNow());
 }
 function playGag(now) {
   const { g, start } = gag;
@@ -505,18 +606,39 @@ function playGag(now) {
     hideGag(true);
     return;
   }
-  if (g.frames.length > 1) {
+  if (!reduced && g.frames.length > 1) {
     const i = Math.floor(t * (g.fps || 8)) % g.frames.length;
     setSrc($("gag"), g.loop === false ? g.frames[Math.min(g.frames.length - 1, Math.floor(t * (g.fps || 8)))] : g.frames[i]);
   }
 }
 function hideGag(fade) {
+  $("shopGagCredit")?.remove();
   const el = $("gag");
   $("host")?.classList.remove("under");
   if (!el) return;
   el.classList.remove("on");
   if (!fade) el.hidden = true;
   else setTimeout(() => !el.classList.contains("on") && (el.hidden = true), 450);
+}
+
+// Гэг по заказу из магазина: сервер отдаёт очередь в settings, первый заказ показываем один раз.
+let orderAnimation = 0, lastOrder = null;
+export function syncShopGag(orders, now) {
+  const order = office && Array.isArray(orders) ? orders[0] : null;
+  if (!order?.id) {
+    cancelAnimationFrame(orderAnimation);
+    if (gag?.order) { gag = null; hideGag(false); }
+    return;
+  }
+  if (lastOrder === order.id || Date.parse(order.expires_at) <= now) return;
+  lastOrder = order.id;
+  startGag("order", now, null, order);
+  const advance = () => {
+    if (gag?.order !== order.id) return;
+    playGag(serverNow());
+    if (gag?.order === order.id) orderAnimation = requestAnimationFrame(advance);
+  };
+  if (gag?.order) orderAnimation = requestAnimationFrame(advance);
 }
 
 // ── «Ставка ведущего»: 5 ставок в одной игре, ~5 минут ─────────────────────
@@ -663,7 +785,7 @@ function hostbetStep() {
     return;
   }
   hideTitle();
-  let key, text, t, kicker, headline, revealed, context = "hold";
+  let key, text, t, kicker, headline, revealed;
   if (tl.phase === "intro") {
     key = "intro"; text = hb.intro || s.parts[0] || ""; t = tl.t; revealed = 0;
     kicker = "СТАВКА ВЕДУЩЕГО · " + game + (hb.rescued ? " · ФОНД СПАСЕНИЯ +" + money(hb.rescued) + " ЛК" : "");
@@ -676,7 +798,6 @@ function hostbetStep() {
     revealed = tl.t >= hbReactAt(b) ? tl.i + 1 : tl.i;
     kicker = game + " · СТАВКА " + b.n + " ИЗ " + hb.bets.length + " · «" + (b.strategy || "") + "»";
     headline = b.bet_text || "";
-    if (tl.sub !== "think") context = b.net > 0 ? "win" : b.net < 0 ? "loss" : "hold";
     const svgReplay = (startAt) => {
       $("show-replay")?.remove();
       if (!b.replay) return;
@@ -703,7 +824,6 @@ function hostbetStep() {
     kicker = "СТАВКА ВЕДУЩЕГО · ИТОГ ВЫПУСКА";
     headline = "Выпуск: " + signed(hb.segment_net) + " · баланс " + money(hb.after?.balance) + " ЛК";
     if ($("show-replay")) $("show-replay").remove();
-    context = hb.segment_net > 0 ? "win" : hb.segment_net < 0 ? "loss" : "hold";
   } else {
     cap.classList.add("fading");
     host("idle");
@@ -718,15 +838,17 @@ function hostbetStep() {
     const sp = $("speech");
     sp.dataset.full = sp.dataset.n = "";
     fitCaption(text);
-    if (context !== "hold") nextGagAt = now + (text.length / CPS + 1.5) * 1000;
     hbKey = key;
   }
   const typing = typeInto(text, t);
   if (tl.phase === "outro" && tl.t > (hb.timing?.outro || 20) - 3) cap.classList.add("fading");
-  if (typing) { host("talk"); return; }
-  // Гэг после каждой реплики: мысль → «hold», реакция/итог → «win»/«loss», мысль вслух и пауза в конце ставки → «gap».
-  let gk = key, gctx = context === "hold" ? "hold" : context;
-  if (tl.phase === "bet" && tl.sub === "think") gctx = "hold";
+  if (typing) {
+    if (gag) playGag(now);
+    else host("talk");
+    return;
+  }
+  // Реакция следует за эмоцией. Для мыслей вслух и хвоста ставки используется пауза.
+  let gk = key, gctx = emo && emo !== "even" ? emo : "hold";
   if (tl.phase === "bet" && tl.sub === "musing") gctx = "gap";
   if (tl.phase === "bet" && tl.sub === "reaction" && !hb.bets[tl.i].musing && tl.t >= hbMuseAt(hb.bets[tl.i])) { gk = key + ":tail"; gctx = "gap"; }
   if (hbGagKey !== gk && !gag && !(tl.phase === "bet" && tl.sub === "think" && tl.t >= BET_REPLAY)) {
@@ -767,7 +889,7 @@ function quizBox(q, st) {
     foot = `<b class="qz-timer">0:${String(st.left).padStart(2, "0")}</b><span>Отвечайте на сайте LuzBet · призы ${q.prizes.map((x) => money(x)).join(" / ")} ЛК</span>`
       + (st.answers !== null ? `<em>Ответили: ${st.answers}</em>` : "");
   } else if (st.winners && st.winners.length) {
-    const who = (w) => (office && w.name ? esc(String(w.name).slice(0, 40)) : "Игрок");
+    const who = (w) => office && w.author ? shopPerson(w.author).outerHTML : office && w.name ? esc(String(w.name).slice(0, 40)) : "Игрок";
     foot = `<span class="qz-win">${st.winners.map((w) => `${w.place}. ${who(w)} <b>+${money(w.reward)}</b>`).join(" · ")}</span>`;
   } else if (st.winners) {
     foot = "<span>Правильно не ответил никто — призы остаются в кассе</span>";
@@ -794,7 +916,7 @@ function quizStep() {
       cap.classList.add("gone");
       qzKey = "title";
     }
-    host("idle");
+    if (gag) playGag(now); else host("idle");
     return;
   }
   hideTitle();
@@ -807,6 +929,9 @@ function quizStep() {
       + (r ? "Угадали " + r + " " + plural(r, "человек", "человека", "человек") + " из " + (st.answers ?? r) + "." : "Никто не угадал. Касса довольна.");
   }
   const key = f.id + ":" + q.id + ":" + st.phase + ":" + (st.correct ?? "");
+  if ((cur.i === 0 && st.phase === "ask" && st.t < 3) || (st.phase === "reveal" && st.correct !== null)) {
+    cueGag("quiz", now, key);
+  }
   if (qzKey !== key) {
     cap.classList.remove("gone", "fading");
     $("nextchip")?.setAttribute("hidden", "");
@@ -818,7 +943,8 @@ function quizStep() {
     qzKey = key;
   }
   quizBox(q, st);
-  if (typeInto(text, st.t)) { host("talk"); return; }
-  host("idle");
+  const typing = typeInto(text, st.t);
+  if (gag) playGag(now);
+  else host(typing ? "talk" : "idle");
 }
 

@@ -1,8 +1,9 @@
+import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.7.0";
 // Страница «Пасхалки»: все секреты конторы с подсказками, премиями и статусом находок.
 // Подсказка видна сразу; прямой рецепт — по кнопке «Сильная подсказка», чтобы искать было интересно.
-import { rpc } from "../api.js?v=2.6.1";
-import { h, fmt } from "../ui.js?v=2.6.1";
-import { requestEggMotion } from "../eggs.js?v=2.6.1";
+import { rpc } from "../api.js?v=2.7.0";
+import { h, fmt } from "../ui.js?v=2.7.0";
+import { requestEggMotion } from "../eggs.js?v=2.7.0";
 
 const HINTS = {
   drop: ["Самый страшный сон DBA. Наберите его в любом текстовом поле сайта — сохранять не нужно.",
@@ -104,7 +105,7 @@ export async function mount(root) {
     h("section", { class: "card stack" },
       h("button", { class: "btn ghost sm", onclick: async () => {
         const allowed = await requestEggMotion();
-        const { toast } = await import("../ui.js?v=2.6.1");
+        const { toast } = await import("../ui.js?v=2.7.0");
         toast(allowed ? "Датчик движения доступен. Дальше — внимательность." : "Доступ к датчику движения не получен.", allowed ? "ok" : "error");
       } }, "📱 Разрешить датчик движения на телефоне"),
       h("div", { class: "row between" }, h("h3", {}, "Секреты сайта"), h("b", { class: "num" }, eggs.filter((x) => x.mine).length + " из " + eggs.length)),
@@ -116,6 +117,6 @@ export async function mount(root) {
     mandarinsCard(j.mandarins),
     (j.leaders || []).length ? h("section", { class: "card stack" },
       h("h3", {}, "Лучшие охотники"),
-      h("ol", { class: "hunt-leaders" }, j.leaders.map((l) => h("li", {}, h("b", {}, l.name), h("span", { class: "muted num" }, l.n + " · +" + fmt(l.sum) + " ЛК"))))) : null,
+      h("ol", { class: "hunt-leaders" }, j.leaders.map((l) => h("li", {}, h("div", { class: "row" }, avatarWithFrame(l, "sm"), nameplate(l)), h("span", { class: "muted num" }, l.n + " · +" + fmt(l.sum) + " ЛК"))))) : null,
     h("p", { class: "muted hunt-note" }, "Говорят, контора прячет и другие секреты. Новые пасхалки появятся в этом списке, как только кто-нибудь проговорится.")].filter(Boolean));
 }
