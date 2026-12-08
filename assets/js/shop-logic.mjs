@@ -18,9 +18,27 @@ export function shopAwardLine(e, office) {
   const recipient = office && e.recipient?.name ? `коллеге «${e.recipient.name}»` : "коллеге";
   const nouns = { frame: "рамку", badge: "значок", title: "титул", background: "фон", service: "услугу" };
   const item = (nouns[e.item_kind] || "товар") + " «" + e.title + "»";
+  const sum = Number(e.reward) > 0 ? "+" + fmtLK(e.reward) + " ЛК ведущему" : "";
+  const quip = hostQuip(e.id);
   return e.kind === "gift"
-    ? { icon: "🎁", text: `${who} подарил(а) ${recipient} ${item}`, sum: "" }
-    : { icon: "🛒", text: `${who} купил(а) ${item}`, sum: "" };
+    ? { icon: "🎁", text: `${who} подарил(а) ${recipient} ${item}. Ведущий: «${quip}»`, sum }
+    : { icon: "🛒", text: `${who} купил(а) ${item}. Ведущий: «${quip}»`, sum };
+}
+// Реплика ведущего на покупку — стабильная для одной покупки (по id), разная для разных.
+export const HOST_QUIPS = [
+  "Спасибо, щедрая душа!", "Это на мою пенсию.", "Касса довольна, я тоже.", "Вот это я понимаю — инвестиция.",
+  "Бухгалтерия, запишите: я богатею.", "Ещё пара таких — и я куплю себе галстук.", "Деньги не пахнут. Пахнут кофе.",
+  "Отличный выбор. Особенно для меня.", "Чек не выдаём, улыбку — пожалуйста.", "Магазин работает, ведущий счастлив.",
+];
+export function hostQuip(id) {
+  let h = 0;
+  for (const ch of String(id ?? "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return HOST_QUIPS[h % HOST_QUIPS.length];
+}
+const fmtLK = (n) => Math.round(Number(n) || 0).toLocaleString("ru-RU").replace(/\u00a0/g, " ");
+export function shopIncomeLine(host) {
+  const today = Number(host?.shop_today) || 0;
+  return today > 0 ? "💰 Касса магазина принесла ведущему " + fmtLK(today) + " ЛК за сегодня" : null;
 }
 export function shopTickerLines(orders, office) {
   if (!office || !Array.isArray(orders)) return [];

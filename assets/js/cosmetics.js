@@ -1,7 +1,7 @@
-import { rpc } from "./api.js?v=2.7.1";
-import { h } from "./ui.js?v=2.7.1";
-import { avatarEl } from "./avatars.js?v=2.7.1";
-import { shopAsset } from "./shop-logic.mjs?v=2.7.1";
+import { rpc } from "./api.js?v=2.7.2";
+import { h } from "./ui.js?v=2.7.2";
+import { avatarEl } from "./avatars.js?v=2.7.2";
+import { shopAsset } from "./shop-logic.mjs?v=2.7.2";
 
 const cache = new Map(), pending = new Map(), requested = new Set();
 let scheduled = false;
