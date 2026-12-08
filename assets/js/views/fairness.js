@@ -1,10 +1,10 @@
-import { sb, rpc } from "../api.js?v=2.7.7";
-import { h, clear, fmt, dt, toast, actionButton, sleep, reducedMotion } from "../ui.js?v=2.7.7";
-import { meme } from "../memes.js?v=2.7.7";
+import { sb, rpc } from "../api.js?v=2.7.8";
+import { h, clear, fmt, dt, toast, actionButton, sleep, reducedMotion } from "../ui.js?v=2.7.8";
+import { meme } from "../memes.js?v=2.7.8";
 import { sha256hex, rouletteNumber, shuffle, blackjackReplay, roulettePayout, colorOf,
-  diceReplay, minesPositions, minesPayout, crashPoint, plinkoReplay, horseReplay, slotsReplay, hlReplay } from "../fair.js?v=2.7.7";
-import { checkEgg } from "../eggs.js?v=2.7.7";
-import { cardLabel } from "./shared.js?v=2.7.7";
+  diceReplay, minesPositions, minesPayout, crashPoint, plinkoReplay, horseReplay, slotsReplay, hlReplay } from "../fair.js?v=2.7.8";
+import { checkEgg } from "../eggs.js?v=2.7.8";
+import { cardLabel } from "./shared.js?v=2.7.8";
 
 // ---------- жаргон на человеческий: наводишь курсор/палец — получаешь перевод ----------
 const GLOSSARY = [

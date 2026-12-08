@@ -1,9 +1,9 @@
-import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.7.7";
+import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.7.8";
 // Страница «Пасхалки»: все секреты конторы с подсказками, премиями и статусом находок.
 // Подсказка видна сразу; прямой рецепт — по кнопке «Сильная подсказка», чтобы искать было интересно.
-import { rpc } from "../api.js?v=2.7.7";
-import { h, fmt } from "../ui.js?v=2.7.7";
-import { requestEggMotion } from "../eggs.js?v=2.7.7";
+import { rpc } from "../api.js?v=2.7.8";
+import { h, fmt } from "../ui.js?v=2.7.8";
+import { requestEggMotion } from "../eggs.js?v=2.7.8";
 
 const HINTS = {
   drop: ["Самый страшный сон DBA. Наберите его в любом текстовом поле сайта — сохранять не нужно.",
@@ -105,7 +105,7 @@ export async function mount(root) {
     h("section", { class: "card stack" },
       h("button", { class: "btn ghost sm", onclick: async () => {
         const allowed = await requestEggMotion();
-        const { toast } = await import("../ui.js?v=2.7.7");
+        const { toast } = await import("../ui.js?v=2.7.8");
         toast(allowed ? "Датчик движения доступен. Дальше — внимательность." : "Доступ к датчику движения не получен.", allowed ? "ok" : "error");
       } }, "📱 Разрешить датчик движения на телефоне"),
       h("div", { class: "row between" }, h("h3", {}, "Секреты сайта"), h("b", { class: "num" }, eggs.filter((x) => x.mine).length + " из " + eggs.length)),

@@ -1,6 +1,6 @@
 // «Анекдот от нейросети»: заказ из магазина прерывает эфир плашкой поверх любого кадра.
 // Сервер отдаёт { id, payload: тема, text, author, started_at, expires_at } только офисному ТВ.
-import { shopPerson } from "./shop.js?v=1";
+import { shopPerson } from "./shop.js?v=2";
 
 let timer = 0;
 function node(tag, cls, text) {

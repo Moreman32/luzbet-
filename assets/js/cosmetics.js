@@ -1,7 +1,7 @@
-import { rpc } from "./api.js?v=2.7.7";
-import { h } from "./ui.js?v=2.7.7";
-import { avatarEl } from "./avatars.js?v=2.7.7";
-import { shopAsset, tierOf, topTier, titleLook, cosmeticHint } from "./shop-logic.mjs?v=2.7.7";
+import { rpc } from "./api.js?v=2.7.8";
+import { h } from "./ui.js?v=2.7.8";
+import { avatarEl } from "./avatars.js?v=2.7.8";
+import { shopAsset, tierOf, topTier, titleLook, cosmeticHint, animOf, ANIM_BADGES } from "./shop-logic.mjs?v=2.7.8";
 
 const cache = new Map(), pending = new Map(), requested = new Set();
 let scheduled = false;
@@ -54,6 +54,14 @@ export function avatarWithFrame(user, size = "md") {
   const avatar = avatarEl(user.username, playerName(user), size);
   const el = h("span", { class: ["cosmetic-avatar", "cosmetic-" + size], "aria-hidden": "true" }, avatar);
   decorate(user, (c) => {
+    const anim = animOf(c.frame);
+    if (anim) {
+      el.title = cosmeticHint(c.frame, "рамка");
+      el.classList.add("framed", "anim-frame");
+      el.dataset.anim = anim;
+      el.append(h("span", { class: "anim-ring" }), h("span", { class: "anim-ring2" }));
+      return;
+    }
     const path = shopAsset(c.frame?.asset);
     if (!path) return;
     const src = ["sm","md","btn"].includes(size) ? path.replace(/\.webp$/, "-128.webp") : path;
@@ -70,6 +78,8 @@ export function nameplate(user, fallback = "") {
   const name = h("span", { class: "cosmetic-name" }, h("b", {}, playerName(user)));
   const el = h("span", { class: "cosmetic-nameplate" }, name, title);
   decorate(user, (c) => {
+    const badgeAnim = animOf(c.badge);
+    if (badgeAnim && ANIM_BADGES[badgeAnim]) name.append(h("span", { class: "anim-badge", "data-anim": badgeAnim, title: cosmeticHint(c.badge, "значок") }, h("i", {}, ANIM_BADGES[badgeAnim])));
     const src = shopAsset(c.badge?.asset);
     if (src) name.append(h("img", { src, alt: c.badge.title || "", title: cosmeticHint(c.badge, "значок"), width: 18, height: 18 }));
     if (c.title?.title) {
@@ -79,6 +89,8 @@ export function nameplate(user, fallback = "") {
       const look = titleLook(c.title);
       title.dataset.tier = tier;
       title.dataset.icon = look.icon;
+      const titleAnim = animOf(c.title);
+      if (titleAnim) { title.dataset.anim = titleAnim; title.classList.add("anim-title"); }
       title.style.setProperty("--hue", look.color);
       title.title = cosmeticHint(c.title);
     }

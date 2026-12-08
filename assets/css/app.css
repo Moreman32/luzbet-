@@ -1243,6 +1243,17 @@ body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-sp
 .shop-tags .tier-tag[data-tier="epic"] { border-color:#b072f0aa; color:#e3c8ff; background:#6d2fb433; }
 .shop-tags .tier-tag[data-tier="legend"] { border-color:#e0a93a; color:#1b1405; background:#e0a93a; }
 
+.rating-row:has(.has-bought[data-tier="mythic"]) { --bar:#ff4fd8; box-shadow:inset 5px 0 0 var(--bar), 0 0 22px #9b7bff44;
+  background:linear-gradient(90deg, #ff4fd826, #7a4fff18 40%, transparent 75%); }
+.rating-row:has(.has-bought[data-tier="mythic"]) .cosmetic-name b { background:linear-gradient(90deg, #ffb8f2, #bfe6fb, #ffe9a8, #ffb8f2) 0 0/300% 100%;
+  -webkit-background-clip:text; background-clip:text; color:transparent; animation:animSlide 4s linear infinite; }
+
+.shop-product.mythic { border-color:#b072f0; box-shadow:0 0 0 1px #ff4fd855, 0 0 22px #9b7bff44; }
+.shop-tags .mythic-tag { background:linear-gradient(90deg, #ff4fd8, #7a4fff, #3cb8f0); color:#fff; font-weight:800; }
+.shop-tags .tier-tag[data-tier="mythic"] { display:none; }
+
+@media (prefers-reduced-motion: reduce) { .rating-row:has(.has-bought[data-tier="mythic"]) .cosmetic-name b { animation:none !important; } }
+
 /* Анекдот от нейросети: результат прямо в окне покупки. */
 .shop-ai-result { min-height:90px; display:grid; gap:10px; align-content:center; }
 .shop-ai-wait { font-size:1.05rem; animation:aiWait 1.2s ease-in-out infinite; }
