@@ -1,9 +1,9 @@
 // Пасхалки конторы. Каждая засчитывается на сервере один раз (rpc_egg_found) и приносит ЛК;
 // находки видны в профиле и на LuzBet TV. Локальный журнал — только кэш.
 // 1) SQL в любом поле ввода; 2) семь кликов по логотипу → «Отдел жалоб»; 3) код Konami → «режим главбуха».
-import { h, fmt } from "./ui.js?v=2.7.6";
-import { rpc } from "./api.js?v=2.7.6";
-import { sudoNext, eggRank } from "./egg-logic.mjs?v=2.7.6";
+import { h, fmt } from "./ui.js?v=2.7.8";
+import { rpc } from "./api.js?v=2.7.8";
+import { sudoNext, eggRank } from "./egg-logic.mjs?v=2.7.8";
 
 const KEY = "lb-eggs";
 export const sudoStep = (buffer, key) => sudoNext(buffer, key);

@@ -121,3 +121,19 @@
 #shopGagCredit { position:absolute; right:4%; bottom:12%; z-index:7; padding:.6cqw 1cqw; border:1px solid #d7ad71; border-radius:.45cqw; background:#162b31; color:#fff0cd; font-size:1.3cqw; }
 #eggBanner .eb-s:empty { display:none; }
 #eggBanner .eb-player .tv-shop-badge { width:1.45cqw; height:1.45cqw; }
+/* Анекдот от нейросети: прерывает эфир поверх любого кадра. */
+#aiJoke { position:absolute; inset:0; z-index:30; display:grid; place-items:center; background:#06101488; backdrop-filter:blur(.25cqw);
+  opacity:0; transition:opacity .45s; pointer-events:none; }
+#aiJoke.on { opacity:1; }
+.ai-joke-card { position:relative; width:62%; padding:2.2cqw 2.6cqw 2cqw; border-radius:1cqw; overflow:hidden;
+  background:linear-gradient(160deg, #142a31, #0d1c21); border:.15cqw solid #d7ad71; box-shadow:0 0 3cqw #000a, 0 0 2cqw #d7ad7144;
+  transform:scale(.92) translateY(1cqw); transition:transform .5s cubic-bezier(.2,1.4,.4,1); }
+#aiJoke.on .ai-joke-card { transform:none; }
+.ai-joke-head { display:flex; flex-direction:column; gap:.4cqw; margin-bottom:1.3cqw; }
+.ai-joke-head b { color:#f6d77a; font-size:1.6cqw; letter-spacing:.12em; }
+.ai-joke-head span { color:#a9c3c8; font-size:1.15cqw; }
+.ai-joke-text { margin:0; color:#fff6e0; font-size:2.05cqw; line-height:1.42; white-space:pre-line; }
+.ai-joke-text.long { font-size:1.65cqw; }
+.ai-joke-foot { margin-top:1.5cqw; color:#e4c997; font-size:1.25cqw; display:flex; align-items:center; gap:.6cqw; }
+.ai-joke-bar { position:absolute; left:0; bottom:0; height:.3cqw; width:100%; background:#d7ad71; transform-origin:left; animation:aiJokeBar linear forwards; }
+@keyframes aiJokeBar { to { transform:scaleX(0); } }
