@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { equipAction, payloadText, shopAsset, shopAwardLine, shopIncomeLine, shopTickerLines } from "../../assets/js/shop-logic.mjs";
+import { equipAction, tierOf, topTier, payloadText, shopAsset, shopAwardLine, shopIncomeLine, shopTickerLines } from "../../assets/js/shop-logic.mjs";
 
 test("equip only offers owned cosmetic items and toggles the equipped item", () => {
   const item = { id: "frame-gold", kind: "frame", owned: true };
@@ -32,4 +32,15 @@ test("orders render office names in the ticker and shop awards use gift and purc
   assert.deepEqual(shopTickerLines([{ payload: "<b>Привет</b>", author }], true), ["<b>Привет</b> · заказ: Паша"]);
   assert.deepEqual(shopTickerLines([{ payload: "Данные офиса", author }], false), []);
   assert.equal(shopAsset("https://example.com/frame.webp"), null);
+});
+
+test("tiers follow price and elite flag", () => {
+  assert.equal(tierOf({ price: 300 }), "common");
+  assert.equal(tierOf({ price: 600 }), "rare");
+  assert.equal(tierOf({ price: 1337 }), "epic");
+  assert.equal(tierOf({ price: 2000 }), "legend");
+  assert.equal(tierOf({ price: 20000, meta: { elite: true } }), "elite");
+  assert.equal(tierOf({ tier: "epic", price: 1 }), "epic");
+  assert.equal(topTier({ badge: { price: 200 }, title: { tier: "elite" } }), "elite");
+  assert.equal(topTier({}), null);
 });

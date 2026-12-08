@@ -1,11 +1,11 @@
 // Shared building blocks for game views. Cosmetic + transport only: every number that matters comes from the server.
-import { rpc, sb, ApiError } from "../api.js?v=2.7.3";
-import { afterRound } from "../achievements.js?v=2.7.3";
-import { h, clear, fmt, signed, toast, store, newKey, sleep } from "../ui.js?v=2.7.3";
-import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.7.3";
-import { sfx } from "../sound.js?v=2.7.3";
-import { bigWin, maybeFunnyEvent } from "./shared.js?v=2.7.3";
-import { nyCelebrate, nyLine } from "../newyear.js?v=2.7.3";
+import { rpc, sb, ApiError } from "../api.js?v=2.7.4";
+import { afterRound } from "../achievements.js?v=2.7.4";
+import { h, clear, fmt, signed, toast, store, newKey, sleep } from "../ui.js?v=2.7.4";
+import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.7.4";
+import { sfx } from "../sound.js?v=2.7.4";
+import { bigWin, maybeFunnyEvent } from "./shared.js?v=2.7.4";
+import { nyCelebrate, nyLine } from "../newyear.js?v=2.7.4";
 
 export const GAMES = [
   { slug: "roulette", route: "roulette", name: "Рулетка", short: "Рулетка", emoji: "🎡", tag: "97,3%", desc: "Один ноль, 37 чисел и бесконечная вера в красное." },
