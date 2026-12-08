@@ -1,8 +1,8 @@
 // Новогоднее оформление «Советский Новый год»: гирлянда, ёлочные игрушки, снег, открытка в лобби.
 // Включается само с 1 декабря по 14 января. Чисто декоративное: pointer-events:none, игры и вёрстку не трогает.
 // Принудительно: ?ny=1 / ?ny=0 в адресе (запоминается). Снег отключается кнопкой ❄ в шапке.
-import { h } from "./ui.js?v=2.7.4";
-import { rpc } from "./api.js?v=2.7.4";
+import { h } from "./ui.js?v=2.7.5";
+import { rpc } from "./api.js?v=2.7.5";
 
 const KEY = "lb-ny", SNOW_KEY = "lb-ny-snow";
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };

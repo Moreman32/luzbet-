@@ -60,3 +60,26 @@ export function topTier(cosmetics) {
   for (const k of ["frame", "badge", "title", "background"]) best = Math.max(best, TIERS.indexOf(tierOf(cosmetics?.[k])));
   return best < 0 ? null : TIERS[best];
 }
+
+// У каждого титула своя иконка и свой цвет; уровень редкости задаёт форму и силу эффекта.
+export const TITLE_LOOKS = {
+  "title-intern": ["🎓", "#9fb0c6"], "title-debtor": ["🧾", "#d09062"], "title-access": ["🔑", "#7cc4a8"],
+  "title-coffee": ["☕", "#c08a5c"], "title-complaints": ["📢", "#e07a6c"], "title-replica": ["🔁", "#62b8e6"],
+  "title-friday": ["🚀", "#f08a3c"], "title-backup": ["💾", "#5c9ff0"], "title-night": ["🌙", "#8a94f4"],
+  "title-martingale": ["🎲", "#ee5f86"], "title-dealer": ["🃏", "#e5484d"], "title-senior": ["🎰", "#e8b83a"],
+  "title-where": ["⚠️", "#f0cf3c"], "title-indexes": ["🌳", "#3fcf86"], "title-rollback": ["⏪", "#9a82f6"],
+  "title-roulette": ["🎡", "#ff5a5a"], "title-accountant": ["📒", "#3cc8b4"], "title-1337": ["👾", "#39ff88"],
+  "title-quiz": ["🧠", "#d06cf0"], "title-legend": ["🏆", "#ffc83d"], "title-oligarch": ["👑", "#f6d77a"],
+};
+export function titleLook(item) {
+  const [icon, color] = TITLE_LOOKS[item?.id] || ["✦", "#c9b98a"];
+  return { icon, color };
+}
+export function cosmeticHint(item, noun = "титул") {
+  if (!item) return "";
+  const tier = tierOf(item);
+  const price = Number(item.price);
+  const fem = { common: "обычная", rare: "редкая", epic: "эпическая", legend: "легендарная", elite: "элитная" };
+  const adj = noun === "рамка" ? fem[tier] : tier === "elite" ? "элитный" : TIER_LABELS[tier].toLowerCase();
+  return `${item.title} — ${adj} ${noun}` + (price > 0 ? ` · ${fmtLK(price)} ЛК` : "");
+}

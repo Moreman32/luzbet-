@@ -1131,21 +1131,25 @@ body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-sp
 .cosmetic-name img { flex:none; object-fit:contain; }
 .cosmetic-title { display:block; font-size:.8rem; font-weight:500; color:#d5c293; overflow-wrap:anywhere; }
 .cosmetic-title:empty { display:none; }
-/* Купленный титул: оформление по редкости (цена в магазине). */
-.cosmetic-title.bought { --t1:#c9b98a; --t2:#c9b98a; --ink:#e9dcb4; --glow:transparent; --mark:"•";
-  display:inline-flex; align-items:center; gap:4px; width:max-content; max-width:100%; margin-top:3px; padding:2px 9px 2px 7px;
-  border-radius:999px; font-size:.78rem; font-weight:750; letter-spacing:.02em; color:var(--ink);
-  border:1px solid color-mix(in srgb, var(--t1) 70%, transparent); background:color-mix(in srgb, var(--t1) 12%, transparent); }
-.cosmetic-title.bought::before { content:var(--mark); font-size:.85em; }
-.cosmetic-title.bought[data-tier="rare"] { --t1:#4fb6e8; --ink:#bfe6fb; --mark:"◆"; box-shadow:0 0 8px #4fb6e833; }
-.cosmetic-title.bought[data-tier="epic"] { --t1:#b072f0; --ink:#fff; --mark:"✦"; border-color:#c99af7;
-  background:linear-gradient(90deg, #6d2fb4, #a45be8 55%, #6d2fb4); box-shadow:0 0 12px #b072f055; }
-.cosmetic-title.bought[data-tier="legend"] { --ink:#1b1405; --mark:"♛"; font-weight:800; border-color:#ffe9a8;
-  background:linear-gradient(90deg, #f6d77a, #e0a93a 55%, #f6d77a); box-shadow:0 0 14px #e0a93a66; }
-.cosmetic-title.bought[data-tier="elite"] { --ink:#ffe9a8; --mark:"👑"; font-weight:850; text-transform:uppercase; letter-spacing:.06em;
-  border:1px solid #f6d77a; background:linear-gradient(110deg, #121212 0%, #2b2414 40%, #6b5520 50%, #2b2414 60%, #121212 100%) 0 0/250% 100%;
-  box-shadow:0 0 0 1px #000 inset, 0 0 16px #f6d77a88; animation:tierShine 3.2s linear infinite; }
+/* Купленный титул: у каждого свои иконка и цвет (--hue), уровень редкости задаёт форму и силу эффекта. */
+.cosmetic-title.bought { --hue:#c9b98a; display:inline-flex; align-items:center; gap:5px; width:max-content; max-width:100%;
+  margin-top:3px; padding:2px 9px 2px 6px; border-radius:6px; font-size:.78rem; font-weight:700; letter-spacing:.01em; cursor:help;
+  color:color-mix(in srgb, var(--hue) 55%, #fff); border:1px dashed color-mix(in srgb, var(--hue) 65%, transparent); background:transparent; }
+.cosmetic-title.bought::before { content:attr(data-icon); font-size:.9em; line-height:1; }
+.cosmetic-title.bought[data-tier="rare"] { border-radius:999px; border-style:solid; color:color-mix(in srgb, var(--hue) 35%, #fff);
+  background:color-mix(in srgb, var(--hue) 18%, transparent); box-shadow:0 0 9px color-mix(in srgb, var(--hue) 35%, transparent); }
+.cosmetic-title.bought[data-tier="epic"] { border-radius:999px; border:1px solid color-mix(in srgb, var(--hue) 60%, #fff); color:#fff; font-weight:800;
+  background:linear-gradient(100deg, color-mix(in srgb, var(--hue) 70%, #000) 0%, var(--hue) 50%, color-mix(in srgb, var(--hue) 70%, #000) 100%);
+  box-shadow:0 0 14px color-mix(in srgb, var(--hue) 55%, transparent); text-shadow:0 1px 2px #0007; }
+.cosmetic-title.bought[data-tier="legend"] { border-radius:999px; border:1px solid #fff3c4; color:#1b1405; font-weight:850;
+  background:linear-gradient(100deg, #f6d77a 0%, var(--hue) 45%, #fff1b8 50%, var(--hue) 55%, #f6d77a 100%) 0 0/220% 100%;
+  box-shadow:0 0 16px color-mix(in srgb, var(--hue) 70%, transparent); animation:tierShine 4.5s linear infinite; }
+.cosmetic-title.bought[data-tier="elite"] { border-radius:4px; border:1px solid #f6d77a; color:#ffe9a8; font-weight:850; text-transform:uppercase; letter-spacing:.07em;
+  background:linear-gradient(110deg, #121212 0%, #2b2414 40%, #6b5520 50%, #2b2414 60%, #121212 100%) 0 0/250% 100%;
+  box-shadow:0 0 0 1px #000 inset, 0 0 18px #f6d77a88; animation:tierShine 3.2s linear infinite; }
 @keyframes tierShine { to { background-position:-250% 0; } }
+@media (prefers-reduced-motion: reduce) { .cosmetic-title.bought { animation:none !important; } }
+.cosmetic-avatar[title] { cursor:help; }
 
 .rating-row:has(.cosmetic-nameplate.has-bought) { --bar:#c9b98a; box-shadow:inset 3px 0 0 var(--bar);
   background:linear-gradient(90deg, color-mix(in srgb, var(--bar) 10%, transparent), transparent 60%); }
@@ -1156,7 +1160,7 @@ body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-sp
 .rating-row:has(.has-bought[data-tier="elite"]) { --bar:#f6d77a; box-shadow:inset 5px 0 0 var(--bar), inset 0 0 0 1px #f6d77a55, 0 0 18px #f6d77a33;
   background:linear-gradient(90deg, #f6d77a26, #f6d77a08 70%, transparent); }
 .rating-row:has(.has-bought[data-tier="elite"]) .cosmetic-name b { color:#ffe9a8; text-shadow:0 0 10px #f6d77a88; }
-@media (prefers-reduced-motion: reduce) { .cosmetic-title.bought[data-tier="elite"] { animation:none; } }
+.rating-row:has(.has-bought[data-tier="elite"]) .cosmetic-avatar { box-shadow:0 0 0 2px #f6d77a, 0 0 14px #f6d77a88; border-radius:50%; }
 .cosmetic-profile { display:flex; align-items:center; gap:14px; min-height:104px; padding:16px; border-radius:var(--r-sm); background:#142429 center/cover; color:#f8f2e7; }
 .cosmetic-profile .cosmetic-avatar .ava { width:68px; height:68px; }
 .shop { padding-block:22px 40px; }

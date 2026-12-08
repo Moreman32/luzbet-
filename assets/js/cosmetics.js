@@ -1,7 +1,7 @@
-import { rpc } from "./api.js?v=2.7.4";
-import { h } from "./ui.js?v=2.7.4";
-import { avatarEl } from "./avatars.js?v=2.7.4";
-import { shopAsset, tierOf, topTier, TIER_LABELS } from "./shop-logic.mjs?v=2.7.4";
+import { rpc } from "./api.js?v=2.7.5";
+import { h } from "./ui.js?v=2.7.5";
+import { avatarEl } from "./avatars.js?v=2.7.5";
+import { shopAsset, tierOf, topTier, titleLook, cosmeticHint } from "./shop-logic.mjs?v=2.7.5";
 
 const cache = new Map(), pending = new Map(), requested = new Set();
 let scheduled = false;
@@ -58,6 +58,7 @@ export function avatarWithFrame(user, size = "md") {
     if (!path) return;
     const src = ["sm","md","btn"].includes(size) ? path.replace(/\.webp$/, "-128.webp") : path;
     const img = h("img", { class: "cosmetic-frame", src, alt: "", decoding: "async" });
+    el.title = cosmeticHint(c.frame, "рамка");
     img.onerror = () => { img.remove(); el.classList.remove("framed"); };
     el.classList.add("framed");
     el.append(img);
@@ -70,13 +71,16 @@ export function nameplate(user, fallback = "") {
   const el = h("span", { class: "cosmetic-nameplate" }, name, title);
   decorate(user, (c) => {
     const src = shopAsset(c.badge?.asset);
-    if (src) name.append(h("img", { src, alt: c.badge.title || "", title: c.badge.title, width: 18, height: 18 }));
+    if (src) name.append(h("img", { src, alt: c.badge.title || "", title: cosmeticHint(c.badge, "значок"), width: 18, height: 18 }));
     if (c.title?.title) {
       const tier = tierOf(c.title);
       title.textContent = c.title.title;
       title.classList.add("bought");
+      const look = titleLook(c.title);
       title.dataset.tier = tier;
-      title.title = TIER_LABELS[tier] + " титул из магазина конторы";
+      title.dataset.icon = look.icon;
+      title.style.setProperty("--hue", look.color);
+      title.title = cosmeticHint(c.title);
     }
     const top = topTier(c);
     if (top) { el.classList.add("has-bought"); el.dataset.tier = top; }
