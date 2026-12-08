@@ -1,7 +1,7 @@
-import { rpc } from "../api.js?v=2.7.0";
-import { actionButton, dt, fmt, h, newKey, toast } from "../ui.js?v=2.7.0";
-import { profileCosmetics, rememberCosmetics } from "../cosmetics.js?v=2.7.0";
-import { equipAction, KINDS, payloadText, STATUS } from "../shop-logic.mjs?v=2.7.0";
+import { rpc } from "../api.js?v=2.7.1";
+import { actionButton, dt, fmt, h, newKey, toast } from "../ui.js?v=2.7.1";
+import { profileCosmetics, rememberCosmetics } from "../cosmetics.js?v=2.7.1";
+import { equipAction, KINDS, payloadText, STATUS } from "../shop-logic.mjs?v=2.7.1";
 
 const serviceNotes = {
   "svc-shoutout": "Если заказ не выйдет за два эфирных часа, ЛК вернутся.",
@@ -10,7 +10,20 @@ const serviceNotes = {
   "svc-studio": "Выбранная студия появится в следующем выпуске анекдотов.",
   "svc-portrait": "Если угол занят, портрет дождётся своей очереди.",
   "svc-joke-topic": "Следующий выпуск откроется анекдотом на выбранную тему.",
+  "svc-sponsor": "Неделя начнётся в ближайшее эфирное окно. Если спонсор уже есть — вы следующий в очереди.",
+  "svc-signature-gag": "30 дней, раз в день после 11:00 — ведущий показывает ваш гэг с подписью «по заказу».",
 };
+// Остаток: тираж косметики и дневной лимит услуг.
+function stockTag(item) {
+  if (item.kind !== "service" && item.stock != null && item.meta?.stock_total)
+    return item.stock > 0 ? "Осталось " + fmt(item.stock) + " из " + fmt(item.meta.stock_total) : "Распродано";
+  if (item.kind === "service" && item.stock != null && item.meta?.stock_total)
+    return item.stock > 0 ? "Мест: " + fmt(item.stock) + " из " + fmt(item.meta.stock_total) : "Мест нет";
+  if (item.left_today != null) return item.left_today > 0 ? "Сегодня осталось " + fmt(item.left_today) + " из " + fmt(item.meta.daily_limit) : "На сегодня всё — завтра снова";
+  if (item.open_orders != null && item.meta?.max_open) return item.open_orders >= item.meta.max_open ? "Очередь занята" : item.open_orders ? "Сейчас идёт спонсор — вы будете следующим" : "Свободно";
+  return null;
+}
+const soldOut = (item) => item.stock === 0 || item.left_today === 0 || (item.meta?.max_open && item.open_orders >= item.meta.max_open);
 
 export async function mount(root, { app }) {
   if (app.me.shopAllowed === false) { app.go("lobby"); return; }
@@ -72,15 +85,18 @@ export async function mount(root, { app }) {
     const days = item.available_until && Math.max(0, Math.ceil((Date.parse(item.available_until) - Date.now()) / 864e5));
     const show = kind === "service"
       ? h("div", { class: "shop-service-preview", "aria-hidden": "true" },
-        h("span", {}, ({ "svc-shoutout":"◉","svc-ticker":"≋","svc-gag":"▶","svc-studio":"▣","svc-portrait":"◎","svc-joke-topic":"✦" })[id]))
+        h("span", {}, ({ "svc-shoutout":"◉","svc-ticker":"≋","svc-gag":"▶","svc-studio":"▣","svc-portrait":"◎","svc-joke-topic":"✦","svc-sponsor":"★","svc-signature-gag":"♛" })[id]))
       : profileCosmetics({ ...me, cosmetics: { ...data.equipped, [kind]: item } });
-    return h("article", { class: "shop-product" }, show, h("div", { class: "shop-product-info" },
+    const left = stockTag(item), gone = soldOut(item) && !item.owned;
+    return h("article", { class: ["shop-product", item.meta?.elite && "elite", gone && "sold-out"] }, show, h("div", { class: "shop-product-info" },
       h("div", { class: "shop-product-heading" }, h("h2", {}, title), h("strong", { class: "num gold" }, fmt(price), " ЛК")),
       h("p", {}, description),
-      h("div", { class: "shop-tags" }, item.owned && h("span", {}, "Куплено"),
+      h("div", { class: "shop-tags" }, item.meta?.elite && h("span", { class: "elite-tag" }, "Элита"),
+        item.owned && h("span", {}, "Куплено"),
+        left && !item.owned && h("span", { class: gone ? "out" : null }, left),
         wear?.id === null && h("span", {}, "Надето"),
         days > 0 && h("span", {}, "До конца продажи: ", fmt(days), " дн."),
-        !item.on_sale && h("span", {}, "Снято с продажи")),
+        !item.on_sale && item.stock !== 0 && h("span", {}, "Снято с продажи")),
       h("div", { class: "row wrap shop-product-actions" },
         wear && actionButton(wear.label, async (event) => {
           try {
@@ -92,8 +108,8 @@ export async function mount(root, { app }) {
             body.children[index]?.querySelector("button")?.focus();
           } catch (e) { toast(e.message, "error"); }
         }, { class: "btn primary" }),
-        canBuy && item.on_sale && !item.owned && h("button", { class: "btn primary", type: "button", onclick: () => buy(item) }, "Купить"),
-        canBuy && item.on_sale && kind !== "service" && h("button", { class: "btn", type: "button", onclick: () => buy(item, true) }, "Подарить"))));
+        canBuy && item.on_sale && !item.owned && !gone && h("button", { class: "btn primary", type: "button", onclick: () => buy(item) }, "Купить"),
+        canBuy && item.on_sale && kind !== "service" && !gone && h("button", { class: "btn", type: "button", onclick: () => buy(item, true) }, "Подарить"))));
   }
 
   function buy(item, gift = false) {

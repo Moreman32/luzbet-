@@ -1201,3 +1201,8 @@ body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-sp
 .nav-more.open .nav-more-list { display: grid; gap: 2px; }
 .nav-more-list a { display: block; }
 @media (max-width: 1180px) { .hdr .logo small { display: none; } }
+/* Магазин: остатки и элитная полка */
+.shop-product.elite { border-color: color-mix(in srgb, var(--gold-2) 60%, var(--line-2)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold-2) 25%, transparent), var(--shadow-2); }
+.shop-tags .elite-tag { background: var(--gold-2); color: var(--bg); font-weight: 700; }
+.shop-tags .out { color: var(--burgundy-2); font-weight: 700; }
+.shop-product.sold-out .shop-product-info > :not(.shop-tags) { opacity: .7; }

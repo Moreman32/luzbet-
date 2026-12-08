@@ -688,5 +688,495 @@
       "talk-wide": "/Users/moreman32/.codex/generated_images/01a22177-d71a-70f3-9fbd-41449f07261c/exec-5f2cb492-8493-49b9-a43e-1949f3e189c7.png",
       "blink": "/Users/moreman32/.codex/generated_images/01a22177-d71a-70f3-9fbd-41449f07261c/exec-fbba84d9-c995-4f83-9fe6-bb44ce52c4fa.png"
     }
+  },
+  {
+    "eyesROI": [
+      851,
+      247,
+      214,
+      67
+    ],
+    "identityReferences": [
+      "Стас.png",
+      "assets/host/desk-idle.webp"
+    ],
+    "keepComponents": 1,
+    "matte": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/euphoria-idle.png",
+    "mouthROI": [
+      860,
+      378,
+      167,
+      174
+    ],
+    "name": "euphoria",
+    "prompts": {
+      "blink": "Precise-object-edit. Make ONE blink frame from this supplied idle. Change ONLY eyelids, close BOTH eyes fully for one natural blink. Keep original mouth exactly. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, other facial features, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside mouth or eyes. Transparent 16:9 image. No text added.",
+      "idle": "Use case: identity-preserve. ONE photorealistic 16:9 transparent foreground idle pose euphoria for TV, target canvas 1920x1080. Image 1 is real Stas identity; image 2 approved anchor likeness, scale, lighting and suit. Preserve exact man, age, broad face/body, short swept dark hair, blue grey eyes, reddish brown beard, natural unretouched skin. Same navy suit white shirt burgundy tie slightly askew. He has leapt up in wild joy, BOTH arms raised, two clenched fists fully inside frame, exuberant open mouth joyful shout and raised brows, emotion readable across room. Waist up, centered, large face but room above both fists, face fully visible. Soft neutral broadcast light. TRUE transparent background, no studio or desk or backdrop residue from image 2. No cats, alcohol, brands, weapons, tears, humiliation, text or watermark. Anatomically correct hands. Create only this one idle pose, no grid.",
+      "talk": "Precise-object-edit. Make ONE talk frame from this supplied idle. Change ONLY lips/mouth to a small speech opening, much smaller than a shout, preserving joyful expression. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, other facial features, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside mouth or eyes. Transparent 16:9 image. No text added.",
+      "talk-wide": "Precise-object-edit. Make ONE talk-wide frame from this supplied idle. Change ONLY lips/mouth to a wider rounded spoken vowel, visibly distinct from idle and talk. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, other facial features, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside mouth or eyes. Transparent 16:9 image. No text added."
+    },
+    "scene": "Both clenched fists raised in euphoric celebration; joyful open-mouthed shout; tie slightly askew.",
+    "source": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/euphoria-idle.png",
+    "variants": {
+      "blink": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/euphoria-blink.png",
+      "talk": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/euphoria-talk.png",
+      "talk-wide": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/euphoria-talk-wide.png"
+    },
+    "roiMethod": "Apple Vision landmarks.swift: union of idle and talk-wide mouth ROIs; idle eyes ROI; visual review."
+  },
+  {
+    "eyesROI": [
+      882,
+      173,
+      200,
+      71
+    ],
+    "identityReferences": [
+      "Стас.png",
+      "assets/host/desk-idle.webp"
+    ],
+    "keepComponents": 32,
+    "matte": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/money-rain-idle.png",
+    "mouthROI": [
+      919,
+      286,
+      175,
+      164
+    ],
+    "name": "money-rain",
+    "prompts": {
+      "blink": "Precise-object-edit. Make ONE blink frame from this supplied idle. Change ONLY eyelids, close BOTH eyes fully for one natural blink. Keep original mouth exactly. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, other facial features, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside mouth or eyes. Transparent 16:9 image. No text added.",
+      "idle": "Identity-preserve. ONE photorealistic 16:9 transparent foreground idle pose for TV, target 1920x1080. Image 1 real Stas identity; image 2 approved anchor likeness, scale, lighting and suit. Preserve exact man, age, broad face/body, short swept dark hair, blue grey eyes, reddish brown beard, natural unretouched skin. Same navy suit white shirt burgundy tie. Large head/upper body centered as anchor; hands/props fully inside frame, face and mouth visible. Soft neutral broadcast light. TRUE transparent background, no studio or backdrop residue from image 2. No cats, alcohol, brands, weapons, tears, humiliation, watermark. Text only «ЛК» if banknotes. Anatomically correct hands. Only one pose, no grid. Action: Seated, looking upward with broad delighted smile, open palms, fictional paper bills marked only «ЛК» falling in the air above and beside him. Bills never cover face or hands. No desk.",
+      "talk": "Precise-object-edit. Make ONE talk frame from this supplied idle. Change ONLY lips/mouth to a small speech opening, much smaller than a shout, preserving joyful expression. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, other facial features, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside mouth or eyes. Transparent 16:9 image. No text added.",
+      "talk-wide": "Precise-object-edit. Make ONE talk-wide frame from this supplied idle. Change ONLY lips/mouth to a wider rounded spoken vowel, visibly distinct from idle and talk. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, other facial features, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside mouth or eyes. Transparent 16:9 image. No text added."
+    },
+    "scene": "Seated, looking upward with broad delighted smile, open palms, fictional paper bills marked only «ЛК» falling in the air above and beside him. Bills never cover face or hands. No desk.",
+    "source": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/money-rain-idle.png",
+    "variants": {
+      "blink": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/money-rain-blink.png",
+      "talk": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/money-rain-talk.png",
+      "talk-wide": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/money-rain-talk-wide.png"
+    },
+    "roiMethod": "Apple Vision landmarks.swift: union of idle and talk-wide mouth ROIs; idle eyes ROI; visual review."
+  },
+  {
+    "eyesROI": [
+      844,
+      255,
+      232,
+      110
+    ],
+    "identityReferences": [
+      "Стас.png",
+      "assets/host/desk-idle.webp"
+    ],
+    "keepComponents": 1,
+    "matte": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/smug-idle.png",
+    "mouthROI": [
+      817,
+      406,
+      192,
+      169
+    ],
+    "name": "smug",
+    "prompts": {
+      "blink": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY eyelids, close BOTH eyes fully for one natural blink. Keep original mouth exactly.",
+      "idle": "Identity-preserve. ONE photorealistic 16:9 transparent foreground idle pose for TV, target 1920x1080. Image 1 real Stas identity; image 2 approved anchor likeness, scale, lighting and suit. Preserve exact man, age, broad face/body, short swept dark hair, blue grey eyes, reddish brown beard, natural unretouched skin. Same navy suit white shirt burgundy tie. Large head/upper body centered as anchor; hands/props fully inside frame, face and mouth visible. Soft neutral broadcast light. TRUE transparent background, no studio or backdrop residue from image 2. No cats, alcohol, brands, weapons, tears, humiliation, watermark. Text only «ЛК» if banknotes. Anatomically correct hands. Only one pose, no grid. Action: Leaning back in chair, both hands behind head, elbows fully visible, smug asymmetric half-smile, one eyebrow raised, an exaggerated 'I told you' expression.",
+      "talk": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth: lips slightly parted for a SMALL speech opening, keep original emotional mood and all eyes untouched.",
+      "talk-wide": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth to a wider open spoken vowel, visibly wider than talk, realistic teeth. Keep original emotional mood and eyes unchanged."
+    },
+    "scene": "Leaning back in chair, both hands behind head, elbows fully visible, smug asymmetric half-smile, one eyebrow raised, an exaggerated 'I told you' expression.",
+    "source": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/smug-idle.png",
+    "variants": {
+      "blink": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/smug-blink.png",
+      "talk": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/smug-talk.png",
+      "talk-wide": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/smug-talk-wide.png"
+    },
+    "roiMethod": "Apple Vision landmarks.swift: union of idle and talk-wide mouth ROIs; idle eyes ROI; visual review."
+  },
+  {
+    "eyesROI": [
+      856,
+      238,
+      197,
+      62
+    ],
+    "identityReferences": [
+      "Стас.png",
+      "assets/host/desk-idle.webp"
+    ],
+    "keepComponents": 1,
+    "matte": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/fist-pump-idle.png",
+    "mouthROI": [
+      860,
+      350,
+      164,
+      136
+    ],
+    "name": "fist-pump",
+    "prompts": {
+      "blink": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY eyelids, close BOTH eyes fully for one natural blink. Keep original mouth exactly.",
+      "idle": "Identity-preserve. ONE photorealistic 16:9 transparent foreground idle pose for TV, target 1920x1080. Image 1 real Stas identity; image 2 approved anchor likeness, scale, lighting and suit. Preserve exact man, age, broad face/body, short swept dark hair, blue grey eyes, reddish brown beard, natural unretouched skin. Same navy suit white shirt burgundy tie. Large head/upper body centered as anchor; hands/props fully inside frame, face and mouth visible. Soft neutral broadcast light. TRUE transparent background, no studio or backdrop residue from image 2. No cats, alcohol, brands, weapons, tears, humiliation, watermark. Text only «ЛК» if banknotes. Anatomically correct hands. Only one pose, no grid. Action: Short victorious fist pump at chest beside tie, restrained triumphant smile with teeth together, excited brows, other hand low.",
+      "talk": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth: lips slightly parted for a SMALL speech opening, keep original emotional mood and all eyes untouched.",
+      "talk-wide": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth to a wider open spoken vowel, visibly wider than talk, realistic teeth. Keep original emotional mood and eyes unchanged."
+    },
+    "scene": "Short victorious fist pump at chest beside tie, restrained triumphant smile with teeth together, excited brows, other hand low.",
+    "source": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/fist-pump-idle.png",
+    "variants": {
+      "blink": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/fist-pump-blink.png",
+      "talk": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/fist-pump-talk.png",
+      "talk-wide": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/fist-pump-talk-wide.png"
+    },
+    "roiMethod": "Apple Vision landmarks.swift: union of idle and talk-wide mouth ROIs; idle eyes ROI; visual review."
+  },
+  {
+    "eyesROI": [
+      859,
+      240,
+      206,
+      79
+    ],
+    "identityReferences": [
+      "Стас.png",
+      "assets/host/desk-idle.webp"
+    ],
+    "keepComponents": 1,
+    "matte": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/thumbs-up-idle.png",
+    "mouthROI": [
+      847,
+      357,
+      183,
+      152
+    ],
+    "name": "thumbs-up",
+    "prompts": {
+      "blink": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY eyelids, close BOTH eyes fully for one natural blink. Keep original mouth exactly.",
+      "idle": "Identity-preserve. ONE photorealistic 16:9 transparent foreground idle pose for TV, target 1920x1080. Image 1 real Stas identity; image 2 approved anchor likeness, scale, lighting and suit. Preserve exact man, age, broad face/body, short swept dark hair, blue grey eyes, reddish brown beard, natural unretouched skin. Same navy suit white shirt burgundy tie. Large head/upper body centered as anchor; hands/props fully inside frame, face and mouth visible. Soft neutral broadcast light. TRUE transparent background, no studio or backdrop residue from image 2. No cats, alcohol, brands, weapons, tears, humiliation, watermark. Text only «ЛК» if banknotes. Anatomically correct hands. Only one pose, no grid. Action: One big thumbs up toward camera, unmistakable playful wink (one eye closed, other open), broad smile. Fully visible hand anatomically correct.",
+      "talk": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth: lips slightly parted for a SMALL speech opening, keep original emotional mood and all eyes untouched. Keep the original one-eye wink exactly.",
+      "talk-wide": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth to a wider open spoken vowel, visibly wider than talk, realistic teeth. Keep original emotional mood and eyes unchanged. Keep the original one-eye wink exactly."
+    },
+    "scene": "One big thumbs up toward camera, unmistakable playful wink (one eye closed, other open), broad smile. Fully visible hand anatomically correct.",
+    "source": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/thumbs-up-idle.png",
+    "variants": {
+      "blink": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/thumbs-up-blink.png",
+      "talk": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/thumbs-up-talk.png",
+      "talk-wide": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/thumbs-up-talk-wide.png"
+    },
+    "roiMethod": "Apple Vision landmarks.swift: union of idle and talk-wide mouth ROIs; idle eyes ROI; visual review."
+  },
+  {
+    "eyesROI": [
+      845,
+      251,
+      212,
+      73
+    ],
+    "identityReferences": [
+      "Стас.png",
+      "assets/host/desk-idle.webp"
+    ],
+    "keepComponents": 1,
+    "matte": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/nail-biting-idle.png",
+    "mouthROI": [
+      909,
+      388,
+      115,
+      146
+    ],
+    "name": "nail-biting",
+    "prompts": {
+      "idle": "Identity-preserve. ONE photorealistic 16:9 transparent foreground idle pose for TV, target 1920x1080. Image 1 real Stas identity; image 2 approved anchor likeness, scale, lighting and suit. Preserve exact man, age, broad face/body, short swept dark hair, blue grey eyes, reddish brown beard, natural unretouched skin. Same navy suit white shirt burgundy tie. Large head/upper body centered as anchor; hands/props fully inside frame, face and mouth visible. Soft neutral broadcast light. TRUE transparent background, no studio or backdrop residue from image 2. No cats, alcohol, brands, weapons, tears, humiliation, watermark. Text only «ЛК» if banknotes. Anatomically correct hands. Only one pose, no grid. Action: Nervously biting a fingernail near mouth corner, head turned only slightly toward offscreen game, worried peaked eyebrows, tiny sweat on forehead. Fingers touch side of lip but leave center mouth and both eyes fully unobscured for lip animation.",
+      "talk": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth: lips slightly parted for a SMALL speech opening, keep original emotional mood and all eyes untouched. Preserve ALL fingers exactly, including where near beard or lip corner. Keep mouth and eyes unobscured.",
+      "talk-wide": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth to a wider open spoken vowel, visibly wider than talk, realistic teeth. Keep original emotional mood and eyes unchanged. Preserve ALL fingers exactly, including where near beard or lip corner. Keep mouth and eyes unobscured.",
+      "blink": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY eyelids, close BOTH eyes fully for one natural blink. Keep original mouth exactly. Preserve ALL fingers exactly, including where near beard or lip corner. Keep mouth and eyes unobscured."
+    },
+    "scene": "Nervously biting a fingernail near mouth corner, head turned only slightly toward offscreen game, worried peaked eyebrows, tiny sweat on forehead. Fingers touch side of lip but leave center mouth and both eyes fully unobscured for lip animation.",
+    "source": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/nail-biting-idle.png",
+    "variants": {
+      "talk": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/nail-biting-talk.png",
+      "talk-wide": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/nail-biting-talk-wide.png",
+      "blink": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/nail-biting-blink.png"
+    },
+    "roiMethod": "Apple Vision landmarks.swift: union of idle and talk-wide mouth ROIs; idle eyes ROI; visual review. Mouth left edge restricted to preserve fingertip."
+  },
+  {
+    "eyesROI": [
+      874,
+      204,
+      202,
+      88
+    ],
+    "identityReferences": [
+      "Стас.png",
+      "assets/host/desk-idle.webp"
+    ],
+    "keepComponents": 1,
+    "matte": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/chin-stroke-idle.png",
+    "mouthROI": [
+      860,
+      338,
+      159,
+      144
+    ],
+    "name": "chin-stroke",
+    "prompts": {
+      "idle": "Identity-preserve. ONE photorealistic 16:9 transparent foreground idle pose for TV, target 1920x1080. Image 1 real Stas identity; image 2 approved anchor likeness, scale, lighting and suit. Preserve exact man, age, broad face/body, short swept dark hair, blue grey eyes, reddish brown beard, natural unretouched skin. Same navy suit white shirt burgundy tie. Large head/upper body centered as anchor; hands/props fully inside frame, face and mouth visible. Soft neutral broadcast light. TRUE transparent background, no studio or backdrop residue from image 2. No cats, alcohol, brands, weapons, tears, humiliation, watermark. Text only «ЛК» if banknotes. Anatomically correct hands. Only one pose, no grid. Action: Thoughtfully stroking bottom of beard well below lips with one hand, squinting, looking upward to side, comically deep concentration, mouth unobscured.",
+      "talk": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth: lips slightly parted for a SMALL speech opening, keep original emotional mood and all eyes untouched. Preserve ALL fingers exactly, including where near beard or lip corner. Keep mouth and eyes unobscured.",
+      "talk-wide": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth to a wider open spoken vowel, visibly wider than talk, realistic teeth. Keep original emotional mood and eyes unchanged. Preserve ALL fingers exactly, including where near beard or lip corner. Keep mouth and eyes unobscured.",
+      "blink": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY eyelids, close BOTH eyes fully for one natural blink. Keep original mouth exactly. Preserve ALL fingers exactly, including where near beard or lip corner. Keep mouth and eyes unobscured."
+    },
+    "scene": "Thoughtfully stroking bottom of beard well below lips with one hand, squinting, looking upward to side, comically deep concentration, mouth unobscured.",
+    "source": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/chin-stroke-idle.png",
+    "variants": {
+      "talk": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/chin-stroke-talk.png",
+      "talk-wide": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/chin-stroke-talk-wide.png",
+      "blink": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/chin-stroke-blink.png"
+    },
+    "roiMethod": "Apple Vision landmarks.swift: union of idle and talk-wide mouth ROIs; idle eyes ROI; visual review."
+  },
+  {
+    "eyesROI": [
+      830,
+      281,
+      250,
+      59
+    ],
+    "identityReferences": [
+      "Стас.png",
+      "assets/host/desk-idle.webp"
+    ],
+    "keepComponents": 1,
+    "matte": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/fingers-crossed-idle.png",
+    "mouthROI": [
+      844,
+      426,
+      202,
+      170
+    ],
+    "name": "fingers-crossed",
+    "prompts": {
+      "idle": "Identity-preserve. ONE photorealistic 16:9 transparent foreground idle pose for TV, target 1920x1080. Image 1 real Stas identity; image 2 approved anchor likeness, scale, lighting and suit. Preserve exact man, age, broad face/body, short swept dark hair, blue grey eyes, reddish brown beard, natural unretouched skin. Same navy suit white shirt burgundy tie. Large head/upper body centered as anchor; hands/props fully inside frame, face and mouth visible. Soft neutral broadcast light. TRUE transparent background, no studio or backdrop residue from image 2. No cats, alcohol, brands, weapons, tears, humiliation, watermark. Text only «ЛК» if banknotes. Anatomically correct hands. Only one pose, no grid. Action: Crossed index and middle fingers on BOTH hands beside face, hands separate from face, eyes half squeezed shut, lips tightly pressed, exaggerated hopeful tension, correct distinct fingers.",
+      "talk": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth: lips slightly parted for a SMALL speech opening, keep original emotional mood and all eyes untouched. Preserve ALL fingers exactly, including where near beard or lip corner. Keep mouth and eyes unobscured.",
+      "talk-wide": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth to a wider open spoken vowel, visibly wider than talk, realistic teeth. Keep original emotional mood and eyes unchanged. Preserve ALL fingers exactly, including where near beard or lip corner. Keep mouth and eyes unobscured.",
+      "blink": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY eyelids, close BOTH eyes fully for one natural blink. Keep original mouth exactly. Preserve ALL fingers exactly, including where near beard or lip corner. Keep mouth and eyes unobscured."
+    },
+    "scene": "Crossed index and middle fingers on BOTH hands beside face, hands separate from face, eyes half squeezed shut, lips tightly pressed, exaggerated hopeful tension, correct distinct fingers.",
+    "source": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/fingers-crossed-idle.png",
+    "variants": {
+      "talk": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/fingers-crossed-talk.png",
+      "talk-wide": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/fingers-crossed-talk-wide.png",
+      "blink": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/fingers-crossed-blink.png"
+    },
+    "roiMethod": "Apple Vision landmarks.swift: union of idle and talk-wide mouth ROIs; idle eyes ROI; visual review."
+  },
+  {
+    "eyesROI": [
+      853,
+      335,
+      225,
+      65
+    ],
+    "identityReferences": [
+      "Стас.png",
+      "assets/host/desk-idle.webp"
+    ],
+    "keepComponents": 1,
+    "matte": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/head-in-hands-idle.png",
+    "mouthROI": [
+      872,
+      471,
+      167,
+      157
+    ],
+    "name": "head-in-hands",
+    "prompts": {
+      "idle": "Identity-preserve. ONE photorealistic 16:9 transparent foreground idle pose for TV, target 1920x1080. Image 1 real Stas identity; image 2 approved anchor likeness, scale, lighting and suit. Preserve exact man, age, broad face/body, short swept dark hair, blue grey eyes, reddish brown beard, natural unretouched skin. Same navy suit white shirt burgundy tie. Large head/upper body centered as anchor; hands/props fully inside frame, face and mouth visible. Soft neutral broadcast light. TRUE transparent background, no studio or backdrop residue from image 2. No cats, alcohol, brands, weapons, tears, humiliation, watermark. Text only «ЛК» if banknotes. Anatomically correct hands. Only one pose, no grid. Action: Both hands clutch top sides of head, fingers in hair, looking down at desk with comical dismay, face tilted only slightly down so mouth and eyes fully visible, no tears.",
+      "talk": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth: lips slightly parted for a SMALL speech opening, keep original emotional mood and all eyes untouched. Preserve original resigned or worried emotional mood; no new smile, no tears.",
+      "talk-wide": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth to a wider open spoken vowel, visibly wider than talk, realistic teeth. Keep original emotional mood and eyes unchanged. Preserve original resigned or worried emotional mood; no new smile, no tears.",
+      "blink": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY eyelids, close BOTH eyes fully for one natural blink. Keep original mouth exactly. Preserve original resigned or worried emotional mood; no new smile, no tears."
+    },
+    "scene": "Both hands clutch top sides of head, fingers in hair, looking down at desk with comical dismay, face tilted only slightly down so mouth and eyes fully visible, no tears.",
+    "source": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/head-in-hands-idle.png",
+    "variants": {
+      "talk": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/head-in-hands-talk.png",
+      "talk-wide": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/head-in-hands-talk-wide.png",
+      "blink": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/head-in-hands-blink.png"
+    },
+    "roiMethod": "Apple Vision landmarks.swift: union of idle and talk-wide mouth ROIs; idle eyes ROI; visual review."
+  },
+  {
+    "eyesROI": [
+      863,
+      222,
+      198,
+      64
+    ],
+    "identityReferences": [
+      "Стас.png",
+      "assets/host/desk-idle.webp"
+    ],
+    "keepComponents": 1,
+    "matte": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/stare-void-idle.png",
+    "mouthROI": [
+      886,
+      343,
+      130,
+      144
+    ],
+    "name": "stare-void",
+    "prompts": {
+      "idle": "Identity-preserve. ONE photorealistic 16:9 transparent foreground idle pose for TV, target 1920x1080. Image 1 real Stas identity; image 2 approved anchor likeness, scale, lighting and suit. Preserve exact man, age, broad face/body, short swept dark hair, blue grey eyes, reddish brown beard, natural unretouched skin. Same navy suit white shirt burgundy tie. Large head/upper body centered as anchor; hands/props fully inside frame, face and mouth visible. Soft neutral broadcast light. TRUE transparent background, no studio or backdrop residue from image 2. No cats, alcohol, brands, weapons, tears, humiliation, watermark. Text only «ЛК» if banknotes. Anatomically correct hands. Only one pose, no grid. Action: Blank thousand-yard stare into middle distance, dropped shoulders, slack resigned expression, slightly parted lips, comic stunned reaction to losing, no tears.",
+      "talk": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth: lips slightly parted for a SMALL speech opening, keep original emotional mood and all eyes untouched. Preserve original resigned or worried emotional mood; no new smile, no tears.",
+      "talk-wide": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth to a wider open spoken vowel, visibly wider than talk, realistic teeth. Keep original emotional mood and eyes unchanged. Preserve original resigned or worried emotional mood; no new smile, no tears.",
+      "blink": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY eyelids, close BOTH eyes fully for one natural blink. Keep original mouth exactly. Preserve original resigned or worried emotional mood; no new smile, no tears."
+    },
+    "scene": "Blank thousand-yard stare into middle distance, dropped shoulders, slack resigned expression, slightly parted lips, comic stunned reaction to losing, no tears.",
+    "source": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/stare-void-idle.png",
+    "variants": {
+      "talk": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/stare-void-talk.png",
+      "talk-wide": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/stare-void-talk-wide.png",
+      "blink": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/stare-void-blink.png"
+    },
+    "roiMethod": "Apple Vision landmarks.swift: union of idle and talk-wide mouth ROIs; idle eyes ROI; visual review."
+  },
+  {
+    "eyesROI": [
+      858,
+      232,
+      214,
+      91
+    ],
+    "identityReferences": [
+      "Стас.png",
+      "assets/host/desk-idle.webp"
+    ],
+    "keepComponents": 1,
+    "matte": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/shrug-idle.png",
+    "mouthROI": [
+      848,
+      362,
+      170,
+      150
+    ],
+    "name": "shrug",
+    "prompts": {
+      "idle": "Identity-preserve. ONE photorealistic 16:9 transparent foreground idle pose for TV, target 1920x1080. Image 1 real Stas identity; image 2 approved anchor likeness, scale, lighting and suit. Preserve exact man, age, broad face/body, short swept dark hair, blue grey eyes, reddish brown beard, natural unretouched skin. Same navy suit white shirt burgundy tie. Large head/upper body centered as anchor; hands/props fully inside frame, face and mouth visible. Soft neutral broadcast light. TRUE transparent background, no studio or backdrop residue from image 2. No cats, alcohol, brands, weapons, tears, humiliation, watermark. Text only «ЛК» if banknotes. Anatomically correct hands. Only one pose, no grid. Action: Both hands spread palms up and shoulders raised in exaggerated shrug, crooked half smile 'oh well', eyebrows lifted.",
+      "talk": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth: lips slightly parted for a SMALL speech opening, keep original emotional mood and all eyes untouched. Preserve original resigned or worried emotional mood; no new smile, no tears.",
+      "talk-wide": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth to a wider open spoken vowel, visibly wider than talk, realistic teeth. Keep original emotional mood and eyes unchanged. Preserve original resigned or worried emotional mood; no new smile, no tears.",
+      "blink": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY eyelids, close BOTH eyes fully for one natural blink. Keep original mouth exactly. Preserve original resigned or worried emotional mood; no new smile, no tears."
+    },
+    "scene": "Both hands spread palms up and shoulders raised in exaggerated shrug, crooked half smile 'oh well', eyebrows lifted.",
+    "source": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/shrug-idle.png",
+    "variants": {
+      "talk": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/shrug-talk.png",
+      "talk-wide": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/shrug-talk-wide.png",
+      "blink": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/shrug-blink.png"
+    },
+    "roiMethod": "Apple Vision landmarks.swift: union of idle and talk-wide mouth ROIs; idle eyes ROI; visual review."
+  },
+  {
+    "eyesROI": [
+      860,
+      246,
+      219,
+      73
+    ],
+    "identityReferences": [
+      "Стас.png",
+      "assets/host/desk-idle.webp"
+    ],
+    "keepComponents": 1,
+    "matte": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/empty-wallet-idle.png",
+    "mouthROI": [
+      869,
+      390,
+      164,
+      160
+    ],
+    "name": "empty-wallet",
+    "prompts": {
+      "idle": "Identity-preserve. ONE photorealistic 16:9 transparent foreground idle pose for TV, target 1920x1080. Image 1 real Stas identity; image 2 approved anchor likeness, scale, lighting and suit. Preserve exact man, age, broad face/body, short swept dark hair, blue grey eyes, reddish brown beard, natural unretouched skin. Same navy suit white shirt burgundy tie. Large head/upper body centered as anchor; hands/props fully inside frame, face and mouth visible. Soft neutral broadcast light. TRUE transparent background, no studio or backdrop residue from image 2. No cats, alcohol, brands, weapons, tears, humiliation, watermark. Text only «ЛК» if banknotes. Anatomically correct hands. Only one pose, no grid. Action: Holding an opened clearly EMPTY brown wallet UPSIDE DOWN at chest, open compartments facing camera, ONE small realistic moth flying down out of wallet. Funny sad face, raised inner brows and downturned lips. Wallet and moth below face, no money.",
+      "talk": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth: lips slightly parted for a SMALL speech opening, keep original emotional mood and all eyes untouched. Preserve wallet/moth/telephone/hands if present EXACTLY. No obstruction of mouth or eyes, no added text. Keep original emotional expression.",
+      "talk-wide": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth to a wider open spoken vowel, visibly wider than talk, realistic teeth. Keep original emotional mood and eyes unchanged. Preserve wallet/moth/telephone/hands if present EXACTLY. No obstruction of mouth or eyes, no added text. Keep original emotional expression.",
+      "blink": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY eyelids, close BOTH eyes fully for one natural blink. Keep original mouth exactly. Preserve wallet/moth/telephone/hands if present EXACTLY. No obstruction of mouth or eyes, no added text. Keep original emotional expression."
+    },
+    "scene": "Holding an opened clearly EMPTY brown wallet UPSIDE DOWN at chest, open compartments facing camera, ONE small realistic moth flying down out of wallet. Funny sad face, raised inner brows and downturned lips. Wallet and moth below face, no money.",
+    "source": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/empty-wallet-idle.png",
+    "variants": {
+      "talk": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/empty-wallet-talk.png",
+      "talk-wide": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/empty-wallet-talk-wide.png",
+      "blink": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/empty-wallet-blink.png"
+    },
+    "roiMethod": "Apple Vision landmarks.swift: union of idle and talk-wide mouth ROIs; idle eyes ROI; visual review."
+  },
+  {
+    "eyesROI": [
+      826,
+      326,
+      267,
+      82
+    ],
+    "identityReferences": [
+      "Стас.png",
+      "assets/host/desk-idle.webp"
+    ],
+    "keepComponents": 1,
+    "matte": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/phone-mom-idle.png",
+    "mouthROI": [
+      889,
+      502,
+      164,
+      177
+    ],
+    "name": "phone-mom",
+    "prompts": {
+      "idle": "Identity-preserve. ONE photorealistic 16:9 transparent foreground idle pose for TV, target 1920x1080. Image 1 real Stas identity; image 2 approved anchor likeness, scale, lighting and suit. Preserve exact man, age, broad face/body, short swept dark hair, blue grey eyes, reddish brown beard, natural unretouched skin. Same navy suit white shirt burgundy tie. Large head/upper body centered as anchor; hands/props fully inside frame, face and mouth visible. Soft neutral broadcast light. TRUE transparent background, no studio or backdrop residue from image 2. No cats, alcohol, brands, weapons, tears, humiliation, watermark. Text only «ЛК» if banknotes. Anatomically correct hands. Only one pose, no grid. Action: Phone at ear, other palm cupped beside mouth as if whispering a guilty call to mom, apologetic guilty look directly into camera. Crucial palm beside cheek leaving entire mouth and eyes visible for speech animation. Plain unbranded phone, no text.",
+      "talk": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth: lips slightly parted for a SMALL speech opening, keep original emotional mood and all eyes untouched. Preserve wallet/moth/telephone/hands if present EXACTLY. No obstruction of mouth or eyes, no added text. Keep original emotional expression.",
+      "talk-wide": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth to a wider open spoken vowel, visibly wider than talk, realistic teeth. Keep original emotional mood and eyes unchanged. Preserve wallet/moth/telephone/hands if present EXACTLY. No obstruction of mouth or eyes, no added text. Keep original emotional expression.",
+      "blink": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY eyelids, close BOTH eyes fully for one natural blink. Keep original mouth exactly. Preserve wallet/moth/telephone/hands if present EXACTLY. No obstruction of mouth or eyes, no added text. Keep original emotional expression."
+    },
+    "scene": "Phone at ear, other palm cupped beside mouth as if whispering a guilty call to mom, apologetic guilty look directly into camera. Crucial palm beside cheek leaving entire mouth and eyes visible for speech animation. Plain unbranded phone, no text.",
+    "source": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/phone-mom-idle.png",
+    "variants": {
+      "talk": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/phone-mom-talk.png",
+      "talk-wide": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/phone-mom-talk-wide.png",
+      "blink": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/phone-mom-blink.png"
+    },
+    "roiMethod": "Apple Vision landmarks.swift: union of idle and talk-wide mouth ROIs; idle eyes ROI; visual review. Mouth right edge restricted to preserve cupped palm."
+  },
+  {
+    "eyesROI": [
+      867,
+      210,
+      195,
+      69
+    ],
+    "identityReferences": [
+      "Стас.png",
+      "assets/host/desk-idle.webp"
+    ],
+    "keepComponents": 1,
+    "matte": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/relief-idle.png",
+    "mouthROI": [
+      860,
+      318,
+      162,
+      131
+    ],
+    "name": "relief",
+    "prompts": {
+      "idle": "Identity-preserve. ONE photorealistic 16:9 transparent foreground idle pose for TV, target 1920x1080. Image 1 real Stas identity; image 2 approved anchor likeness, scale, lighting and suit. Preserve exact man, age, broad face/body, short swept dark hair, blue grey eyes, reddish brown beard, natural unretouched skin. Same navy suit white shirt burgundy tie. Large head/upper body centered as anchor; hands/props fully inside frame, face and mouth visible. Soft neutral broadcast light. TRUE transparent background, no studio or backdrop residue from image 2. No cats, alcohol, brands, weapons, tears, humiliation, watermark. Text only «ЛК» if banknotes. Anatomically correct hands. Only one pose, no grid. Action: Exhaling with relief, one hand over heart, eyelids half lowered still slightly open, gentle relieved smile, eyebrows relaxed, other hand low.",
+      "talk": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth: lips slightly parted for a SMALL speech opening, keep original emotional mood and all eyes untouched. Preserve wallet/moth/telephone/hands if present EXACTLY. No obstruction of mouth or eyes, no added text. Keep original emotional expression.",
+      "talk-wide": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY lips/mouth to a wider open spoken vowel, visibly wider than talk, realistic teeth. Keep original emotional mood and eyes unchanged. Preserve wallet/moth/telephone/hands if present EXACTLY. No obstruction of mouth or eyes, no added text. Keep original emotional expression.",
+      "blink": "Precise-object-edit. Make ONE animation frame from supplied idle. Preserve exact original canvas, scale, location, face identity, head angle, nose, beard, hair, hands, props, body, suit, lighting, transparency. Pixel aligned: NO movement, no recrop, no repaint outside the requested mouth or eyes. Transparent 16:9 image. No text added. Change ONLY eyelids, close BOTH eyes fully for one natural blink. Keep original mouth exactly. Preserve wallet/moth/telephone/hands if present EXACTLY. No obstruction of mouth or eyes, no added text. Keep original emotional expression."
+    },
+    "scene": "Exhaling with relief, one hand over heart, eyelids half lowered still slightly open, gentle relieved smile, eyebrows relaxed, other hand low.",
+    "source": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/relief-idle.png",
+    "variants": {
+      "talk": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/relief-talk.png",
+      "talk-wide": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/relief-talk-wide.png",
+      "blink": "/private/tmp/luzbet-tv-emotions/tv/emotions-sources/relief-blink.png"
+    },
+    "roiMethod": "Apple Vision landmarks.swift: union of idle and talk-wide mouth ROIs; idle eyes ROI; visual review."
   }
 ]
