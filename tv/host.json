@@ -143,6 +143,90 @@
     "talkWide": "assets/host/disappointed-talk-wide.webp",
     "blink": "assets/host/disappointed-blink.webp"
   },
+  "euphoria": {
+    "idle": "assets/host/euphoria-idle.webp",
+    "talk": "assets/host/euphoria-talk.webp",
+    "talkWide": "assets/host/euphoria-talk-wide.webp",
+    "blink": "assets/host/euphoria-blink.webp"
+  },
+  "money-rain": {
+    "idle": "assets/host/money-rain-idle.webp",
+    "talk": "assets/host/money-rain-talk.webp",
+    "talkWide": "assets/host/money-rain-talk-wide.webp",
+    "blink": "assets/host/money-rain-blink.webp"
+  },
+  "smug": {
+    "idle": "assets/host/smug-idle.webp",
+    "talk": "assets/host/smug-talk.webp",
+    "talkWide": "assets/host/smug-talk-wide.webp",
+    "blink": "assets/host/smug-blink.webp"
+  },
+  "fist-pump": {
+    "idle": "assets/host/fist-pump-idle.webp",
+    "talk": "assets/host/fist-pump-talk.webp",
+    "talkWide": "assets/host/fist-pump-talk-wide.webp",
+    "blink": "assets/host/fist-pump-blink.webp"
+  },
+  "thumbs-up": {
+    "idle": "assets/host/thumbs-up-idle.webp",
+    "talk": "assets/host/thumbs-up-talk.webp",
+    "talkWide": "assets/host/thumbs-up-talk-wide.webp",
+    "blink": "assets/host/thumbs-up-blink.webp"
+  },
+  "nail-biting": {
+    "idle": "assets/host/nail-biting-idle.webp",
+    "talk": "assets/host/nail-biting-talk.webp",
+    "talkWide": "assets/host/nail-biting-talk-wide.webp",
+    "blink": "assets/host/nail-biting-blink.webp"
+  },
+  "chin-stroke": {
+    "idle": "assets/host/chin-stroke-idle.webp",
+    "talk": "assets/host/chin-stroke-talk.webp",
+    "talkWide": "assets/host/chin-stroke-talk-wide.webp",
+    "blink": "assets/host/chin-stroke-blink.webp"
+  },
+  "fingers-crossed": {
+    "idle": "assets/host/fingers-crossed-idle.webp",
+    "talk": "assets/host/fingers-crossed-talk.webp",
+    "talkWide": "assets/host/fingers-crossed-talk-wide.webp",
+    "blink": "assets/host/fingers-crossed-blink.webp"
+  },
+  "head-in-hands": {
+    "idle": "assets/host/head-in-hands-idle.webp",
+    "talk": "assets/host/head-in-hands-talk.webp",
+    "talkWide": "assets/host/head-in-hands-talk-wide.webp",
+    "blink": "assets/host/head-in-hands-blink.webp"
+  },
+  "stare-void": {
+    "idle": "assets/host/stare-void-idle.webp",
+    "talk": "assets/host/stare-void-talk.webp",
+    "talkWide": "assets/host/stare-void-talk-wide.webp",
+    "blink": "assets/host/stare-void-blink.webp"
+  },
+  "shrug": {
+    "idle": "assets/host/shrug-idle.webp",
+    "talk": "assets/host/shrug-talk.webp",
+    "talkWide": "assets/host/shrug-talk-wide.webp",
+    "blink": "assets/host/shrug-blink.webp"
+  },
+  "empty-wallet": {
+    "idle": "assets/host/empty-wallet-idle.webp",
+    "talk": "assets/host/empty-wallet-talk.webp",
+    "talkWide": "assets/host/empty-wallet-talk-wide.webp",
+    "blink": "assets/host/empty-wallet-blink.webp"
+  },
+  "phone-mom": {
+    "idle": "assets/host/phone-mom-idle.webp",
+    "talk": "assets/host/phone-mom-talk.webp",
+    "talkWide": "assets/host/phone-mom-talk-wide.webp",
+    "blink": "assets/host/phone-mom-blink.webp"
+  },
+  "relief": {
+    "idle": "assets/host/relief-idle.webp",
+    "talk": "assets/host/relief-talk.webp",
+    "talkWide": "assets/host/relief-talk-wide.webp",
+    "blink": "assets/host/relief-blink.webp"
+  },
   "gags": [
     {
       "id": "money-fan",
@@ -1160,32 +1244,50 @@
       "analyst",
       "calculator",
       "professor",
-      "detective"
+      "detective",
+      "nail-biting",
+      "chin-stroke",
+      "fingers-crossed"
     ],
     "win": [
       "laughing",
-      "awards"
+      "awards",
+      "smug",
+      "fist-pump",
+      "thumbs-up"
     ],
     "bigwin": [
       "shocked",
-      "awards"
+      "awards",
+      "euphoria",
+      "money-rain"
     ],
     "loss": [
       "disappointed",
-      "tired"
+      "tired",
+      "stare-void",
+      "shrug"
     ],
     "bigloss": [
       "crisis",
-      "emergency"
+      "emergency",
+      "head-in-hands"
     ],
     "broke": [
-      "bankruptcy"
+      "bankruptcy",
+      "empty-wallet",
+      "phone-mom"
     ],
     "even": [
-      "desk"
+      "desk",
+      "thumbs-up",
+      "shrug",
+      "relief"
     ],
     "rescue": [
-      "director"
+      "director",
+      "phone-mom",
+      "relief"
     ]
   }
 }

@@ -95,6 +95,62 @@
     {
       "name": "disappointed",
       "purpose": "News anchor staring directly into camera with absolute closed-mouth disappointment in his own newsroom's competence, navy suit, still hands on papers, elegant studio."
+    },
+    {
+      "name": "euphoria",
+      "purpose": "Both clenched fists raised in euphoric celebration; joyful open-mouthed shout; tie slightly askew."
+    },
+    {
+      "name": "money-rain",
+      "purpose": "Seated smiling up at falling fictional ЛК banknotes, both palms open."
+    },
+    {
+      "name": "smug",
+      "purpose": "Leaning back with hands behind head, smug half-smile and raised eyebrow."
+    },
+    {
+      "name": "fist-pump",
+      "purpose": "Victorious fist at chest, restrained triumphant smile."
+    },
+    {
+      "name": "thumbs-up",
+      "purpose": "One big thumbs up toward camera, unmistakable playful wink (one eye closed, other open), broad smile. Fully visible hand anatomically correct."
+    },
+    {
+      "name": "nail-biting",
+      "purpose": "Nervously biting a fingernail near mouth corner, head turned only slightly toward offscreen game, worried peaked eyebrows, tiny sweat on forehead. Fingers touch side of lip but leave center mouth and both eyes fully unobscured for lip animation."
+    },
+    {
+      "name": "chin-stroke",
+      "purpose": "Thoughtfully stroking bottom of beard well below lips with one hand, squinting, looking upward to side, comically deep concentration, mouth unobscured."
+    },
+    {
+      "name": "fingers-crossed",
+      "purpose": "Crossed index and middle fingers on BOTH hands beside face, hands separate from face, eyes half squeezed shut, lips tightly pressed, exaggerated hopeful tension, correct distinct fingers."
+    },
+    {
+      "name": "head-in-hands",
+      "purpose": "Both hands clutch top sides of head, fingers in hair, looking down at desk with comical dismay, face tilted only slightly down so mouth and eyes fully visible, no tears."
+    },
+    {
+      "name": "stare-void",
+      "purpose": "Blank thousand-yard stare into middle distance, dropped shoulders, slack resigned expression, slightly parted lips, comic stunned reaction to losing, no tears."
+    },
+    {
+      "name": "shrug",
+      "purpose": "Both hands spread palms up and shoulders raised in exaggerated shrug, crooked half smile 'oh well', eyebrows lifted."
+    },
+    {
+      "name": "empty-wallet",
+      "purpose": "Holding an opened clearly EMPTY brown wallet UPSIDE DOWN at chest, open compartments facing camera, ONE small realistic moth flying down out of wallet. Funny sad face, raised inner brows and downturned lips. Wallet and moth below face, no money."
+    },
+    {
+      "name": "phone-mom",
+      "purpose": "Phone at ear, other palm cupped beside mouth as if whispering a guilty call to mom, apologetic guilty look directly into camera. Crucial palm beside cheek leaving entire mouth and eyes visible for speech animation. Plain unbranded phone, no text."
+    },
+    {
+      "name": "relief",
+      "purpose": "Exhaling with relief, one hand over heart, eyelids half lowered still slightly open, gentle relieved smile, eyebrows relaxed, other hand low."
     }
   ],
   "studios": [

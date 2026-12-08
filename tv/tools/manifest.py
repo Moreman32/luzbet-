@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build truthful manifests from existing assets. --complete requires all 137 files."""
+"""Build truthful manifests; --complete requires every resource in asset-spec.json."""
 import argparse
 import hashlib
 import json
@@ -50,7 +50,9 @@ def build(complete=False):
     previous_host = json.loads(host_path.read_text()) if host_path.exists() else {}
     extras = {key: previous_host[key] for key in ('gags', 'emotions') if key in previous_host}
     write_json(host_path, {**host, **extras})
-    # Keep the 137 core assets separate because layered previews and packaging use that count.
+    expected = sum(len(items) * (4 if category == 'host' else 1)
+                   for category, items in spec.items())
+    # Keep core assets separate from gag frames for layered previews and packaging.
     gag_frames = []
     for gag in extras.get('gags', []):
         for index, frame in enumerate(gag['frames'], 1):
@@ -59,13 +61,13 @@ def build(complete=False):
                   layering=dict(background='studios', foreground='host', blending='source-over',
                                 sharedCanvas=True, hostHasAlpha=True),
                   generator='built-in image_gen; deterministic FFmpeg finalization',
-                  expectedAssetCount=137, assetCount=len(assets),
+                  expectedAssetCount=expected, assetCount=len(assets),
                   complete=not missing, missing=missing, assets=assets, gagFrames=gag_frames)
     write_json(ROOT / 'assets-manifest.json', result)
     if complete:
         assert not missing, 'Missing assets: ' + ', '.join(missing)
-        assert len(host) == 24 and all(len(v) == 4 for v in host.values())
-    print(json.dumps(dict(created=len(assets), expected=137, missing=len(missing),
+        assert len(host) == len(spec['host']) and all(len(v) == 4 for v in host.values())
+    print(json.dumps(dict(created=len(assets), expected=expected, missing=len(missing),
                           bytes=sum(a['bytes'] for a in assets))))
     return result
 

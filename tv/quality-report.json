@@ -1,7 +1,7 @@
 {
   "complete": true,
-  "assetCount": 137,
-  "animationComparisons": 72,
+  "assetCount": 193,
+  "animationComparisons": 114,
   "checks": [
     {
       "pose": "desk",
@@ -863,6 +863,510 @@
         223,
         189,
         60
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "euphoria",
+      "state": "talk",
+      "roi": [
+        860,
+        378,
+        167,
+        174
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "euphoria",
+      "state": "talk-wide",
+      "roi": [
+        860,
+        378,
+        167,
+        174
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "euphoria",
+      "state": "blink",
+      "roi": [
+        851,
+        247,
+        214,
+        67
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "money-rain",
+      "state": "talk",
+      "roi": [
+        919,
+        286,
+        175,
+        164
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "money-rain",
+      "state": "talk-wide",
+      "roi": [
+        919,
+        286,
+        175,
+        164
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "money-rain",
+      "state": "blink",
+      "roi": [
+        882,
+        173,
+        200,
+        71
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "smug",
+      "state": "talk",
+      "roi": [
+        817,
+        406,
+        192,
+        169
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "smug",
+      "state": "talk-wide",
+      "roi": [
+        817,
+        406,
+        192,
+        169
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "smug",
+      "state": "blink",
+      "roi": [
+        844,
+        255,
+        232,
+        110
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "fist-pump",
+      "state": "talk",
+      "roi": [
+        860,
+        350,
+        164,
+        136
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "fist-pump",
+      "state": "talk-wide",
+      "roi": [
+        860,
+        350,
+        164,
+        136
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "fist-pump",
+      "state": "blink",
+      "roi": [
+        856,
+        238,
+        197,
+        62
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "thumbs-up",
+      "state": "talk",
+      "roi": [
+        847,
+        357,
+        183,
+        152
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "thumbs-up",
+      "state": "talk-wide",
+      "roi": [
+        847,
+        357,
+        183,
+        152
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "thumbs-up",
+      "state": "blink",
+      "roi": [
+        859,
+        240,
+        206,
+        79
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "nail-biting",
+      "state": "talk",
+      "roi": [
+        909,
+        388,
+        115,
+        146
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "nail-biting",
+      "state": "talk-wide",
+      "roi": [
+        909,
+        388,
+        115,
+        146
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "nail-biting",
+      "state": "blink",
+      "roi": [
+        845,
+        251,
+        212,
+        73
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "chin-stroke",
+      "state": "talk",
+      "roi": [
+        860,
+        338,
+        159,
+        144
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "chin-stroke",
+      "state": "talk-wide",
+      "roi": [
+        860,
+        338,
+        159,
+        144
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "chin-stroke",
+      "state": "blink",
+      "roi": [
+        874,
+        204,
+        202,
+        88
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "fingers-crossed",
+      "state": "talk",
+      "roi": [
+        844,
+        426,
+        202,
+        170
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "fingers-crossed",
+      "state": "talk-wide",
+      "roi": [
+        844,
+        426,
+        202,
+        170
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "fingers-crossed",
+      "state": "blink",
+      "roi": [
+        830,
+        281,
+        250,
+        59
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "head-in-hands",
+      "state": "talk",
+      "roi": [
+        872,
+        471,
+        167,
+        157
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "head-in-hands",
+      "state": "talk-wide",
+      "roi": [
+        872,
+        471,
+        167,
+        157
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "head-in-hands",
+      "state": "blink",
+      "roi": [
+        853,
+        335,
+        225,
+        65
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "stare-void",
+      "state": "talk",
+      "roi": [
+        886,
+        343,
+        130,
+        144
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "stare-void",
+      "state": "talk-wide",
+      "roi": [
+        886,
+        343,
+        130,
+        144
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "stare-void",
+      "state": "blink",
+      "roi": [
+        863,
+        222,
+        198,
+        64
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "shrug",
+      "state": "talk",
+      "roi": [
+        848,
+        362,
+        170,
+        150
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "shrug",
+      "state": "talk-wide",
+      "roi": [
+        848,
+        362,
+        170,
+        150
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "shrug",
+      "state": "blink",
+      "roi": [
+        858,
+        232,
+        214,
+        91
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "empty-wallet",
+      "state": "talk",
+      "roi": [
+        869,
+        390,
+        164,
+        160
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "empty-wallet",
+      "state": "talk-wide",
+      "roi": [
+        869,
+        390,
+        164,
+        160
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "empty-wallet",
+      "state": "blink",
+      "roi": [
+        860,
+        246,
+        219,
+        73
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "phone-mom",
+      "state": "talk",
+      "roi": [
+        889,
+        502,
+        164,
+        177
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "phone-mom",
+      "state": "talk-wide",
+      "roi": [
+        889,
+        502,
+        164,
+        177
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "phone-mom",
+      "state": "blink",
+      "roi": [
+        826,
+        326,
+        267,
+        82
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "relief",
+      "state": "talk",
+      "roi": [
+        860,
+        318,
+        162,
+        131
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "relief",
+      "state": "talk-wide",
+      "roi": [
+        860,
+        318,
+        162,
+        131
+      ],
+      "changedVisiblePixelsOutsideROI": 0,
+      "identicalAlpha": true
+    },
+    {
+      "pose": "relief",
+      "state": "blink",
+      "roi": [
+        867,
+        210,
+        195,
+        69
       ],
       "changedVisiblePixelsOutsideROI": 0,
       "identicalAlpha": true
