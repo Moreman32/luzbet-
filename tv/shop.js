@@ -1,4 +1,4 @@
-import { shopAsset } from "../assets/js/shop-logic.mjs?v=2.7.5";
+import { shopAsset } from "../assets/js/shop-logic.mjs?v=2.7.7";
 
 let avatars = {};
 export async function loadShopAvatars() {

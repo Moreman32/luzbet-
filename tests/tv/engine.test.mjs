@@ -22,7 +22,8 @@ test('480-second analytical pause returns to news and back without adding timers
   // Версии в ?v= меняются при каждом релизе — подменяем импорты без привязки к номеру.
   source=source.replace(/import \{[^}]*\} from "\.\/show\.js\?v=\d+";/,'const configureShow=()=>{},renderShow=async()=>false,stopShow=()=>{},dashboardIntro=()=>{},tickerFor=()=>null,setLive=()=>{},syncShopGag=()=>{},reactToChallenge=()=>{};')
    .replace(/import \{ officeRequested \} from "\.\/office-auth\.js\?v=\d+";/,'const officeRequested=false;')
-   .replace(/import \{ configureEggs, feedEggs \} from "\.\/eggs-banner\.js\?v=\d+";/,'const configureEggs=()=>{},feedEggs=()=>{};');
+   .replace(/import \{ configureEggs, feedEggs \} from "\.\/eggs-banner\.js\?v=\d+";/,'const configureEggs=()=>{},feedEggs=()=>{};')
+   .replace(/import \{ paintAiJoke \} from "\.\/ai-joke\.js\?v=\d+";/,'const paintAiJoke=()=>{};');
   source=source.replace(/"\.\/replay\.js\?v=\d+"/,JSON.stringify(moduleURL('export const nextReplay=async()=>null,showReplay=()=>false,replayAccess=async()=>false,clearReplay=()=>{},officeEnabled=()=>false;'))).replace(/"\.\/dashboard\.js\?v=\d+"/,JSON.stringify(moduleURL('export const showDashboard=()=>globalThis.__tvEngineTest.show(),hideDashboard=()=>globalThis.__tvEngineTest.hide(),dashboardRefresh=async()=>{},nextDashboardScreen=()=>{},setEggBoard=()=>{};')));
   await import(moduleURL(source));for(let i=0;i<20;i++)await flush();assert.equal(shows,1);assert.equal(timers.length,2);
   const tick=timers.find(t=>t.ms===1000).fn;
