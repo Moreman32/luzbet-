@@ -992,6 +992,167 @@
         "assets/gags/whiteboard-math/05.webp",
         "assets/gags/whiteboard-math/06.webp"
       ]
+    },
+    {
+      "id": "garland-tangle",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "season",
+        "gap"
+      ],
+      "from": "12-01",
+      "until": "01-10",
+      "frames": [
+        "assets/gags/garland-tangle/01.webp",
+        "assets/gags/garland-tangle/02.webp",
+        "assets/gags/garland-tangle/03.webp",
+        "assets/gags/garland-tangle/04.webp",
+        "assets/gags/garland-tangle/05.webp",
+        "assets/gags/garland-tangle/06.webp"
+      ]
+    },
+    {
+      "id": "snow-globe",
+      "fps": 6,
+      "seconds": 6,
+      "loop": true,
+      "when": [
+        "season",
+        "gap"
+      ],
+      "from": "12-01",
+      "until": "01-10",
+      "frames": [
+        "assets/gags/snow-globe/01.webp",
+        "assets/gags/snow-globe/02.webp",
+        "assets/gags/snow-globe/03.webp",
+        "assets/gags/snow-globe/04.webp",
+        "assets/gags/snow-globe/05.webp",
+        "assets/gags/snow-globe/06.webp"
+      ]
+    },
+    {
+      "id": "server-hug",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "gap"
+      ],
+      "frames": [
+        "assets/gags/server-hug/01.webp",
+        "assets/gags/server-hug/02.webp",
+        "assets/gags/server-hug/03.webp",
+        "assets/gags/server-hug/04.webp",
+        "assets/gags/server-hug/05.webp",
+        "assets/gags/server-hug/06.webp"
+      ]
+    },
+    {
+      "id": "selfie",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "gap"
+      ],
+      "frames": [
+        "assets/gags/selfie/01.webp",
+        "assets/gags/selfie/02.webp",
+        "assets/gags/selfie/03.webp",
+        "assets/gags/selfie/04.webp",
+        "assets/gags/selfie/05.webp",
+        "assets/gags/selfie/06.webp"
+      ]
+    },
+    {
+      "id": "replica-mirror",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "hold"
+      ],
+      "frames": [
+        "assets/gags/replica-mirror/01.webp",
+        "assets/gags/replica-mirror/02.webp",
+        "assets/gags/replica-mirror/03.webp",
+        "assets/gags/replica-mirror/04.webp",
+        "assets/gags/replica-mirror/05.webp",
+        "assets/gags/replica-mirror/06.webp"
+      ]
+    },
+    {
+      "id": "receipt-long",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "loss",
+        "bigloss"
+      ],
+      "frames": [
+        "assets/gags/receipt-long/01.webp",
+        "assets/gags/receipt-long/02.webp",
+        "assets/gags/receipt-long/03.webp",
+        "assets/gags/receipt-long/04.webp",
+        "assets/gags/receipt-long/05.webp",
+        "assets/gags/receipt-long/06.webp"
+      ]
+    },
+    {
+      "id": "champion-belt",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "bigwin"
+      ],
+      "frames": [
+        "assets/gags/champion-belt/01.webp",
+        "assets/gags/champion-belt/02.webp",
+        "assets/gags/champion-belt/03.webp",
+        "assets/gags/champion-belt/04.webp",
+        "assets/gags/champion-belt/05.webp",
+        "assets/gags/champion-belt/06.webp"
+      ]
+    },
+    {
+      "id": "sticky-notes",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "think",
+        "hold"
+      ],
+      "frames": [
+        "assets/gags/sticky-notes/01.webp",
+        "assets/gags/sticky-notes/02.webp",
+        "assets/gags/sticky-notes/03.webp",
+        "assets/gags/sticky-notes/04.webp",
+        "assets/gags/sticky-notes/05.webp",
+        "assets/gags/sticky-notes/06.webp"
+      ]
+    },
+    {
+      "id": "envelope-open",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "quiz"
+      ],
+      "frames": [
+        "assets/gags/envelope-open/01.webp",
+        "assets/gags/envelope-open/02.webp",
+        "assets/gags/envelope-open/03.webp",
+        "assets/gags/envelope-open/04.webp",
+        "assets/gags/envelope-open/05.webp",
+        "assets/gags/envelope-open/06.webp"
+      ]
     }
   ],
   "emotions": {

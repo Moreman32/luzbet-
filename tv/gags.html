@@ -1,10 +1,15 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>LuzBet TV — проверка гэгов</title>
 <style>body{margin:0;background:#0a1322;color:#e9eff7;font:15px Arial,sans-serif;padding:20px}h1{font-size:22px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px}.g{background:#101d31;border-radius:10px;overflow:hidden}.st{position:relative;aspect-ratio:16/9;background:#111b2b}.st img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.m{padding:8px 12px;display:flex;justify-content:space-between;gap:8px}.bad{color:#ff8f99}</style></head>
-<body><h1>Гэги ведущего: host.json + встроенные</h1><p>Каждый гэг крутится по кругу поверх студии. Красным — ошибки кадров.</p><div class="grid" id="grid"></div>
+<body><h1>Гэги ведущего: host.json + встроенные</h1><p>Каждый гэг крутится по кругу поверх студии. Красным — ошибки кадров.</p><p><label>Студия <select id="studio"><option value="news">Новости</option><option value="breaking">Срочные новости</option><option value="finance">Финансы</option></select></label></p><div class="grid" id="grid"></div>
 <script type="module">
 const DEFAULT = ["counting","phone","thinking","reading","confused","office-chaos","sleeping","celebration","facepalm"].map((id) => ({ id, frames: ["assets/reactions/" + id + ".webp"], fps: 8, seconds: 5, when: ["(встроенный)"] }));
 const host = await fetch("./host.json", { cache: "no-cache" }).then((r) => r.json());
 const list = [...(host.gags || []), ...DEFAULT.filter((d) => !(host.gags || []).some((g) => g.id === d.id))];
+document.getElementById("studio").addEventListener("change", (event) => {
+  const studio = event.target.value;
+  if (["news", "breaking", "finance"].includes(studio))
+    document.querySelectorAll(".st img:first-child").forEach((img) => { img.src = "assets/studios/" + studio + ".webp"; });
+});
 for (const g of list) {
   const card = document.createElement("div"); card.className = "g";
   card.innerHTML = '<div class="st"><img src="assets/studios/news.webp"><img class="f"></div><div class="m"><b></b><span></span></div>';
