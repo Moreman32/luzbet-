@@ -56,11 +56,12 @@ if __name__ == '__main__':
         if record.get('matte'):
             matte = record.get('refinedMatte', record['matte'])
             refined = bool(record.get('refinedMatte'))
+            keep_components = record.get('keepComponents', 1)
             finalize(record['source'], matte,
                      ROOT / 'assets' / 'host' / (record['name'] + '-idle.webp'),
-                     matte_is_gray=refined)
+                     keep_components=keep_components, matte_is_gray=refined)
             for state, variant in record.get('variants', {}).items():
                 roi = record['eyesROI'] if state == 'blink' else record['mouthROI']
                 finalize(record['source'], matte,
                          ROOT / 'assets' / 'host' / (record['name'] + '-' + state + '.webp'),
-                         variant, roi, matte_is_gray=refined)
+                         variant, roi, keep_components=keep_components, matte_is_gray=refined)

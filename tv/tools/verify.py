@@ -55,7 +55,8 @@ def verify(complete):
             checks.append(dict(pose=name, state=state, roi=roi,
                                changedVisiblePixelsOutsideROI=bad, identicalAlpha=True))
     if complete:
-        assert len(checks) == 72, f'Expected 72 animation comparisons, got {len(checks)}'
+        expected = 3 * len(json.loads((ROOT / 'asset-spec.json').read_text())['host'])
+        assert len(checks) == expected, f'Expected {expected} animation comparisons, got {len(checks)}'
     report = dict(complete=manifest['complete'], assetCount=manifest['assetCount'],
                   animationComparisons=len(checks), checks=checks,
                   limitations=['Semantic likeness, hands and aesthetic quality require visual review.'])
