@@ -1131,6 +1131,12 @@ body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-sp
 .cosmetic-name img { flex:none; object-fit:contain; }
 .cosmetic-title { display:block; font-size:.8rem; font-weight:500; color:#d5c293; overflow-wrap:anywhere; }
 .cosmetic-title:empty { display:none; }
+.cosmetic-title.bought { display:inline-flex; align-items:center; gap:4px; width:max-content; max-width:100%; margin-top:3px; padding:2px 9px 2px 7px; border-radius:999px;
+  font-size:.78rem; font-weight:800; letter-spacing:.02em; color:#1b1405; background:linear-gradient(90deg, #f6d77a, #e0a93a 55%, #f6d77a);
+  box-shadow:0 0 0 1px #ffe9a8aa inset, 0 0 12px #e0a93a55; text-shadow:0 1px 0 #fff3; }
+.cosmetic-title.bought::before { content:"♛"; font-size:.85em; }
+.rating-row:has(.cosmetic-nameplate.has-bought) { background:linear-gradient(90deg, #e0a93a1f, transparent 60%); box-shadow:inset 3px 0 0 #e0a93a; }
+.rating-row:has(.cosmetic-nameplate.has-bought) .cosmetic-name b { color:#f6d77a; }
 .cosmetic-profile { display:flex; align-items:center; gap:14px; min-height:104px; padding:16px; border-radius:var(--r-sm); background:#142429 center/cover; color:#f8f2e7; }
 .cosmetic-profile .cosmetic-avatar .ava { width:68px; height:68px; }
 .shop { padding-block:22px 40px; }

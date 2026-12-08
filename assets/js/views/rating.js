@@ -1,7 +1,7 @@
-import { rpc } from "../api.js?v=2.7.2";
-import { h, fmt, signed } from "../ui.js?v=2.7.2";
-import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.7.2";
-import { topBoard } from "../achievements.js?v=2.7.2";
+import { rpc } from "../api.js?v=2.7.3";
+import { h, fmt, signed } from "../ui.js?v=2.7.3";
+import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.7.3";
+import { topBoard } from "../achievements.js?v=2.7.3";
 
 const medals = ["🥇","🥈","🥉"];
 function playerRow(p, i) {
