@@ -82,6 +82,34 @@ function parseHash() {
   return { view: parts[0] || "lobby", sub: parts[1] || null, params: new URLSearchParams(q) };
 }
 
+// Шапка: пункты, которые не помещаются по ширине, уходят в «Ещё ▾» (справа налево), а не обрезаются.
+function moreMenu() {
+  const list = h("div", { class: "nav-more-list", role: "menu" });
+  const btn = h("button", { class: "nav-more-btn", type: "button", "aria-haspopup": "true", "aria-expanded": "false",
+    onclick: (e) => { e.stopPropagation(); const open = !wrap.classList.contains("open"); wrap.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open)); } }, "Ещё ▾");
+  const wrap = h("div", { class: "nav-more", hidden: true }, btn, list);
+  return wrap;
+}
+function fitNav(nav) {
+  if (!nav || !nav.isConnected) return;
+  const more = nav.querySelector(".nav-more"), list = more.querySelector(".nav-more-list");
+  // Вернуть всё на место, затем переносить с конца, пока не влезет (активный пункт не прячем).
+  for (const a of [...list.children]) nav.insertBefore(a, more);
+  more.hidden = true;
+  more.classList.remove("open");
+  if (getComputedStyle(nav).display === "none") return;
+  const links = [...nav.querySelectorAll(":scope > a")];
+  let i = links.length - 1;
+  while (nav.scrollWidth > nav.clientWidth + 1 && i >= 0) {
+    more.hidden = false;
+    if (!links[i].classList.contains("active")) list.prepend(links[i]);
+    i--;
+  }
+}
+let fitTimer = 0;
+window.addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => fitNav(document.querySelector(".hdr .nav")), 120); });
+document.addEventListener("click", () => document.querySelector(".nav-more.open")?.classList.remove("open"));
+
 function shell(active) {
   const bal = h("div", { class: "balance-pill", title: "Баланс" }, h("span", { class: "v num" }, fmt(app.me.balance)), h("span", { class: "c" }, "ЛК"));
   app.balanceEl = bal;
@@ -90,7 +118,7 @@ function shell(active) {
   if (["admin", "owner"].includes(app.me.role)) nav.push(h("a", { href: "#/admin", class: active === "admin" ? "active" : null }, "Бэк-офис"));
   const header = h("header", { class: "hdr" }, h("div", { class: "container" },
     h("a", { class: "logo", href: "#/lobby", "aria-label": "LuzBet" }, "ЛУЗ", h("b", {}, "БЕТ"), h("small", {}, "КОНТОРА")),
-    h("nav", { class: "nav", "aria-label": "Главное меню" }, nav),
+    h("nav", { class: "nav", "aria-label": "Главное меню" }, nav, moreMenu()),
     h("div", { class: "spacer" }),
     bal,
     h("a", { class: "avatar-btn", href: "#/profile", title: "Профиль", "aria-label": "Профиль" }, avatarWithFrame(app.me, "btn"))));
@@ -106,6 +134,7 @@ function shell(active) {
   }, style: { background: "transparent", border: 0, color: "inherit", padding: 0, cursor: "default", font: "inherit" } }, ".");
   const footer = h("footer", { class: "container muted", style: { textAlign: "center", fontSize: "11px", padding: "20px" } }, "Все операции протоколируются", dot);
   clear(app.root, header, ticker, main, footer, h("nav", { class: "tabbar", "aria-label": "Меню" }, tabs), supportButton(app));
+  requestAnimationFrame(() => fitNav(header.querySelector(".nav")));
   try { decorateShell(header); } catch (e) { console.warn("ny", e); }
   return main;
 }
