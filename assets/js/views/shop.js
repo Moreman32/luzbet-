@@ -1,7 +1,7 @@
-import { rpc } from "../api.js?v=2.7.5";
-import { actionButton, dt, fmt, h, newKey, toast } from "../ui.js?v=2.7.5";
-import { profileCosmetics, rememberCosmetics } from "../cosmetics.js?v=2.7.5";
-import { equipAction, KINDS, payloadText, STATUS, tierOf, TIER_LABELS } from "../shop-logic.mjs?v=2.7.5";
+import { rpc, sb } from "../api.js?v=2.7.7";
+import { actionButton, dt, fmt, h, newKey, toast } from "../ui.js?v=2.7.7";
+import { profileCosmetics, rememberCosmetics } from "../cosmetics.js?v=2.7.7";
+import { equipAction, KINDS, payloadText, STATUS, tierOf, TIER_LABELS } from "../shop-logic.mjs?v=2.7.7";
 
 const serviceNotes = {
   "svc-shoutout": "Если заказ не выйдет за два эфирных часа, ЛК вернутся.",
@@ -10,6 +10,7 @@ const serviceNotes = {
   "svc-studio": "Выбранная студия появится в следующем выпуске анекдотов.",
   "svc-portrait": "Если угол занят, портрет дождётся своей очереди.",
   "svc-joke-topic": "Следующий выпуск откроется анекдотом на выбранную тему.",
+  "svc-ai-joke": "Нейросеть сочинит анекдот за несколько секунд, и он сразу прервёт эфир на ТВ. Не получилось — ЛК вернутся.",
   "svc-sponsor": "Неделя начнётся в ближайшее эфирное окно. Если спонсор уже есть — вы следующий в очереди.",
   "svc-signature-gag": "30 дней, раз в день после 11:00 — ведущий показывает ваш гэг с подписью «по заказу».",
 };
@@ -85,7 +86,7 @@ export async function mount(root, { app }) {
     const days = item.available_until && Math.max(0, Math.ceil((Date.parse(item.available_until) - Date.now()) / 864e5));
     const show = kind === "service"
       ? h("div", { class: "shop-service-preview", "aria-hidden": "true" },
-        h("span", {}, ({ "svc-shoutout":"◉","svc-ticker":"≋","svc-gag":"▶","svc-studio":"▣","svc-portrait":"◎","svc-joke-topic":"✦","svc-sponsor":"★","svc-signature-gag":"♛" })[id]))
+        h("span", {}, ({ "svc-shoutout":"◉","svc-ticker":"≋","svc-gag":"▶","svc-studio":"▣","svc-portrait":"◎","svc-joke-topic":"✦","svc-ai-joke":"🤖","svc-sponsor":"★","svc-signature-gag":"♛" })[id]))
       : profileCosmetics({ ...me, cosmetics: { ...data.equipped, [kind]: item } });
     const left = stockTag(item), gone = soldOut(item) && !item.owned;
     return h("article", { class: ["shop-product", item.meta?.elite && "elite", gone && "sold-out"] }, show, h("div", { class: "shop-product-info" },
@@ -121,7 +122,9 @@ export async function mount(root, { app }) {
       h("option", { value: "" }, "Выберите коллегу"),
       data.players.map((p) => h("option", { value: p.id }, p.name + " · @" + p.username)));
     const limit = item.meta?.max_chars;
-    const input = h("textarea", { id: "shop-message", rows: 2, class: "input", autocomplete: "off", placeholder: "Текст для эфира", "aria-describedby": "shop-count" });
+    const ai = item.id === "svc-ai-joke";
+    const input = h("textarea", { id: "shop-message", rows: 2, class: "input", autocomplete: "off",
+      placeholder: ai ? "Например: DBA уходит в отпуск, а реплика остаётся" : "Текст для эфира", "aria-describedby": "shop-count" });
     const count = h("small", { id: "shop-count", class: "muted" });
     const screen = h("div", { class: "shop-tv-preview" });
     const options = item.meta?.options;
@@ -138,7 +141,7 @@ export async function mount(root, { app }) {
       h("p", {}, "Баланс после покупки ", h("b", {}, fmt(after), " ЛК")),
       after < 0 && h("p", { class: "shop-error" }, "Недостаточно ЛК."),
       needsPerson && h("div", { class: "field" }, h("label", { for: "shop-recipient" }, gift ? "Кому подарить" : "Кому передать привет"), people),
-      limit && h("div", { class: "field" }, h("label", { for: "shop-message" }, "Текст для эфира"), input, count, screen),
+      limit && h("div", { class: "field" }, h("label", { for: "shop-message" }, ai ? "Тема анекдота" : "Текст для эфира"), input, count, screen),
       choice && h("div", { class: "field" }, h("label", { for: "shop-variant" }, "Вариант"), choice),
       serviceNotes[item.id] && h("p", { class: "muted" }, serviceNotes[item.id]),
       issue, h("div", { class: "row wrap" }, submit, cancel));
@@ -147,9 +150,9 @@ export async function mount(root, { app }) {
       const target = data.players.find((p) => p.id === people.value);
       if (limit) {
         count.textContent = parsed.length + " / " + limit;
-        screen.replaceChildren(h("b", {}, item.id === "svc-ticker" ? "БЕГУЩАЯ СТРОКА" : "ПРИВЕТ В ЭФИР"),
-          h("p", {}, parsed.value || "Ваш текст появится здесь"),
-          h("small", {}, item.id === "svc-ticker" ? "Заказ: " + me.displayName : `От ${me.displayName} → ${target?.name || "Коллеге"}`));
+        screen.replaceChildren(h("b", {}, ai ? "🤖 АНЕКДОТ ОТ НЕЙРОСЕТИ" : item.id === "svc-ticker" ? "БЕГУЩАЯ СТРОКА" : "ПРИВЕТ В ЭФИР"),
+          h("p", {}, ai ? "Тема: " + (parsed.value || "…") : parsed.value || "Ваш текст появится здесь"),
+          h("small", {}, ai ? "По заказу: " + me.displayName : item.id === "svc-ticker" ? "Заказ: " + me.displayName : `От ${me.displayName} → ${target?.name || "Коллеге"}`));
       }
       submit.disabled = busy || after < 0 || (needsPerson && !target) || (limit && !parsed.valid) || (choice && !choice.value);
     };
@@ -164,6 +167,7 @@ export async function mount(root, { app }) {
         const result = await rpc("rpc_shop_buy", { p_item: item.id, p_key: key, p_target: needsPerson ? people.value : null,
           p_payload: limit ? payloadText(input.value, limit).value : choice?.value || null });
         app.setBalance(result.balance);
+        if (ai && result.order) { await aiJoke(result.order); return; }
         dialog.close();
         toast(gift ? "Подарок отправлен." : item.kind === "service" ? "Заказ принят." : "Покупка оформлена.", "ok");
         await refresh().catch((e) => toast(e.message, "error"));
@@ -174,6 +178,24 @@ export async function mount(root, { app }) {
         update();
       }
     });
+    // Нейросеть сочиняет прямо в окне покупки: игрок видит текст раньше, чем он выйдет на ТВ.
+    async function aiJoke(order) {
+      const done = h("button", { class: "btn primary", type: "button", onclick: () => dialog.close() }, "Готово");
+      const box = h("div", { class: "shop-ai-result", role: "status" }, h("p", { class: "shop-ai-wait" }, "🤖 Нейросеть сочиняет анекдот…"));
+      form.replaceChildren(h("h2", { id: "shop-dialog-title" }, "Анекдот от нейросети"), box);
+      let r = null;
+      try {
+        const { data } = await sb.functions.invoke("shop-ai-joke", { body: { order } });
+        r = data;
+      } catch { r = null; }
+      if (r?.ok && r.text) box.replaceChildren(h("blockquote", { class: "shop-ai-joke" }, r.text),
+        h("p", { class: "muted" }, "📺 Сейчас выйдет в эфир на ТВ с подписью «по заказу: " + me.displayName + "»."));
+      else if (r?.refunded) box.replaceChildren(h("p", { class: "shop-error" }, "Нейросеть не справилась с темой. ЛК вернулись на баланс."));
+      else box.replaceChildren(h("p", { class: "muted" }, "Нейросеть задерживается. Анекдот выйдет в эфир, когда будет готов, а если не получится — ЛК вернутся в течение трёх минут."));
+      form.append(h("div", { class: "row wrap" }, done));
+      done.focus();
+      await refresh().catch(() => {});
+    }
     dialog = h("dialog", { class: "shop-dialog card", "aria-labelledby": "shop-dialog-title" }, form);
     const activeDialog = dialog;
     activeDialog.addEventListener("close", () => { activeDialog.remove(); if (origin?.isConnected) origin.focus(); });

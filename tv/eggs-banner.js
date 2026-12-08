@@ -1,8 +1,8 @@
 // Плашка «нашёл пасхалку» (а также викторина и челлендж часа) на LuzBet TV: каждая находка из settings.egg_feed показывается один раз,
 // по очереди, на 8 секунд. Ждёт, пока на экране заставка или срочная новость.
 // Имя — только на офисном экране (как в Breaking News), на публичном — «Кто-то из игроков».
-import { canAdvanceBanner } from "../assets/js/egg-logic.mjs?v=2.7.5";
-import { shopAwardLine } from "../assets/js/shop-logic.mjs?v=2.7.5";
+import { canAdvanceBanner } from "../assets/js/egg-logic.mjs?v=2.7.7";
+import { shopAwardLine } from "../assets/js/shop-logic.mjs?v=2.7.7";
 import { shopPerson } from "./shop.js?v=1";
 const SHOW_MS = 8000, KEY = "tv-eggs-shown", MAX_BACKLOG = 5;
 let queue = [], current = null, until = 0, office = false, timer = 0;
