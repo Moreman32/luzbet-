@@ -1,7 +1,7 @@
-import { rpc } from "../api.js?v=2.7.3";
-import { actionButton, clear, dt, fmt, h, toast } from "../ui.js?v=2.7.3";
-import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.7.3";
-import { STATUS } from "../shop-logic.mjs?v=2.7.3";
+import { rpc } from "../api.js?v=2.7.4";
+import { actionButton, clear, dt, fmt, h, toast } from "../ui.js?v=2.7.4";
+import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.7.4";
+import { STATUS } from "../shop-logic.mjs?v=2.7.4";
 
 const localInput = (iso) => {
   if (!iso) return "";

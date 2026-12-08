@@ -1,7 +1,7 @@
-import { rpc } from "./api.js?v=2.7.3";
-import { h } from "./ui.js?v=2.7.3";
-import { avatarEl } from "./avatars.js?v=2.7.3";
-import { shopAsset } from "./shop-logic.mjs?v=2.7.3";
+import { rpc } from "./api.js?v=2.7.4";
+import { h } from "./ui.js?v=2.7.4";
+import { avatarEl } from "./avatars.js?v=2.7.4";
+import { shopAsset, tierOf, topTier, TIER_LABELS } from "./shop-logic.mjs?v=2.7.4";
 
 const cache = new Map(), pending = new Map(), requested = new Set();
 let scheduled = false;
@@ -72,11 +72,14 @@ export function nameplate(user, fallback = "") {
     const src = shopAsset(c.badge?.asset);
     if (src) name.append(h("img", { src, alt: c.badge.title || "", title: c.badge.title, width: 18, height: 18 }));
     if (c.title?.title) {
+      const tier = tierOf(c.title);
       title.textContent = c.title.title;
       title.classList.add("bought");
-      title.title = "Титул куплен в магазине конторы";
+      title.dataset.tier = tier;
+      title.title = TIER_LABELS[tier] + " титул из магазина конторы";
     }
-    if (c.badge || c.title || c.frame || c.background) el.classList.add("has-bought");
+    const top = topTier(c);
+    if (top) { el.classList.add("has-bought"); el.dataset.tier = top; }
   });
   return el;
 }

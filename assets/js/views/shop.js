@@ -1,7 +1,7 @@
-import { rpc } from "../api.js?v=2.7.3";
-import { actionButton, dt, fmt, h, newKey, toast } from "../ui.js?v=2.7.3";
-import { profileCosmetics, rememberCosmetics } from "../cosmetics.js?v=2.7.3";
-import { equipAction, KINDS, payloadText, STATUS } from "../shop-logic.mjs?v=2.7.3";
+import { rpc } from "../api.js?v=2.7.4";
+import { actionButton, dt, fmt, h, newKey, toast } from "../ui.js?v=2.7.4";
+import { profileCosmetics, rememberCosmetics } from "../cosmetics.js?v=2.7.4";
+import { equipAction, KINDS, payloadText, STATUS, tierOf, TIER_LABELS } from "../shop-logic.mjs?v=2.7.4";
 
 const serviceNotes = {
   "svc-shoutout": "Если заказ не выйдет за два эфирных часа, ЛК вернутся.",
@@ -91,7 +91,8 @@ export async function mount(root, { app }) {
     return h("article", { class: ["shop-product", item.meta?.elite && "elite", gone && "sold-out"] }, show, h("div", { class: "shop-product-info" },
       h("div", { class: "shop-product-heading" }, h("h2", {}, title), h("strong", { class: "num gold" }, fmt(price), " ЛК")),
       h("p", {}, description),
-      h("div", { class: "shop-tags" }, item.meta?.elite && h("span", { class: "elite-tag" }, "Элита"),
+      h("div", { class: "shop-tags" }, item.meta?.elite ? h("span", { class: "elite-tag" }, "Элита")
+          : kind !== "service" && h("span", { class: "tier-tag", "data-tier": tierOf(item) }, TIER_LABELS[tierOf(item)]),
         item.owned && h("span", {}, "Куплено"),
         left && !item.owned && h("span", { class: gone ? "out" : null }, left),
         wear?.id === null && h("span", {}, "Надето"),

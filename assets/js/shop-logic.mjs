@@ -45,3 +45,18 @@ export function shopTickerLines(orders, office) {
   return orders.filter((o) => typeof o?.payload === "string")
     .map((o) => `${o.payload} · заказ: ${o.author?.name || "Коллега"}`);
 }
+
+export const TIERS = ["common", "rare", "epic", "legend", "elite"];
+export const TIER_LABELS = { common: "Обычный", rare: "Редкий", epic: "Эпический", legend: "Легендарный", elite: "Элита" };
+export function tierOf(item) {
+  if (!item) return null;
+  if (TIERS.includes(item.tier)) return item.tier;
+  const price = Number(item.price) || 0;
+  if (item.meta?.elite) return "elite";
+  return price >= 2000 ? "legend" : price >= 1000 ? "epic" : price >= 600 ? "rare" : "common";
+}
+export function topTier(cosmetics) {
+  let best = -1;
+  for (const k of ["frame", "badge", "title", "background"]) best = Math.max(best, TIERS.indexOf(tierOf(cosmetics?.[k])));
+  return best < 0 ? null : TIERS[best];
+}

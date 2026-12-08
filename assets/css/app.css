@@ -1131,12 +1131,32 @@ body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-sp
 .cosmetic-name img { flex:none; object-fit:contain; }
 .cosmetic-title { display:block; font-size:.8rem; font-weight:500; color:#d5c293; overflow-wrap:anywhere; }
 .cosmetic-title:empty { display:none; }
-.cosmetic-title.bought { display:inline-flex; align-items:center; gap:4px; width:max-content; max-width:100%; margin-top:3px; padding:2px 9px 2px 7px; border-radius:999px;
-  font-size:.78rem; font-weight:800; letter-spacing:.02em; color:#1b1405; background:linear-gradient(90deg, #f6d77a, #e0a93a 55%, #f6d77a);
-  box-shadow:0 0 0 1px #ffe9a8aa inset, 0 0 12px #e0a93a55; text-shadow:0 1px 0 #fff3; }
-.cosmetic-title.bought::before { content:"♛"; font-size:.85em; }
-.rating-row:has(.cosmetic-nameplate.has-bought) { background:linear-gradient(90deg, #e0a93a1f, transparent 60%); box-shadow:inset 3px 0 0 #e0a93a; }
-.rating-row:has(.cosmetic-nameplate.has-bought) .cosmetic-name b { color:#f6d77a; }
+/* Купленный титул: оформление по редкости (цена в магазине). */
+.cosmetic-title.bought { --t1:#c9b98a; --t2:#c9b98a; --ink:#e9dcb4; --glow:transparent; --mark:"•";
+  display:inline-flex; align-items:center; gap:4px; width:max-content; max-width:100%; margin-top:3px; padding:2px 9px 2px 7px;
+  border-radius:999px; font-size:.78rem; font-weight:750; letter-spacing:.02em; color:var(--ink);
+  border:1px solid color-mix(in srgb, var(--t1) 70%, transparent); background:color-mix(in srgb, var(--t1) 12%, transparent); }
+.cosmetic-title.bought::before { content:var(--mark); font-size:.85em; }
+.cosmetic-title.bought[data-tier="rare"] { --t1:#4fb6e8; --ink:#bfe6fb; --mark:"◆"; box-shadow:0 0 8px #4fb6e833; }
+.cosmetic-title.bought[data-tier="epic"] { --t1:#b072f0; --ink:#fff; --mark:"✦"; border-color:#c99af7;
+  background:linear-gradient(90deg, #6d2fb4, #a45be8 55%, #6d2fb4); box-shadow:0 0 12px #b072f055; }
+.cosmetic-title.bought[data-tier="legend"] { --ink:#1b1405; --mark:"♛"; font-weight:800; border-color:#ffe9a8;
+  background:linear-gradient(90deg, #f6d77a, #e0a93a 55%, #f6d77a); box-shadow:0 0 14px #e0a93a66; }
+.cosmetic-title.bought[data-tier="elite"] { --ink:#ffe9a8; --mark:"👑"; font-weight:850; text-transform:uppercase; letter-spacing:.06em;
+  border:1px solid #f6d77a; background:linear-gradient(110deg, #121212 0%, #2b2414 40%, #6b5520 50%, #2b2414 60%, #121212 100%) 0 0/250% 100%;
+  box-shadow:0 0 0 1px #000 inset, 0 0 16px #f6d77a88; animation:tierShine 3.2s linear infinite; }
+@keyframes tierShine { to { background-position:-250% 0; } }
+
+.rating-row:has(.cosmetic-nameplate.has-bought) { --bar:#c9b98a; box-shadow:inset 3px 0 0 var(--bar);
+  background:linear-gradient(90deg, color-mix(in srgb, var(--bar) 10%, transparent), transparent 60%); }
+.rating-row:has(.has-bought[data-tier="rare"]) { --bar:#4fb6e8; }
+.rating-row:has(.has-bought[data-tier="epic"]) { --bar:#b072f0; }
+.rating-row:has(.has-bought[data-tier="legend"]) { --bar:#e0a93a; box-shadow:inset 4px 0 0 var(--bar); }
+.rating-row:has(.has-bought[data-tier="legend"]) .cosmetic-name b { color:#f6d77a; }
+.rating-row:has(.has-bought[data-tier="elite"]) { --bar:#f6d77a; box-shadow:inset 5px 0 0 var(--bar), inset 0 0 0 1px #f6d77a55, 0 0 18px #f6d77a33;
+  background:linear-gradient(90deg, #f6d77a26, #f6d77a08 70%, transparent); }
+.rating-row:has(.has-bought[data-tier="elite"]) .cosmetic-name b { color:#ffe9a8; text-shadow:0 0 10px #f6d77a88; }
+@media (prefers-reduced-motion: reduce) { .cosmetic-title.bought[data-tier="elite"] { animation:none; } }
 .cosmetic-profile { display:flex; align-items:center; gap:14px; min-height:104px; padding:16px; border-radius:var(--r-sm); background:#142429 center/cover; color:#f8f2e7; }
 .cosmetic-profile .cosmetic-avatar .ava { width:68px; height:68px; }
 .shop { padding-block:22px 40px; }
@@ -1213,3 +1233,8 @@ body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-sp
 .shop-tags .out { color: var(--burgundy-2); font-weight: 700; }
 .shop-product.sold-out .shop-product-info > :not(.shop-tags) { opacity: .7; }
 .nav-more.has-active .nav-more-btn { color: var(--gold-2); }
+
+.shop-tags .tier-tag { border:1px solid #c9b98a66; color:#e9dcb4; }
+.shop-tags .tier-tag[data-tier="rare"] { border-color:#4fb6e888; color:#bfe6fb; }
+.shop-tags .tier-tag[data-tier="epic"] { border-color:#b072f0aa; color:#e3c8ff; background:#6d2fb433; }
+.shop-tags .tier-tag[data-tier="legend"] { border-color:#e0a93a; color:#1b1405; background:#e0a93a; }

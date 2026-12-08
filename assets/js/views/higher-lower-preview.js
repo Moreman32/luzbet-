@@ -1,4 +1,4 @@
-import {h} from "../ui.js?v=2.7.3";
+import {h} from "../ui.js?v=2.7.4";
 const cards=[["A","♠","Председатель"],["K","♥","Финдиректор"],["Q","♦","Юротдел"],["J","♣","Риск-менеджер"],["7","♠","Стажёр"]];
 export async function mount(root){root.append(h("div",{class:"container stack"},
  h("section",{class:"card game-preview hl-preview"},
