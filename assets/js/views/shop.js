@@ -1,7 +1,7 @@
-import { rpc } from "../api.js?v=2.7.4";
-import { actionButton, dt, fmt, h, newKey, toast } from "../ui.js?v=2.7.4";
-import { profileCosmetics, rememberCosmetics } from "../cosmetics.js?v=2.7.4";
-import { equipAction, KINDS, payloadText, STATUS, tierOf, TIER_LABELS } from "../shop-logic.mjs?v=2.7.4";
+import { rpc } from "../api.js?v=2.7.5";
+import { actionButton, dt, fmt, h, newKey, toast } from "../ui.js?v=2.7.5";
+import { profileCosmetics, rememberCosmetics } from "../cosmetics.js?v=2.7.5";
+import { equipAction, KINDS, payloadText, STATUS, tierOf, TIER_LABELS } from "../shop-logic.mjs?v=2.7.5";
 
 const serviceNotes = {
   "svc-shoutout": "Если заказ не выйдет за два эфирных часа, ЛК вернутся.",

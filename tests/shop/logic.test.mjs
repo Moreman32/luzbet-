@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { equipAction, tierOf, topTier, payloadText, shopAsset, shopAwardLine, shopIncomeLine, shopTickerLines } from "../../assets/js/shop-logic.mjs";
+import { equipAction, tierOf, topTier, titleLook, cosmeticHint, TITLE_LOOKS, payloadText, shopAsset, shopAwardLine, shopIncomeLine, shopTickerLines } from "../../assets/js/shop-logic.mjs";
 
 test("equip only offers owned cosmetic items and toggles the equipped item", () => {
   const item = { id: "frame-gold", kind: "frame", owned: true };
@@ -43,4 +43,13 @@ test("tiers follow price and elite flag", () => {
   assert.equal(tierOf({ tier: "epic", price: 1 }), "epic");
   assert.equal(topTier({ badge: { price: 200 }, title: { tier: "elite" } }), "elite");
   assert.equal(topTier({}), null);
+});
+
+test("every title has its own look and hints show price", () => {
+  const looks = Object.values(TITLE_LOOKS);
+  assert.equal(new Set(looks.map((x) => x[0])).size, looks.length);
+  assert.equal(new Set(looks.map((x) => x[1])).size, looks.length);
+  assert.equal(titleLook({ id: "title-1337" }).icon, "👾");
+  assert.equal(cosmeticHint({ title: "Тот самый с 1337", price: 1337 }), "Тот самый с 1337 — эпический титул · 1 337 ЛК");
+  assert.equal(cosmeticHint({ title: "Платиновая", price: 15000, meta: { elite: true } }, "рамка"), "Платиновая — элитная рамка · 15 000 ЛК");
 });

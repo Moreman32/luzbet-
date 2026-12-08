@@ -1,14 +1,14 @@
-import { rpc, logout, sb } from "../api.js?v=2.7.4";
-import { h, clear, fmt, toast, actionButton } from "../ui.js?v=2.7.4";
-import { soundSettings, sfx } from "../sound.js?v=2.7.4";
-import { passwordChangeDialog } from "../app.js?v=2.7.4";
-import { mfaCard, mfaStatus } from "./mfa.js?v=2.7.4";
-import { sessionAwards } from "../memes.js?v=2.7.4";
-import { achievementsCard } from "../achievements.js?v=2.7.4";
-import { eggsCard } from "../eggs.js?v=2.7.4";
-import { nyActive, mandarins, mandarinRank, mandarinPrize } from "../newyear.js?v=2.7.4";
+import { rpc, logout, sb } from "../api.js?v=2.7.5";
+import { h, clear, fmt, toast, actionButton } from "../ui.js?v=2.7.5";
+import { soundSettings, sfx } from "../sound.js?v=2.7.5";
+import { passwordChangeDialog } from "../app.js?v=2.7.5";
+import { mfaCard, mfaStatus } from "./mfa.js?v=2.7.5";
+import { sessionAwards } from "../memes.js?v=2.7.5";
+import { achievementsCard } from "../achievements.js?v=2.7.5";
+import { eggsCard } from "../eggs.js?v=2.7.5";
+import { nyActive, mandarins, mandarinRank, mandarinPrize } from "../newyear.js?v=2.7.5";
 
-import { profileCosmetics } from "../cosmetics.js?v=2.7.4";
+import { profileCosmetics } from "../cosmetics.js?v=2.7.5";
 
 const ROLE = { player: "Игрок", moderator: "Модератор", admin: "Администратор", owner: "Владелец" };
 
