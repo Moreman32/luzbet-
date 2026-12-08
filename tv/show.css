@@ -100,3 +100,24 @@
 #quizBox .qz-timer{font-size:2.6cqw;color:#ffcf6e;font-variant-numeric:tabular-nums;min-width:5.5cqw}
 #quizBox .qz-foot em{margin-left:auto;font-style:normal;color:#fff}
 #quizBox .qz-win{color:#fff;font-size:1.85cqw;font-weight:700}#quizBox .qz-win b{color:#7be0a3}
+
+.tv-shop-person { display:inline-flex; align-items:center; gap:.45cqw; vertical-align:middle; }
+.tv-shop-person-lines { display:flex; flex-direction:column; }
+.tv-shop-person-lines small { color:#e4c997; font-size:.72em; }
+.tv-shop-name { display:inline-flex; align-items:center; gap:.25cqw; }
+.tv-shop-name:empty { display:none; }
+.tv-shop-person .tv-shop-badge { width:1.55cqw; height:1.55cqw; object-fit:contain; }
+.tv-shop-avatar { width:3.1cqw; height:3.1cqw; display:grid; position:relative; flex:none; place-items:center; }
+.tv-shop-photo { position:relative; display:grid; place-items:center; width:100%; height:100%; overflow:hidden; border-radius:50%; background:#294247; color:#fff1cf; font-size:1.2cqw; }
+.tv-shop-photo img,.tv-shop-frame { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.tv-shop-avatar.framed .tv-shop-photo { transform:scale(.75); }
+#shopCredits { display:flex; align-items:center; flex-wrap:wrap; gap:.52cqw; color:#ffedc4; font-size:1.15cqw; font-weight:750; padding-top:.35cqw; }
+#shopCredits .tv-shop-avatar { width:2.5cqw; height:2.5cqw; }
+#shopPortrait { position:absolute; right:3.4%; bottom:10%; z-index:6; max-width:32%; display:grid; gap:.5cqw; padding:.75cqw 1cqw; color:#fff0d4; background:#142a2e center/cover; border:1px solid #d5ac67; border-radius:.6cqw; box-shadow:0 .4cqw 2cqw #0009; }
+#shopPortrait>b { color:#f8cc84; letter-spacing:.1em; font-size:.73cqw; }
+#shopPortrait .tv-shop-person { font-size:1.3cqw; font-weight:750; }
+#shopPortrait .tv-shop-avatar { width:4cqw; height:4cqw; }
+#gag.ordered { object-position:center; bottom:6%; top:auto; width:100%; height:85%; object-fit:contain; z-index:6; pointer-events:none; background:#0a131cdd; }
+#shopGagCredit { position:absolute; right:4%; bottom:12%; z-index:7; padding:.6cqw 1cqw; border:1px solid #d7ad71; border-radius:.45cqw; background:#162b31; color:#fff0cd; font-size:1.3cqw; }
+#eggBanner .eb-s:empty { display:none; }
+#eggBanner .eb-player .tv-shop-badge { width:1.45cqw; height:1.45cqw; }

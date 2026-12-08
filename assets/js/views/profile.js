@@ -1,12 +1,14 @@
-import { rpc, logout, sb } from "../api.js?v=2.6.1";
-import { h, clear, fmt, toast, actionButton } from "../ui.js?v=2.6.1";
-import { soundSettings, sfx } from "../sound.js?v=2.6.1";
-import { passwordChangeDialog } from "../app.js?v=2.6.1";
-import { mfaCard, mfaStatus } from "./mfa.js?v=2.6.1";
-import { sessionAwards } from "../memes.js?v=2.6.1";
-import { achievementsCard } from "../achievements.js?v=2.6.1";
-import { eggsCard } from "../eggs.js?v=2.6.1";
-import { nyActive, mandarins, mandarinRank, mandarinPrize } from "../newyear.js?v=2.6.1";
+import { rpc, logout, sb } from "../api.js?v=2.7.0";
+import { h, clear, fmt, toast, actionButton } from "../ui.js?v=2.7.0";
+import { soundSettings, sfx } from "../sound.js?v=2.7.0";
+import { passwordChangeDialog } from "../app.js?v=2.7.0";
+import { mfaCard, mfaStatus } from "./mfa.js?v=2.7.0";
+import { sessionAwards } from "../memes.js?v=2.7.0";
+import { achievementsCard } from "../achievements.js?v=2.7.0";
+import { eggsCard } from "../eggs.js?v=2.7.0";
+import { nyActive, mandarins, mandarinRank, mandarinPrize } from "../newyear.js?v=2.7.0";
+
+import { profileCosmetics } from "../cosmetics.js?v=2.7.0";
 
 const ROLE = { player: "Игрок", moderator: "Модератор", admin: "Администратор", owner: "Владелец" };
 
@@ -33,6 +35,8 @@ export async function mount(root, { app }) {
   root.append(h("div", { class: "container stack" },
     h("div", { class: "game-head" }, h("div", {}, h("div", { class: "eyebrow" }, ROLE[me.role] || me.role), h("h1", {}, me.displayName)),
       h("div", { class: "spacer" }), h("span", { class: "badge gold" }, "@" + me.username)),
+    profileCosmetics(me),
+    me.shopAllowed !== false && h("a", { class: "btn", href: "#/shop" }, "🛒 Магазин"),
     nyActive() ? yearCertificate(me) : null,
     achievementsCard(),
     eggsCard(),

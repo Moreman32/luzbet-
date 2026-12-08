@@ -1,5 +1,5 @@
 // API layer. The browser is untrusted: it only sends intents; every number that matters comes back from the DB.
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=2.6.1";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=2.7.0";
 
 // Режим повтора для LuzBet TV (replay.html): страница игры проигрывает сохранённый раунд ведущего,
 // все обращения к серверу отвечает replay-tv.js из записи раунда — новых ставок не делается.
@@ -39,6 +39,17 @@ const MESSAGES = {
   username_taken: "Такой логин уже занят.",
   invalid_username: "Логин: 3–24 символа, латиница, цифры и _.",
   weak_password: "Пароль: от 8 до 72 символов.",
+  shop_host: "Ведущий не может пользоваться магазином.",
+  shop_unavailable: "Товар сейчас недоступен.",
+  shop_owned: "Этот товар уже есть у получателя.",
+  shop_target: "Выберите активного коллегу.",
+  shop_text: "Проверьте длину текста. Переводы строк и управляющие символы не допускаются.",
+  shop_option: "Выберите доступный вариант заказа.",
+  shop_key: "Этот номер покупки уже использован для другого заказа.",
+  shop_kind: "Выберите вид косметики.",
+  shop_equip: "Этот товар нужно сначала купить, и он должен подходить к выбранному разделу.",
+  shop_order_closed: "Заказ уже завершён или снят.",
+  shop_item_settings: "Проверьте цену и даты продажи.",
   invalid_display_name: "Имя: 1–32 символа, без < >.",
   invalid_client_seed: "Client seed: до 64 символов.",
   network: "Нет связи с кассой. Запрос можно безопасно повторить.",

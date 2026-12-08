@@ -1,10 +1,13 @@
-import { rpc, admin } from "../api.js?v=2.6.1";
-import { h, clear, fmt, signed, dt, toast, modal, drawer, actionButton, newKey } from "../ui.js?v=2.6.1";
-import { mfaCard } from "./mfa.js?v=2.6.1";
-import { roundSummary } from "./history.js?v=2.6.1";
+import { rpc, admin } from "../api.js?v=2.7.0";
+import { h, clear, fmt, signed, dt, toast, modal, drawer, actionButton, newKey } from "../ui.js?v=2.7.0";
+import { mfaCard } from "./mfa.js?v=2.7.0";
+import { roundSummary } from "./history.js?v=2.7.0";
+
+import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.7.0";
+import { renderShopAdmin } from "./shop-admin.js?v=2.7.0";
 
 const ROLE = { player: "Игрок", moderator: "Модератор", admin: "Админ", owner: "Владелец" };
-const TX = { opening: "Стартовый баланс", bet: "Ставка", payout: "Выплата", refund: "Возврат", bonus: "Бонус", cashback: "Кэшбэк", jackpot: "Джекпот", achievement: "Достижение", admin_adjustment: "Корректировка" };
+const TX = { opening: "Стартовый баланс", bet: "Ставка", payout: "Выплата", refund: "Возврат", bonus: "Бонус", cashback: "Кэшбэк", jackpot: "Джекпот", achievement: "Достижение", admin_adjustment: "Корректировка", shop: "Покупка в магазине" };
 
 function genPassword() {
   const abc = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -23,7 +26,7 @@ export async function mount(root, { app }) {
   let tab = "overview";
   const body = h("div", { class: "stack" });
   const tabs = h("div", { class: "seg" });
-  const TABS = [["overview", "Обзор"], ["players", "Игроки"], ["line", "Линия"], ["audit", "Аудит"], ["security", "Безопасность"]];
+  const TABS = [["overview", "Обзор"], ["players", "Игроки"], ["line", "Линия"], ["audit", "Аудит"], ["shop", "Магазин"], ["security", "Безопасность"]];
   const drawTabs = () => clear(tabs, TABS.map(([k, l]) => h("button", { class: k === tab ? "on" : "", type: "button", onclick: () => { tab = k; drawTabs(); show(); } }, l)));
   drawTabs();
   wrap.append(h("div", { class: "game-head" }, h("div", {}, h("div", { class: "eyebrow" }, "Internal · " + ROLE[app.me.role]), h("h1", {}, "Бэк-офис")),
@@ -36,6 +39,7 @@ export async function mount(root, { app }) {
       if (tab === "overview") await overview();
       if (tab === "players") await players();
       if (tab === "line") await lineAdmin();
+      if (tab === "shop") await renderShopAdmin(body);
       if (tab === "audit") await audit();
       if (tab === "security") await security();
     } catch (e) { clear(body, h("div", { class: "card" }, h("p", { class: "loss" }, e.message))); }
@@ -102,7 +106,7 @@ export async function mount(root, { app }) {
       h("div", { class: "card", style: { padding: 0 } }, h("div", { class: "table-wrap" }, h("table", { class: "table" },
         h("thead", {}, h("tr", {}, h("th", {}, "Игрок"), h("th", {}, "Роль"), h("th", {}, "Статус"), h("th", { class: "r" }, "Баланс"), h("th", { class: "r" }, "Итог игр"), h("th", {}, "Был"))),
         h("tbody", {}, list.map((p) => h("tr", { class: "click", tabindex: 0, onclick: () => playerDrawer(p), onkeydown: (e) => e.key === "Enter" && playerDrawer(p) },
-          h("td", {}, h("div", {}, p.displayName), h("div", { class: "muted", style: { fontSize: "12px" } }, "@" + p.username)),
+          h("td", {}, h("div", { class: "row" }, avatarWithFrame(p, "sm"), nameplate(p)), h("div", { class: "muted", style: { fontSize: "12px" } }, "@" + p.username)),
           h("td", {}, ROLE[p.role]), h("td", {}, h("span", { class: ["badge", p.status === "active" ? "ok" : "bad"] }, p.status === "active" ? "Активен" : "Отключён")),
           h("td", { class: "r num" }, fmt(p.balance)), h("td", { class: ["r num", p.net > 0 ? "win" : p.net < 0 ? "loss" : ""] }, signed(p.net)),
           h("td", { class: "muted" }, p.lastSeenAt ? dt(p.lastSeenAt) : "—"))))))));
@@ -138,7 +142,7 @@ export async function mount(root, { app }) {
     let dr;
     const adjustKey = newKey("adj");
     dr = drawer(h("div", { class: "stack" },
-      h("div", { class: "eyebrow" }, ROLE[p.role] + " · @" + p.username), h("h2", {}, p.displayName),
+      h("div", { class: "eyebrow" }, ROLE[p.role] + " · @" + p.username), h("h2", {}, nameplate(p)),
       h("div", { class: "kpis" },
         h("div", { class: "kpi" }, h("span", { class: "muted" }, "Баланс"), h("span", { class: "v" }, fmt(p.balance))),
         h("div", { class: "kpi" }, h("span", { class: "muted" }, "Раундов"), h("span", { class: "v" }, fmt(p.rounds))),

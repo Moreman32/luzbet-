@@ -1,40 +1,41 @@
-import { sb, rpc, login, logout, ApiError } from "./api.js?v=2.6.1";
-import { h, clear, icon, fmt, toast, modal, actionButton } from "./ui.js?v=2.6.1";
-import { meme, lines } from "./memes.js?v=2.6.1";
-import { supportButton } from "./support.js?v=2.6.1";
-import { switcher, howTo, GAMES } from "./views/game-kit.js?v=2.6.1";
-import { avatarEl } from "./avatars.js?v=2.6.1";
-import { initAchievements, checkNow } from "./achievements.js?v=2.6.1";
-import { installEggs, checkEgg } from "./eggs.js?v=2.6.1";
-import { missingRoute } from "./egg-logic.mjs?v=2.6.1";
-import { installLive } from "./live.js?v=2.6.1";
-import { decorateShell, nyActive, NY_TICKER, nyLoading, placeMandarin, showOrderOnce, syncMandarins } from "./newyear.js?v=2.6.1";
-import { sfx } from "./sound.js?v=2.6.1";
+import { sb, rpc, login, logout, ApiError } from "./api.js?v=2.7.0";
+import { h, clear, icon, fmt, toast, modal, actionButton, store } from "./ui.js?v=2.7.0";
+import { meme, lines } from "./memes.js?v=2.7.0";
+import { supportButton } from "./support.js?v=2.7.0";
+import { switcher, howTo, GAMES } from "./views/game-kit.js?v=2.7.0";
+import { avatarWithFrame } from "./cosmetics.js?v=2.7.0";
+import { initAchievements, checkNow } from "./achievements.js?v=2.7.0";
+import { installEggs, checkEgg } from "./eggs.js?v=2.7.0";
+import { missingRoute } from "./egg-logic.mjs?v=2.7.0";
+import { installLive } from "./live.js?v=2.7.0";
+import { decorateShell, nyActive, NY_TICKER, nyLoading, placeMandarin, showOrderOnce, syncMandarins } from "./newyear.js?v=2.7.0";
+import { sfx } from "./sound.js?v=2.7.0";
 if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash);
 
 const VIEWS = {
-  lobby: () => import("./views/lobby.js?v=2.6.1"),
-  roulette: () => import("./views/roulette.js?v=2.6.1"),
-  blackjack: () => import("./views/blackjack.js?v=2.6.1"),
-  slots: () => import("./views/slots.js?v=2.6.1"),
-  crash: () => import("./views/crash.js?v=2.6.1"),
-  dice: () => import("./views/dice.js?v=2.6.1"),
-  mines: () => import("./views/mines.js?v=2.6.1"),
-  higher_lower: () => import("./views/higher-lower.js?v=2.6.1"),
-  plinko: () => import("./views/plinko.js?v=2.6.1"),
-  horse: () => import("./views/horse.js?v=2.6.1"),
-  rating: () => import("./views/rating.js?v=2.6.1"),
-  line: () => import("./views/line.js?v=2.6.1"),
-  office: () => import("./views/office.js?v=2.6.1"),
-  history: () => import("./views/history.js?v=2.6.1"),
-  fairness: () => import("./views/fairness.js?v=2.6.1"),
-  profile: () => import("./views/profile.js?v=2.6.1"),
-  eggs: () => import("./views/eggs.js?v=2.6.1"),
-  admin: () => import("./views/admin.js?v=2.6.1"),
+  lobby: () => import("./views/lobby.js?v=2.7.0"),
+  roulette: () => import("./views/roulette.js?v=2.7.0"),
+  blackjack: () => import("./views/blackjack.js?v=2.7.0"),
+  slots: () => import("./views/slots.js?v=2.7.0"),
+  crash: () => import("./views/crash.js?v=2.7.0"),
+  dice: () => import("./views/dice.js?v=2.7.0"),
+  mines: () => import("./views/mines.js?v=2.7.0"),
+  higher_lower: () => import("./views/higher-lower.js?v=2.7.0"),
+  plinko: () => import("./views/plinko.js?v=2.7.0"),
+  horse: () => import("./views/horse.js?v=2.7.0"),
+  rating: () => import("./views/rating.js?v=2.7.0"),
+  line: () => import("./views/line.js?v=2.7.0"),
+  office: () => import("./views/office.js?v=2.7.0"),
+  history: () => import("./views/history.js?v=2.7.0"),
+  fairness: () => import("./views/fairness.js?v=2.7.0"),
+  profile: () => import("./views/profile.js?v=2.7.0"),
+  shop: () => import("./views/shop.js?v=2.7.0"),
+  eggs: () => import("./views/eggs.js?v=2.7.0"),
+  admin: () => import("./views/admin.js?v=2.7.0"),
 };
 const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", businka: "slots", businka_slots: "slots" };
 const GAME_ROUTES = new Set(["roulette", "blackjack", "slots", "crash", "dice", "mines", "higher_lower", "plinko", "horse"]);
-const NAV = [["lobby", "Игры"], ["line", "Линия"], ["rating", "Рейтинг"], ["history", "История"], ["fairness", "Честность"], ["office", "Контора"], ["eggs", "🥚 Пасхалки"]];
+const NAV = [["lobby", "Игры"], ["line", "Линия"], ["rating", "Рейтинг"], ["shop", "🛒 Магазин"], ["history", "История"], ["fairness", "Честность"], ["office", "Контора"], ["eggs", "🥚 Пасхалки"]];
 
 export const app = {
   me: null,
@@ -54,13 +55,26 @@ export const app = {
   async refreshMe() {
     this.me = await rpc("rpc_me");
     this.setBalance(this.me.balance);
+    notifyShopGifts(this.me);
     return this.me;
   },
+  shopGifts(gifts) { if (this.me && gifts?.length) notifyShopGifts({ ...this.me, shopGifts: gifts }); },
   go(path) { if (location.hash !== "#/" + path) location.hash = "#/" + path; else this.route(); },
   route() { route(); },
 };
 window.addEventListener("lb:auth-lost", () => { app.me = null; renderLogin(); });
 
+function notifyShopGifts(me) {
+  if (!me.shopGifts?.length) return;
+  const key = "shop-gifts:" + me.id;
+  const seen = new Set(store.get(key, []));
+  const fresh = me.shopGifts.filter((g) => !seen.has(g.tx_id));
+  if (!fresh.length) return;
+  const latest = fresh[0];
+  toast(fresh.length > 1 ? `🎁 Новых подарков: ${fresh.length}. Они в магазине.`
+    : `🎁 ${latest.sender}: подарок «${latest.title}». Он в магазине.`, "ok");
+  store.set(key, [...new Set([...me.shopGifts.map((g) => g.tx_id), ...seen])].slice(0, 100));
+}
 function parseHash() {
   const raw = location.hash.replace(/^#\/?/, "") || "lobby";
   const [path, q = ""] = raw.split("?");
@@ -72,14 +86,14 @@ function shell(active) {
   const bal = h("div", { class: "balance-pill", title: "Баланс" }, h("span", { class: "v num" }, fmt(app.me.balance)), h("span", { class: "c" }, "ЛК"));
   app.balanceEl = bal;
   const cur = GAME_ROUTES.has(active) ? "lobby" : active;
-  const nav = NAV.map(([k, label]) => h("a", { href: "#/" + k, class: cur === k ? "active" : null }, label));
+  const nav = NAV.filter(([k]) => k !== "shop" || app.me.shopAllowed !== false).map(([k, label]) => h("a", { href: "#/" + k, class: cur === k ? "active" : null }, label));
   if (["admin", "owner"].includes(app.me.role)) nav.push(h("a", { href: "#/admin", class: active === "admin" ? "active" : null }, "Бэк-офис"));
   const header = h("header", { class: "hdr" }, h("div", { class: "container" },
     h("a", { class: "logo", href: "#/lobby", "aria-label": "LuzBet" }, "ЛУЗ", h("b", {}, "БЕТ"), h("small", {}, "КОНТОРА")),
     h("nav", { class: "nav", "aria-label": "Главное меню" }, nav),
     h("div", { class: "spacer" }),
     bal,
-    h("a", { class: "avatar-btn", href: "#/profile", title: "Профиль", "aria-label": "Профиль" }, avatarEl(app.me.username, app.me.displayName, "btn"))));
+    h("a", { class: "avatar-btn", href: "#/profile", title: "Профиль", "aria-label": "Профиль" }, avatarWithFrame(app.me, "btn"))));
   const tabs = [["lobby","Игры","grid"],["line","Линия","trophy"],["rating","Рейтинг","history"],["office","Контора","office"],["profile","Профиль","user"]].map(([k, label, ic]) =>
     h("a", { href: "#/" + k, class: cur === k ? "active" : null }, icon(ic), label));
   const main = h("main", { class: "page", id: "main" });
@@ -102,13 +116,14 @@ async function route() {
   const { view: rawView, sub, params } = parseHash();
   const view = ALIAS[rawView] || rawView;
   const key = missingRoute(view,VIEWS) ? "missing" : view;
+  if (key === "shop" && app.me.shopAllowed === false) return app.go("lobby");
   if (key === "admin" && !["admin", "owner"].includes(app.me.role)) return app.go("lobby");
   const seq = ++routeSeq;
   if (app.cleanup) { try { app.cleanup(); } catch { /* ignore */ } app.cleanup = null; }
   const main = shell(key === "missing" ? "lobby" : key);
   if (key === "missing") {
     const index = h("button", { class: "btn ghost", onclick: async () => {
-      const { rpc } = await import("./api.js?v=2.6.1");
+      const { rpc } = await import("./api.js?v=2.7.0");
       const r = await rpc("rpc_egg_found", { p_egg: "not_found" });
       if (r?.fresh) toast(`🥚 Пасхалка «${r.title}» — ${r.found} из ${r.total} · +${fmt(r.reward)} ЛК`, "ok");
       if (r?.balance != null) app.setBalance(r.balance);

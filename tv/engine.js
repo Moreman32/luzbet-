@@ -1,10 +1,11 @@
+import { loadShopAvatars, paintPortrait } from "./shop.js?v=1";
 import { nextReplay, showReplay, clearReplay, officeEnabled, replayAccess } from "./replay.js?v=4";
-import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen, setEggBoard } from "./dashboard.js?v=7";
+import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen, setEggBoard } from "./dashboard.js?v=8";
 import { startBroadcast } from "./broadcast-client.js?v=7";
-import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive, reactToChallenge } from "./show.js?v=13";
-import { configureEggs, feedEggs } from "./eggs-banner.js?v=3";
+import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive, reactToChallenge, syncShopGag } from "./show.js?v=14";
+import { configureEggs, feedEggs } from "./eggs-banner.js?v=4";
 import { officeRequested } from "./office-auth.js?v=6";
-import { setDashboardBroadcastPosition } from "./dashboard.js?v=7";
+import { setDashboardBroadcastPosition } from "./dashboard.js?v=8";
 import { ensureOfficeConnection, deviceToken } from "./office-auth.js?v=6";
 let lastKind = "",
   broadcastController = null,
@@ -449,6 +450,7 @@ async function renderBroadcast(f, data) {
   hostWidget(data?.settings?.host);
   setLive(data?.settings);
   setEggBoard(data?.settings?.egg_board);
+  if (f.kind !== "dashboard") { paintPortrait(null); syncShopGag(null); }
   $("screen").dataset.materialId = f.id;
   if ((f.kind === "news" || f.kind === "breaking") && f.show) {
     clearReplay();
@@ -548,6 +550,8 @@ async function renderBroadcast(f, data) {
   return true;
 }
 function broadcastUnavailable(message) {
+  paintPortrait(null);
+  syncShopGag(null);
   transition++;
   stopShow();
   if (message) console.info("TV:", message);
@@ -570,6 +574,7 @@ async function bootstrap() {
       poses = await getJSON("./host.json");
       configureShow(poses, serverNow, officeRequested);
       configureEggs(officeRequested, reactToChallenge);
+      await loadShopAvatars();
       document.body.classList.add("broadcast");
       const dryRun = preview && new URLSearchParams(location.search).get("broadcast") === "1";
       if (!dryRun) await ensureOfficeConnection();
@@ -580,6 +585,19 @@ async function bootstrap() {
         validate: async (st) => {
           try { feedEggs(st?.settings?.egg_feed); } catch { /* плашка — украшение */ }
           setLive(st?.settings);
+          setEggBoard(st?.settings?.egg_board);
+          const dashboard = st?.current?.kind === "dashboard" && st.control !== "paused";
+          const enabled = officeRequested && !!deviceToken();
+          const now = serverNow();
+          if (st?.current) {
+            setTicker(tickerFor(st.current, st.settings, now));
+            const width = Math.max(1, $("screen").clientWidth);
+            $("screen").style.setProperty("--ticker-duration", (st.settings?.ticker_custom?.length
+              ? Math.max(45, $("ticker").scrollWidth / width * 27)
+              : st.settings?.ticker_seconds || 45) + "s");
+          }
+          paintPortrait(enabled && dashboard ? st.settings?.shop_portrait : null, now);
+          syncShopGag(enabled && dashboard ? st.settings?.shop_gags : null, now);
           if (mode === "replay" && broadcastReplay && !(await replayAccess(broadcastReplay.frame, broadcastReplay.id)))
             broadcastUnavailable("Повтор недоступен. Статистика продолжается.");
         },
