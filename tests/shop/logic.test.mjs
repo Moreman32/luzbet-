@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { equipAction, payloadText, shopAsset, shopAwardLine, shopTickerLines } from "../../assets/js/shop-logic.mjs";
+import { equipAction, payloadText, shopAsset, shopAwardLine, shopIncomeLine, shopTickerLines } from "../../assets/js/shop-logic.mjs";
 
 test("equip only offers owned cosmetic items and toggles the equipped item", () => {
   const item = { id: "frame-gold", kind: "frame", owned: true };
@@ -21,9 +21,13 @@ test("orders render office names in the ticker and shop awards use gift and purc
   const author = { name: "Паша" }, recipient = { name: "Катя" };
   const entry = { title: "Неон казино", item_kind: "frame", author, recipient };
   assert.match(shopAwardLine({ ...entry, kind: "gift" }, true).text, /Паша подарил\(а\) коллеге «Катя» рамку «Неон казино»/);
-  assert.deepEqual(shopAwardLine({ ...entry, kind: "shop" }, true), {
-    icon: "🛒", text: "Паша купил(а) рамку «Неон казино»", sum: "",
-  });
+  const bought = shopAwardLine({ ...entry, id: "shop:1", kind: "shop", reward: 1000 }, true);
+  assert.equal(bought.icon, "🛒");
+  assert.match(bought.text, /^Паша купил\(а\) рамку «Неон казино»\. Ведущий: «.+»$/);
+  assert.equal(bought.sum, "+1 000 ЛК ведущему");
+  assert.equal(shopAwardLine({ ...entry, id: "shop:1", kind: "shop", reward: 1000 }, true).text, bought.text, "реплика стабильна для одной покупки");
+  assert.equal(shopIncomeLine({ shop_today: 4200 }), "💰 Касса магазина принесла ведущему 4 200 ЛК за сегодня");
+  assert.equal(shopIncomeLine({ shop_today: 0 }), null);
   assert.equal(shopAwardLine({ ...entry, kind: "gift" }, false).text.includes("Паша"), false);
   assert.deepEqual(shopTickerLines([{ payload: "<b>Привет</b>", author }], true), ["<b>Привет</b> · заказ: Паша"]);
   assert.deepEqual(shopTickerLines([{ payload: "Данные офиса", author }], false), []);

@@ -1,7 +1,7 @@
 // LuzBet TV — простой эфир: заставка шоу, печатная машинка, затухание, паузы, Breaking + повтор, гэги ведущего.
 // Время задаёт сервер (started_at/ends_at кадра); клиент только рисует.
 import { drawReplay } from "./show-replay.js?v=3";
-import { shopTickerLines } from "../assets/js/shop-logic.mjs?v=2.7.1";
+import { shopTickerLines, shopIncomeLine } from "../assets/js/shop-logic.mjs?v=2.7.2";
 import { shopPerson } from "./shop.js?v=1";
 
 const $ = (id) => document.getElementById(id);
@@ -208,6 +208,8 @@ export function tickerFor(f, settings, nowMs) {
   const lines = (f?.show ? ["В эфире: " + f.show.title, ...TICKER_LINES.slice(0, 3)] : [next, ...TICKER_LINES]);
   if (chLine) lines.splice(1, 0, chLine);
   lines.splice(1, 0, ...shopTickerLines(settings?.ticker_custom, office));
+  const income = shopIncomeLine(settings?.host);
+  if (income) lines.splice(1, 0, income);
   const sponsor = office && settings?.shop_sponsor?.author?.name;
   if (sponsor) lines.splice(1, 0, "📺 Эфир спонсирует: " + String(sponsor).slice(0, 40));
   if (settings?.egg_word && Math.floor((nowMs || Date.now()) / 30000) % 5 === 0)

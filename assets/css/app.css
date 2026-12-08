@@ -1206,3 +1206,4 @@ body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-sp
 .shop-tags .elite-tag { background: var(--gold-2); color: var(--bg); font-weight: 700; }
 .shop-tags .out { color: var(--burgundy-2); font-weight: 700; }
 .shop-product.sold-out .shop-product-info > :not(.shop-tags) { opacity: .7; }
+.nav-more.has-active .nav-more-btn { color: var(--gold-2); }
