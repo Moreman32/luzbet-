@@ -12,6 +12,20 @@ STATES = {'idle': 'idle', 'talk': 'talk', 'talkWide': 'talk-wide', 'blink': 'bli
 def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n')
 
+def describe(path, name, category, purpose):
+    relative = path.relative_to(ROOT).as_posix()
+    metadata = json.loads(subprocess.check_output([
+        'ffprobe', '-v', 'error', '-select_streams', 'v:0',
+        '-show_entries', 'stream=width,height,pix_fmt', '-of', 'json', str(path)
+    ]))['streams'][0]
+    assert (metadata['width'], metadata['height']) == (1920, 1080), relative
+    alpha = metadata['pix_fmt'] in ('argb', 'rgba', 'bgra', 'yuva420p')
+    assert category not in ('host', 'reactions', 'gags') or alpha, 'Missing alpha: ' + relative
+    return dict(id=name, category=category, relativePath=relative,
+                purpose=purpose, width=1920, height=1080,
+                format='webp', alpha=alpha, bytes=path.stat().st_size,
+                sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+
 def build(complete=False):
     spec = json.loads((ROOT / 'asset-spec.json').read_text())
     host, assets, missing = {}, [], []
@@ -21,35 +35,32 @@ def build(complete=False):
             for key, suffix in states:
                 name = item['name'] + ('-' + suffix if suffix else '')
                 path = ROOT / 'assets' / category / (name + '.webp')
-                relative = path.relative_to(ROOT).as_posix()
                 if not path.exists():
-                    missing.append(relative)
+                    missing.append(path.relative_to(ROOT).as_posix())
                     continue
-                metadata = json.loads(subprocess.check_output([
-                    'ffprobe', '-v', 'error', '-select_streams', 'v:0',
-                    '-show_entries', 'stream=width,height,pix_fmt', '-of', 'json', str(path)
-                ]))['streams'][0]
-                assert (metadata['width'], metadata['height']) == (1920, 1080), relative
-                alpha = metadata['pix_fmt'] in ('argb', 'rgba', 'bgra', 'yuva420p')
-                assert category not in ('host', 'reactions') or alpha, 'Missing alpha: ' + relative
-                entry = dict(id=name, category=category, relativePath=relative,
-                             purpose=item['purpose'], width=1920, height=1080,
-                             format='webp', alpha=alpha, bytes=path.stat().st_size,
-                             sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+                entry = describe(path, name, category, item['purpose'])
                 if key:
                     entry.update(pose=item['name'], state=key)
-                    host.setdefault(item['name'], {})[key] = relative
+                    host.setdefault(item['name'], {})[key] = entry['relativePath']
                 if category == 'intros':
                     entry['overlayTitle'] = item['purpose']
                     entry['titleSafeArea'] = [0.15, 0.35, 0.70, 0.30]
                 assets.append(entry)
-    write_json(ROOT / 'host.json', host)
+    host_path = ROOT / 'host.json'
+    previous_host = json.loads(host_path.read_text()) if host_path.exists() else {}
+    extras = {key: previous_host[key] for key in ('gags', 'emotions') if key in previous_host}
+    write_json(host_path, {**host, **extras})
+    # Keep the 137 core assets separate because layered previews and packaging use that count.
+    gag_frames = []
+    for gag in extras.get('gags', []):
+        for index, frame in enumerate(gag['frames'], 1):
+            gag_frames.append(describe(ROOT / frame, f"{gag['id']}-{index:02}", 'gags', gag['id']))
     result = dict(schemaVersion=1, canvas=dict(width=1920, height=1080, aspectRatio='16:9'),
                   layering=dict(background='studios', foreground='host', blending='source-over',
                                 sharedCanvas=True, hostHasAlpha=True),
                   generator='built-in image_gen; deterministic FFmpeg finalization',
                   expectedAssetCount=137, assetCount=len(assets),
-                  complete=not missing, missing=missing, assets=assets)
+                  complete=not missing, missing=missing, assets=assets, gagFrames=gag_frames)
     write_json(ROOT / 'assets-manifest.json', result)
     if complete:
         assert not missing, 'Missing assets: ' + ', '.join(missing)

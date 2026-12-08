@@ -24,7 +24,11 @@ export function eggLine(e, isOffice) {
     : { icon: "🥚", text: `${who} нашёл пасхалку «${e.title}»`, sum };
 }
 
-export function configureEggs(isOffice) { office = !!isOffice; }
+let onChallenge = () => {};
+export function configureEggs(isOffice, challenge = () => {}) {
+  office = !!isOffice;
+  onChallenge = challenge;
+}
 
 // Новые находки → в очередь (не больше 5 последних, если телевизор долго был выключен).
 export function feedEggs(feed) {
@@ -72,4 +76,5 @@ function tick() {
   requestAnimationFrame(() => b.classList.add("on"));
   until = now + SHOW_MS;
   timer = setTimeout(tick, SHOW_MS + 700);
+  if (current.kind === "challenge") onChallenge();
 }

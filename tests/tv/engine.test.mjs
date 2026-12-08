@@ -19,7 +19,7 @@ test('480-second analytical pause returns to news and back without adding timers
   let source=await readFile(new URL('../../tv/engine.js',import.meta.url),'utf8');
   source=source.replace(/import \{\s*startBroadcast\s*\} from [^;]+;/,'').replace(/import \{\s*setDashboardBroadcastPosition\s*\} from [^;]+;/,'').replace(/import \{\s*ensureOfficeConnection,\s*deviceToken\s*\} from [^;]+;/,'');
   // Версии в ?v= меняются при каждом релизе — подменяем импорты без привязки к номеру.
-  source=source.replace(/import \{[^}]*\} from "\.\/show\.js\?v=\d+";/,'const configureShow=()=>{},renderShow=async()=>false,stopShow=()=>{},dashboardIntro=()=>{},tickerFor=()=>null;')
+  source=source.replace(/import \{[^}]*\} from "\.\/show\.js\?v=\d+";/,'const configureShow=()=>{},renderShow=async()=>false,stopShow=()=>{},dashboardIntro=()=>{},tickerFor=()=>null,setLive=()=>{},reactToChallenge=()=>{};')
    .replace(/import \{ officeRequested \} from "\.\/office-auth\.js\?v=\d+";/,'const officeRequested=false;')
    .replace(/import \{ configureEggs, feedEggs \} from "\.\/eggs-banner\.js\?v=\d+";/,'const configureEggs=()=>{},feedEggs=()=>{};');
   source=source.replace(/"\.\/replay\.js\?v=\d+"/,JSON.stringify(moduleURL('export const nextReplay=async()=>null,showReplay=()=>false,replayAccess=async()=>false,clearReplay=()=>{},officeEnabled=()=>false;'))).replace(/"\.\/dashboard\.js\?v=\d+"/,JSON.stringify(moduleURL('export const showDashboard=()=>globalThis.__tvEngineTest.show(),hideDashboard=()=>globalThis.__tvEngineTest.hide(),dashboardRefresh=async()=>{},nextDashboardScreen=()=>{},setEggBoard=()=>{};')));

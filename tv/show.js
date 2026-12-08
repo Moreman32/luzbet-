@@ -32,8 +32,54 @@ const DEFAULT_GAGS = [
   { id: "facepalm", frames: ["assets/reactions/facepalm.webp"], seconds: 5, when: ["loss"] },
 ];
 
+// Порядок важен: ротация применяется только к первому доступному контексту.
+export const GAG_FALLBACKS = {
+  think: ["hold"], win: ["hold"], bigwin: ["win", "hold"],
+  loss: ["hold"], bigloss: ["loss", "hold"], broke: ["bigloss", "loss", "hold"],
+  rescue: ["loss", "hold"], quiz: ["hold"], challenge: ["hold"],
+  breaking: ["win", "hold"], order: ["hold"],
+  morning: ["gap"], evening: ["gap"], friday: ["gap"], season: ["gap"],
+};
+
+function inGagSeason(g, date) {
+  const { from, until } = g;
+  if (from && until && from > until) return date >= from || date <= until;
+  return (!from || date >= from) && (!until || date <= until);
+}
+
+export function gagContext(base, { hour, wd, season = false, random = Math.random } = {}) {
+  if (base !== "gap") return base;
+  let roll = random();
+  for (const [eligible, context, probability] of [
+    [season, "season", 1 / 4],
+    [wd === 5, "friday", 1 / 4],
+    [hour >= 9 && hour < 11, "morning", 1 / 3],
+    [hour >= 17 && hour < 19, "evening", 1 / 3],
+  ]) {
+    if (!eligible) continue;
+    if (roll < probability) return context;
+    roll -= probability;
+  }
+  return base;
+}
+
+export function gagCandidates(catalog, base, now, forcedId, random) {
+  if (!catalog.length) return [];
+  const local = nicosia(now);
+  const available = catalog.filter((g) => inGagSeason(g, local.date));
+  const forced = forcedId && available.find((g) => g.id === forcedId);
+  if (forced) return [forced];
+  const season = available.some((g) => g.when.includes("season") && (g.from || g.until));
+  const context = gagContext(base, { ...local, season, random });
+  for (const key of [context, ...(GAG_FALLBACKS[context] || [])]) {
+    const matches = available.filter((g) => g.when.includes(key));
+    if (matches.length) return matches;
+  }
+  return [];
+}
+
 let poses = {}, gags = DEFAULT_GAGS, frame = null, serverNow = () => Date.now(), loop = 0, lastKey = "", gag = null, nextGagAt = 0;
-let typedPart = -1, gapGagDone = -1, blinkAt = 0, office = false, emoPose = null;
+let typedPart = -1, gapGagDone = -1, cueKey = "", shoutoutLead = 0, blinkAt = 0, office = false, emoPose = null;
 
 // ── Эмоции ведущего ─────────────────────────────────────────────────────────
 // Эмоция → список поз. Codex добавляет новые позы в host.json и дописывает их id в host.json → "emotions";
@@ -83,7 +129,9 @@ export function emotionPose(emo, seed, table = poses) {
 export function configureShow(hostJson, nowFn, isOffice) {
   poses = hostJson || {};
   // Временно без кошки: гэги с котом не показываются, даже если их добавят в host.json.
-  if (Array.isArray(hostJson?.gags) && hostJson.gags.length) gags = hostJson.gags.filter(validGag).filter((g) => !/cat|businka|kitten/.test(g.id + g.frames.join())).concat(DEFAULT_GAGS.filter((d) => !hostJson.gags.some((g) => g.id === d.id)));
+  const custom = Array.isArray(hostJson?.gags) ? hostJson.gags.filter(validGag)
+    .filter((g) => !/cat|businka|kitten/.test(g.id + g.frames.join())) : [];
+  gags = custom.concat(DEFAULT_GAGS.filter((d) => !custom.some((g) => g.id === d.id)));
   serverNow = nowFn || serverNow;
   office = !!isOffice;
 }
@@ -132,7 +180,7 @@ export function timeline(f, now) {
 
 function nicosia(ms) {
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Nicosia", year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
-  return { day: p.year + p.month + p.day, hour: Number(p.hour) % 24, wd: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(p.weekday) + 1 };
+  return { day: p.year + p.month + p.day, date: p.month + "-" + p.day, hour: Number(p.hour) % 24, wd: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(p.weekday) + 1 };
 }
 const WD = ["", "в понедельник", "во вторник", "в среду", "в четверг", "в пятницу", "в субботу", "в воскресенье"];
 export function nextShowLabel(settings, nowMs) {
@@ -217,7 +265,7 @@ export async function renderShow(f) {
   document.body.classList.toggle("breaking", breaking);
   document.body.classList.toggle("news", !breaking);
   document.body.classList.toggle("hostbet", !!s.hostbet);
-  hbKey = "";
+  hbKey = hbGagKey = qzKey = "";
   $("screen").style.setProperty("--accent", ACCENTS[breaking ? "breaking" : s.program] || ACCENTS.news);
   setSrc($("studio"), "assets/studios/" + (breaking ? "breaking" : studioFor(s.program)) + ".webp");
   setSrc($("host"), posePath(pose, "idle"));
@@ -252,7 +300,8 @@ export async function renderShow(f) {
   gag = null;
   hideGag(false);
   nextGagAt = serverNow() + rand(35, 70) * 1000;
-  lastKey = "";
+  lastKey = cueKey = "";
+  shoutoutLead = 0;
   if (!loop) loop = setInterval(step, 80);
   step();
   return true;
@@ -382,9 +431,15 @@ function step() {
       }
       lastKey = key;
     }
+    if (tl.index === 0 && tl.t < 3) {
+      if (s.shoutout) {
+        if (cueGag("order", now, key)) shoutoutLead = tl.t + (gag.g.seconds || 5);
+      } else if (breaking && s.win === true) cueGag("breaking", now, key);
+    }
     const text = s.parts[tl.index] || "";
-    const typing = !reduced && tl.t < text.length / CPS + 0.8;
-    const shown = reduced ? text.length : Math.min(text.length, Math.floor(Math.max(0, tl.t - 0.4) * CPS));
+    const speechTime = tl.index === 0 ? tl.t - shoutoutLead : tl.t;
+    const typing = !reduced && speechTime < text.length / CPS + 0.8;
+    const shown = reduced ? text.length : Math.min(text.length, Math.floor(Math.max(0, speechTime - 0.4) * CPS));
     const sp = $("speech");
     const want = text.slice(0, shown);
     if (sp.dataset.full !== text || sp.dataset.n !== String(shown)) {
@@ -403,7 +458,8 @@ function step() {
     }
     // Медленное затухание в конце части (у Breaking — нет, держится весь кадр).
     if (!breaking && tl.len - tl.t <= FADE) cap.classList.add("fading");
-    if (typing) host("talk");
+    if (gag) playGag(now);
+    else if (typing) host("talk");
     else gagOrIdle(breaking ? (s.win ? "win" : "loss") : "hold", now);
     return;
   }
@@ -477,12 +533,13 @@ function lruPick(kind, list, idOf) {
 }
 const INTROS = ["finance", "luzbet-tv", "news", "times", "evening", "night", "awards", "court", "investigation", "science", "shopping", "sport", "weather", "breaking-news", "technical-break"];
 export const pickIntro = () => lruPick("intro", INTROS, (x) => x);
-function startGag(context, now) {
-  if (reduced) return;
-  const list = gags.filter((g) => g.when.includes(context));
-  if (!list.length) return;
+export function startGag(context, now, forcedId) {
+  if (reduced) return false;
+  const list = gagCandidates(gags, context, now, forcedId);
+  if (!list.length) return false;
   const g = lruPick("gag", list, (x) => x.id);
   gag = { g, start: now };
+  g.frames.forEach((p) => void preload(p));
   nextGagAt = now + rand(45, 90) * 1000;
   let el = $("gag");
   if (!el) {
@@ -496,6 +553,19 @@ function startGag(context, now) {
   el.hidden = false;
   requestAnimationFrame(() => el.classList.add("on"));
   $("host").classList.add("under");
+  return true;
+}
+
+function cueGag(context, now, key) {
+  const title = $("titlecard");
+  if (cueKey === key || (title && !title.hidden)) return false;
+  cueKey = key;
+  return startGag(context, now);
+}
+
+export function reactToChallenge() {
+  const title = $("titlecard");
+  if (frame && loop && !$("host").hidden && (!title || title.hidden)) startGag("challenge", serverNow());
 }
 function playGag(now) {
   const { g, start } = gag;
@@ -663,7 +733,7 @@ function hostbetStep() {
     return;
   }
   hideTitle();
-  let key, text, t, kicker, headline, revealed, context = "hold";
+  let key, text, t, kicker, headline, revealed;
   if (tl.phase === "intro") {
     key = "intro"; text = hb.intro || s.parts[0] || ""; t = tl.t; revealed = 0;
     kicker = "СТАВКА ВЕДУЩЕГО · " + game + (hb.rescued ? " · ФОНД СПАСЕНИЯ +" + money(hb.rescued) + " ЛК" : "");
@@ -676,7 +746,6 @@ function hostbetStep() {
     revealed = tl.t >= hbReactAt(b) ? tl.i + 1 : tl.i;
     kicker = game + " · СТАВКА " + b.n + " ИЗ " + hb.bets.length + " · «" + (b.strategy || "") + "»";
     headline = b.bet_text || "";
-    if (tl.sub !== "think") context = b.net > 0 ? "win" : b.net < 0 ? "loss" : "hold";
     const svgReplay = (startAt) => {
       $("show-replay")?.remove();
       if (!b.replay) return;
@@ -703,7 +772,6 @@ function hostbetStep() {
     kicker = "СТАВКА ВЕДУЩЕГО · ИТОГ ВЫПУСКА";
     headline = "Выпуск: " + signed(hb.segment_net) + " · баланс " + money(hb.after?.balance) + " ЛК";
     if ($("show-replay")) $("show-replay").remove();
-    context = hb.segment_net > 0 ? "win" : hb.segment_net < 0 ? "loss" : "hold";
   } else {
     cap.classList.add("fading");
     host("idle");
@@ -718,15 +786,17 @@ function hostbetStep() {
     const sp = $("speech");
     sp.dataset.full = sp.dataset.n = "";
     fitCaption(text);
-    if (context !== "hold") nextGagAt = now + (text.length / CPS + 1.5) * 1000;
     hbKey = key;
   }
   const typing = typeInto(text, t);
   if (tl.phase === "outro" && tl.t > (hb.timing?.outro || 20) - 3) cap.classList.add("fading");
-  if (typing) { host("talk"); return; }
-  // Гэг после каждой реплики: мысль → «hold», реакция/итог → «win»/«loss», мысль вслух и пауза в конце ставки → «gap».
-  let gk = key, gctx = context === "hold" ? "hold" : context;
-  if (tl.phase === "bet" && tl.sub === "think") gctx = "hold";
+  if (typing) {
+    if (gag) playGag(now);
+    else host("talk");
+    return;
+  }
+  // Реакция следует за эмоцией. Для мыслей вслух и хвоста ставки используется пауза.
+  let gk = key, gctx = emo && emo !== "even" ? emo : "hold";
   if (tl.phase === "bet" && tl.sub === "musing") gctx = "gap";
   if (tl.phase === "bet" && tl.sub === "reaction" && !hb.bets[tl.i].musing && tl.t >= hbMuseAt(hb.bets[tl.i])) { gk = key + ":tail"; gctx = "gap"; }
   if (hbGagKey !== gk && !gag && !(tl.phase === "bet" && tl.sub === "think" && tl.t >= BET_REPLAY)) {
@@ -807,6 +877,9 @@ function quizStep() {
       + (r ? "Угадали " + r + " " + plural(r, "человек", "человека", "человек") + " из " + (st.answers ?? r) + "." : "Никто не угадал. Касса довольна.");
   }
   const key = f.id + ":" + q.id + ":" + st.phase + ":" + (st.correct ?? "");
+  if ((cur.i === 0 && st.phase === "ask" && st.t < 3) || (st.phase === "reveal" && st.correct !== null)) {
+    cueGag("quiz", now, key);
+  }
   if (qzKey !== key) {
     cap.classList.remove("gone", "fading");
     $("nextchip")?.setAttribute("hidden", "");
@@ -818,7 +891,8 @@ function quizStep() {
     qzKey = key;
   }
   quizBox(q, st);
-  if (typeInto(text, st.t)) { host("talk"); return; }
-  host("idle");
+  const typing = typeInto(text, st.t);
+  if (gag) playGag(now);
+  else host(typing ? "talk" : "idle");
 }
 

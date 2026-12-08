@@ -55,3 +55,65 @@
 
 
 Итоговая проверка второй партии: все 12 новых серий открыты на `http://127.0.0.1:4173/tv/gags.html`, предупреждений кадров — **0**. Проверены руки и реквизит, сходство лица, финальная мимика и края поверх студии, а также все кадры в покадровых контактных листах. Автопроверка `--batch 2`, синтаксические проверки Python/JS и `git diff --check` прошли. Новые WebP занимают **4 136 666 байт**, максимум на кадр — **74 274 байта**; все кадры меньше 250 КБ, комплект меньше 25 МБ.
+
+## Партия 3
+
+Включено **27 серий** из 42 позиций, перечисленных в таблицах ТЗ. В заголовке ТЗ указано 37. Все включённые серии используют 6 кадров при 6 fps и 6 секунд показа.
+
+Ключевые кадры созданы по фото «Стас.png» и утверждённому `thinking.webp`. Остальные кадры получены правками ключа. Для отдельных исправлений использованы уже отредактированные кадры. Области движения и происхождение кадров зафиксированы в [каталоге](gag-catalog.json), маски лежат в `tools/gag-masks/`. PNG-источники и рабочие выравнивания находятся по локальным путям из каталога, как у партий 1–2.
+
+Гэги реагируют на эмоцию и момент выпуска. Ротация сохраняет общую историю. Сезонные гэги доступны по времени Кипра, включая обе граничные даты. Магазин может передать ID в `startGag("order", now, forcedId)`. Даты доступности применяются и к заказам.
+
+| Гэг | Кадры / fps | when | loop | GIF |
+|---|---|---|---|---|
+| `piggy-bank-shake` | 6 / 6 | loss, bigloss | нет | [GIF](assets/previews/gags/piggy-bank-shake.gif) |
+| `tissue-offer` | 6 / 6 | loss, bigloss | нет | [GIF](assets/previews/gags/tissue-offer.gif) |
+| `facepalm-slow` | 6 / 6 | loss, bigloss | нет | [GIF](assets/previews/gags/facepalm-slow.gif) |
+| `ctrl-z` | 6 / 6 | loss | нет | [GIF](assets/previews/gags/ctrl-z.gif) |
+| `rain-cloud` | 6 / 6 | bigloss, broke | да | [GIF](assets/previews/gags/rain-cloud.gif) |
+| `white-flag` | 6 / 6 | bigloss, broke | нет | [GIF](assets/previews/gags/white-flag.gif) |
+| `empty-pockets` | 6 / 6 | broke | нет | [GIF](assets/previews/gags/empty-pockets.gif) |
+| `pawn-watch` | 6 / 6 | broke | нет | [GIF](assets/previews/gags/pawn-watch.gif) |
+| `sign-iou` | 6 / 6 | rescue | нет | [GIF](assets/previews/gags/sign-iou.gif) |
+| `rollback-lever` | 6 / 6 | hold, loss | нет | [GIF](assets/previews/gags/rollback-lever.gif) |
+| `confetti-cannon` | 6 / 6 | bigwin | нет | [GIF](assets/previews/gags/confetti-cannon.gif) |
+| `trophy-kiss` | 6 / 6 | bigwin, breaking | нет | [GIF](assets/previews/gags/trophy-kiss.gif) |
+| `cash-register` | 6 / 6 | win, bigwin | нет | [GIF](assets/previews/gags/cash-register.gif) |
+| `victory-dance` | 6 / 6 | win, bigwin | да | [GIF](assets/previews/gags/victory-dance.gif) |
+| `abacus` | 6 / 6 | think | нет | [GIF](assets/previews/gags/abacus.gif) |
+| `coin-flip-think` | 6 / 6 | think | нет | [GIF](assets/previews/gags/coin-flip-think.gif) |
+| `crystal-ball` | 6 / 6 | think | да | [GIF](assets/previews/gags/crystal-ball.gif) |
+| `whiteboard-math` | 6 / 6 | think | нет | [GIF](assets/previews/gags/whiteboard-math.gif) |
+| `santa-hat` | 6 / 6 | season, gap, hold (12-01…01-10) | нет | [GIF](assets/previews/gags/santa-hat.gif) |
+| `buzzer` | 6 / 6 | quiz | нет | [GIF](assets/previews/gags/buzzer.gif) |
+| `drumroll` | 6 / 6 | quiz | да | [GIF](assets/previews/gags/drumroll.gif) |
+| `stopwatch` | 6 / 6 | challenge | нет | [GIF](assets/previews/gags/stopwatch.gif) |
+| `breaking-papers` | 6 / 6 | breaking | нет | [GIF](assets/previews/gags/breaking-papers.gif) |
+| `megaphone` | 6 / 6 | order | нет | [GIF](assets/previews/gags/megaphone.gif) |
+| `alarm-clock` | 6 / 6 | morning | нет | [GIF](assets/previews/gags/alarm-clock.gif) |
+| `briefcase-pack` | 6 / 6 | evening | нет | [GIF](assets/previews/gags/briefcase-pack.gif) |
+| `tie-headband` | 6 / 6 | friday | нет | [GIF](assets/previews/gags/tie-headband.gif) |
+
+### Проверки
+
+Экспорт и `verify-gags.py --batch 3` прошли. Проверено 162 кадров WebP 1920×1080 с альфа-каналом, качество 80, максимум 100,900 байт на кадр и 10,916,208 байт суммарно. Проверены регистрация, fps, маски и фиксированные пиксели вне движущихся областей. См. [отчёт автопроверки](gag-quality-report-batch-3.json).
+
+Контактные листы просмотрены. На `tv/gags.html` проверены студии `news`, `breaking` и `finance`, предупреждений `.bad` нет. В локальном `tv/?preview=1&broadcast=1` с тестовыми кадрами проверены проигрыш, банкротство, крупный выигрыш, раздумья, фонд спасения, вступление викторины и разбор ответа, срочная новость, объявление челленджа и заказ по ID. `npm test` прошёл, 69 тестов.
+
+### Сюжеты вне партии
+
+- `server-hug` — сюжет не дошёл до генерации кадров.
+- `stress-ball` — есть ключевой кадр, серия движений не подготовлена.
+- `meditation` — есть ключевой кадр, серия движений не подготовлена.
+- `selfie` — сюжет не дошёл до генерации кадров.
+- `mic-drop` — есть ключевой кадр, серия движений не подготовлена.
+- `garland-tangle` — сюжет не дошёл до генерации кадров.
+- `snow-globe` — есть ключевой кадр, серия движений не подготовлена.
+- `receipt-long` — чек выходит и падает, но в финале генерация подменяла жест ногой движением руки или убирала действие.
+- `champion-belt` — в кадрах с поясом над головой генерация меняла масштаб и положение ведущего.
+- `sticky-notes` — уже приклеенные стикеры пропадали и возвращались в соседних кадрах.
+- `envelope-open` — листок исчезал из руки и появлялся снова, из-за чего вскрытие конверта выглядело скачком.
+- `deadlock-handshake` — есть ключевой кадр, серия движений не подготовлена.
+- `replica-mirror` — сюжет не дошёл до генерации кадров.
+- `index-cards` — есть ключевой кадр, серия движений не подготовлена.
+- `vacuum-cleaner` — есть ключевой кадр, серия движений не подготовлена.

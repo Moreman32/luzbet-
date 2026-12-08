@@ -520,6 +520,478 @@
       "when": [
         "gap"
       ]
+    },
+    {
+      "id": "facepalm-slow",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "loss",
+        "bigloss"
+      ],
+      "frames": [
+        "assets/gags/facepalm-slow/01.webp",
+        "assets/gags/facepalm-slow/02.webp",
+        "assets/gags/facepalm-slow/03.webp",
+        "assets/gags/facepalm-slow/04.webp",
+        "assets/gags/facepalm-slow/05.webp",
+        "assets/gags/facepalm-slow/06.webp"
+      ]
+    },
+    {
+      "id": "white-flag",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "bigloss",
+        "broke"
+      ],
+      "frames": [
+        "assets/gags/white-flag/01.webp",
+        "assets/gags/white-flag/02.webp",
+        "assets/gags/white-flag/03.webp",
+        "assets/gags/white-flag/04.webp",
+        "assets/gags/white-flag/05.webp",
+        "assets/gags/white-flag/06.webp"
+      ]
+    },
+    {
+      "id": "ctrl-z",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "loss"
+      ],
+      "frames": [
+        "assets/gags/ctrl-z/01.webp",
+        "assets/gags/ctrl-z/02.webp",
+        "assets/gags/ctrl-z/03.webp",
+        "assets/gags/ctrl-z/04.webp",
+        "assets/gags/ctrl-z/05.webp",
+        "assets/gags/ctrl-z/06.webp"
+      ]
+    },
+    {
+      "id": "rain-cloud",
+      "fps": 6,
+      "seconds": 6,
+      "loop": true,
+      "when": [
+        "bigloss",
+        "broke"
+      ],
+      "frames": [
+        "assets/gags/rain-cloud/01.webp",
+        "assets/gags/rain-cloud/02.webp",
+        "assets/gags/rain-cloud/03.webp",
+        "assets/gags/rain-cloud/04.webp",
+        "assets/gags/rain-cloud/05.webp",
+        "assets/gags/rain-cloud/06.webp"
+      ]
+    },
+    {
+      "id": "abacus",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "think"
+      ],
+      "frames": [
+        "assets/gags/abacus/01.webp",
+        "assets/gags/abacus/02.webp",
+        "assets/gags/abacus/03.webp",
+        "assets/gags/abacus/04.webp",
+        "assets/gags/abacus/05.webp",
+        "assets/gags/abacus/06.webp"
+      ]
+    },
+    {
+      "id": "crystal-ball",
+      "fps": 6,
+      "seconds": 6,
+      "loop": true,
+      "when": [
+        "think"
+      ],
+      "frames": [
+        "assets/gags/crystal-ball/01.webp",
+        "assets/gags/crystal-ball/02.webp",
+        "assets/gags/crystal-ball/03.webp",
+        "assets/gags/crystal-ball/04.webp",
+        "assets/gags/crystal-ball/05.webp",
+        "assets/gags/crystal-ball/06.webp"
+      ]
+    },
+    {
+      "id": "piggy-bank-shake",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "loss",
+        "bigloss"
+      ],
+      "frames": [
+        "assets/gags/piggy-bank-shake/01.webp",
+        "assets/gags/piggy-bank-shake/02.webp",
+        "assets/gags/piggy-bank-shake/03.webp",
+        "assets/gags/piggy-bank-shake/04.webp",
+        "assets/gags/piggy-bank-shake/05.webp",
+        "assets/gags/piggy-bank-shake/06.webp"
+      ]
+    },
+    {
+      "id": "trophy-kiss",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "bigwin",
+        "breaking"
+      ],
+      "frames": [
+        "assets/gags/trophy-kiss/01.webp",
+        "assets/gags/trophy-kiss/02.webp",
+        "assets/gags/trophy-kiss/03.webp",
+        "assets/gags/trophy-kiss/04.webp",
+        "assets/gags/trophy-kiss/05.webp",
+        "assets/gags/trophy-kiss/06.webp"
+      ]
+    },
+    {
+      "id": "confetti-cannon",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "bigwin"
+      ],
+      "frames": [
+        "assets/gags/confetti-cannon/01.webp",
+        "assets/gags/confetti-cannon/02.webp",
+        "assets/gags/confetti-cannon/03.webp",
+        "assets/gags/confetti-cannon/04.webp",
+        "assets/gags/confetti-cannon/05.webp",
+        "assets/gags/confetti-cannon/06.webp"
+      ]
+    },
+    {
+      "id": "buzzer",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "quiz"
+      ],
+      "frames": [
+        "assets/gags/buzzer/01.webp",
+        "assets/gags/buzzer/02.webp",
+        "assets/gags/buzzer/03.webp",
+        "assets/gags/buzzer/04.webp",
+        "assets/gags/buzzer/05.webp",
+        "assets/gags/buzzer/06.webp"
+      ]
+    },
+    {
+      "id": "megaphone",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "order"
+      ],
+      "frames": [
+        "assets/gags/megaphone/01.webp",
+        "assets/gags/megaphone/02.webp",
+        "assets/gags/megaphone/03.webp",
+        "assets/gags/megaphone/04.webp",
+        "assets/gags/megaphone/05.webp",
+        "assets/gags/megaphone/06.webp"
+      ]
+    },
+    {
+      "id": "stopwatch",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "challenge"
+      ],
+      "frames": [
+        "assets/gags/stopwatch/01.webp",
+        "assets/gags/stopwatch/02.webp",
+        "assets/gags/stopwatch/03.webp",
+        "assets/gags/stopwatch/04.webp",
+        "assets/gags/stopwatch/05.webp",
+        "assets/gags/stopwatch/06.webp"
+      ]
+    },
+    {
+      "id": "santa-hat",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "season",
+        "gap",
+        "hold"
+      ],
+      "from": "12-01",
+      "until": "01-10",
+      "frames": [
+        "assets/gags/santa-hat/01.webp",
+        "assets/gags/santa-hat/02.webp",
+        "assets/gags/santa-hat/03.webp",
+        "assets/gags/santa-hat/04.webp",
+        "assets/gags/santa-hat/05.webp",
+        "assets/gags/santa-hat/06.webp"
+      ]
+    },
+    {
+      "id": "cash-register",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "win",
+        "bigwin"
+      ],
+      "frames": [
+        "assets/gags/cash-register/01.webp",
+        "assets/gags/cash-register/02.webp",
+        "assets/gags/cash-register/03.webp",
+        "assets/gags/cash-register/04.webp",
+        "assets/gags/cash-register/05.webp",
+        "assets/gags/cash-register/06.webp"
+      ]
+    },
+    {
+      "id": "rollback-lever",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "hold",
+        "loss"
+      ],
+      "frames": [
+        "assets/gags/rollback-lever/01.webp",
+        "assets/gags/rollback-lever/02.webp",
+        "assets/gags/rollback-lever/03.webp",
+        "assets/gags/rollback-lever/04.webp",
+        "assets/gags/rollback-lever/05.webp",
+        "assets/gags/rollback-lever/06.webp"
+      ]
+    },
+    {
+      "id": "pawn-watch",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "broke"
+      ],
+      "frames": [
+        "assets/gags/pawn-watch/01.webp",
+        "assets/gags/pawn-watch/02.webp",
+        "assets/gags/pawn-watch/03.webp",
+        "assets/gags/pawn-watch/04.webp",
+        "assets/gags/pawn-watch/05.webp",
+        "assets/gags/pawn-watch/06.webp"
+      ]
+    },
+    {
+      "id": "coin-flip-think",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "think"
+      ],
+      "frames": [
+        "assets/gags/coin-flip-think/01.webp",
+        "assets/gags/coin-flip-think/02.webp",
+        "assets/gags/coin-flip-think/03.webp",
+        "assets/gags/coin-flip-think/04.webp",
+        "assets/gags/coin-flip-think/05.webp",
+        "assets/gags/coin-flip-think/06.webp"
+      ]
+    },
+    {
+      "id": "alarm-clock",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "morning"
+      ],
+      "frames": [
+        "assets/gags/alarm-clock/01.webp",
+        "assets/gags/alarm-clock/02.webp",
+        "assets/gags/alarm-clock/03.webp",
+        "assets/gags/alarm-clock/04.webp",
+        "assets/gags/alarm-clock/05.webp",
+        "assets/gags/alarm-clock/06.webp"
+      ]
+    },
+    {
+      "id": "tissue-offer",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "loss",
+        "bigloss"
+      ],
+      "frames": [
+        "assets/gags/tissue-offer/01.webp",
+        "assets/gags/tissue-offer/02.webp",
+        "assets/gags/tissue-offer/03.webp",
+        "assets/gags/tissue-offer/04.webp",
+        "assets/gags/tissue-offer/05.webp",
+        "assets/gags/tissue-offer/06.webp"
+      ]
+    },
+    {
+      "id": "drumroll",
+      "fps": 6,
+      "seconds": 6,
+      "loop": true,
+      "when": [
+        "quiz"
+      ],
+      "frames": [
+        "assets/gags/drumroll/01.webp",
+        "assets/gags/drumroll/02.webp",
+        "assets/gags/drumroll/03.webp",
+        "assets/gags/drumroll/04.webp",
+        "assets/gags/drumroll/05.webp",
+        "assets/gags/drumroll/06.webp"
+      ]
+    },
+    {
+      "id": "empty-pockets",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "broke"
+      ],
+      "frames": [
+        "assets/gags/empty-pockets/01.webp",
+        "assets/gags/empty-pockets/02.webp",
+        "assets/gags/empty-pockets/03.webp",
+        "assets/gags/empty-pockets/04.webp",
+        "assets/gags/empty-pockets/05.webp",
+        "assets/gags/empty-pockets/06.webp"
+      ]
+    },
+    {
+      "id": "victory-dance",
+      "fps": 6,
+      "seconds": 6,
+      "loop": true,
+      "when": [
+        "win",
+        "bigwin"
+      ],
+      "frames": [
+        "assets/gags/victory-dance/01.webp",
+        "assets/gags/victory-dance/02.webp",
+        "assets/gags/victory-dance/03.webp",
+        "assets/gags/victory-dance/04.webp",
+        "assets/gags/victory-dance/05.webp",
+        "assets/gags/victory-dance/06.webp"
+      ]
+    },
+    {
+      "id": "briefcase-pack",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "evening"
+      ],
+      "frames": [
+        "assets/gags/briefcase-pack/01.webp",
+        "assets/gags/briefcase-pack/02.webp",
+        "assets/gags/briefcase-pack/03.webp",
+        "assets/gags/briefcase-pack/04.webp",
+        "assets/gags/briefcase-pack/05.webp",
+        "assets/gags/briefcase-pack/06.webp"
+      ]
+    },
+    {
+      "id": "tie-headband",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "friday"
+      ],
+      "frames": [
+        "assets/gags/tie-headband/01.webp",
+        "assets/gags/tie-headband/02.webp",
+        "assets/gags/tie-headband/03.webp",
+        "assets/gags/tie-headband/04.webp",
+        "assets/gags/tie-headband/05.webp",
+        "assets/gags/tie-headband/06.webp"
+      ]
+    },
+    {
+      "id": "breaking-papers",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "breaking"
+      ],
+      "frames": [
+        "assets/gags/breaking-papers/01.webp",
+        "assets/gags/breaking-papers/02.webp",
+        "assets/gags/breaking-papers/03.webp",
+        "assets/gags/breaking-papers/04.webp",
+        "assets/gags/breaking-papers/05.webp",
+        "assets/gags/breaking-papers/06.webp"
+      ]
+    },
+    {
+      "id": "sign-iou",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "rescue"
+      ],
+      "frames": [
+        "assets/gags/sign-iou/01.webp",
+        "assets/gags/sign-iou/02.webp",
+        "assets/gags/sign-iou/03.webp",
+        "assets/gags/sign-iou/04.webp",
+        "assets/gags/sign-iou/05.webp",
+        "assets/gags/sign-iou/06.webp"
+      ]
+    },
+    {
+      "id": "whiteboard-math",
+      "fps": 6,
+      "seconds": 6,
+      "loop": false,
+      "when": [
+        "think"
+      ],
+      "frames": [
+        "assets/gags/whiteboard-math/01.webp",
+        "assets/gags/whiteboard-math/02.webp",
+        "assets/gags/whiteboard-math/03.webp",
+        "assets/gags/whiteboard-math/04.webp",
+        "assets/gags/whiteboard-math/05.webp",
+        "assets/gags/whiteboard-math/06.webp"
+      ]
     }
   ],
   "emotions": {

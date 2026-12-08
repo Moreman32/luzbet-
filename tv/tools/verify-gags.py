@@ -20,7 +20,11 @@ total = 0
 for gag in catalog:
     registered = next(g for g in host['gags'] if g['id'] == gag['id'])
     count = len(gag['frames'])
-    assert (count, gag['fps']) in [(4, 4), (6, 6)]
+    if gag.get('batch') == 3:
+        assert (count, gag['fps'], registered['seconds']) == (6, 6, 6)
+        assert all(gag.get(k) == registered.get(k) for k in ('from', 'until'))
+    else:
+        assert (count, gag['fps']) in [(4, 4), (6, 6)]
     assert registered['fps'] == gag['fps'] and len(registered['frames']) == count
     assert registered['when'] == gag['when'] and registered['loop'] == gag['loop']
     assert not any(word in gag['id'] for word in ['cat-assistant', 'businka', 'kitten'])
@@ -29,6 +33,8 @@ for gag in catalog:
         p = ROOT / frame['output']
         assert str(p.relative_to(ROOT)) == registered['frames'][frame['index']-1]
         assert p.stat().st_size <= 250_000
+        if gag.get('batch') == 3:
+            assert frame['quality'] == 80, 'Batch 3 requires WebP quality 80'
         info = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-show_streams', '-of', 'json', p]))['streams'][0]
         assert (info['width'], info['height']) == (1920, 1080)
         rgba = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', p, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'rgba', 'pipe:1'])

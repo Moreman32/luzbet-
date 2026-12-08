@@ -1,8 +1,8 @@
 import { nextReplay, showReplay, clearReplay, officeEnabled, replayAccess } from "./replay.js?v=4";
 import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen, setEggBoard } from "./dashboard.js?v=7";
 import { startBroadcast } from "./broadcast-client.js?v=7";
-import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive } from "./show.js?v=12";
-import { configureEggs, feedEggs } from "./eggs-banner.js?v=2";
+import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive, reactToChallenge } from "./show.js?v=13";
+import { configureEggs, feedEggs } from "./eggs-banner.js?v=3";
 import { officeRequested } from "./office-auth.js?v=6";
 import { setDashboardBroadcastPosition } from "./dashboard.js?v=7";
 import { ensureOfficeConnection, deviceToken } from "./office-auth.js?v=6";
@@ -569,7 +569,7 @@ async function bootstrap() {
     if (!preview || new URLSearchParams(location.search).get("broadcast") === "1") {
       poses = await getJSON("./host.json");
       configureShow(poses, serverNow, officeRequested);
-      configureEggs(officeRequested);
+      configureEggs(officeRequested, reactToChallenge);
       document.body.classList.add("broadcast");
       const dryRun = preview && new URLSearchParams(location.search).get("broadcast") === "1";
       if (!dryRun) await ensureOfficeConnection();
