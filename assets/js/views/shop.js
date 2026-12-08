@@ -1,7 +1,7 @@
-import { rpc } from "../api.js?v=2.7.5";
-import { actionButton, dt, fmt, h, newKey, toast } from "../ui.js?v=2.7.5";
-import { profileCosmetics, rememberCosmetics } from "../cosmetics.js?v=2.7.5";
-import { equipAction, KINDS, payloadText, STATUS, tierOf, TIER_LABELS } from "../shop-logic.mjs?v=2.7.5";
+import { rpc } from "../api.js?v=2.7.6";
+import { actionButton, dt, fmt, h, newKey, toast } from "../ui.js?v=2.7.6";
+import { profileCosmetics, rememberCosmetics } from "../cosmetics.js?v=2.7.6";
+import { equipAction, KINDS, payloadText, STATUS, tierOf, TIER_LABELS, animOf } from "../shop-logic.mjs?v=2.7.6";
 
 const serviceNotes = {
   "svc-shoutout": "Если заказ не выйдет за два эфирных часа, ЛК вернутся.",
@@ -88,10 +88,11 @@ export async function mount(root, { app }) {
         h("span", {}, ({ "svc-shoutout":"◉","svc-ticker":"≋","svc-gag":"▶","svc-studio":"▣","svc-portrait":"◎","svc-joke-topic":"✦","svc-sponsor":"★","svc-signature-gag":"♛" })[id]))
       : profileCosmetics({ ...me, cosmetics: { ...data.equipped, [kind]: item } });
     const left = stockTag(item), gone = soldOut(item) && !item.owned;
-    return h("article", { class: ["shop-product", item.meta?.elite && "elite", gone && "sold-out"] }, show, h("div", { class: "shop-product-info" },
+    return h("article", { class: ["shop-product", item.meta?.elite && "elite", animOf(item) && "mythic", gone && "sold-out"] }, show, h("div", { class: "shop-product-info" },
       h("div", { class: "shop-product-heading" }, h("h2", {}, title), h("strong", { class: "num gold" }, fmt(price), " ЛК")),
       h("p", {}, description),
-      h("div", { class: "shop-tags" }, item.meta?.elite ? h("span", { class: "elite-tag" }, "Элита")
+      h("div", { class: "shop-tags" }, animOf(item) ? h("span", { class: "mythic-tag" }, "✨ Мифический · анимация")
+          : item.meta?.elite ? h("span", { class: "elite-tag" }, "Элита")
           : kind !== "service" && h("span", { class: "tier-tag", "data-tier": tierOf(item) }, TIER_LABELS[tierOf(item)]),
         item.owned && h("span", {}, "Куплено"),
         left && !item.owned && h("span", { class: gone ? "out" : null }, left),

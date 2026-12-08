@@ -46,11 +46,12 @@ export function shopTickerLines(orders, office) {
     .map((o) => `${o.payload} · заказ: ${o.author?.name || "Коллега"}`);
 }
 
-export const TIERS = ["common", "rare", "epic", "legend", "elite"];
-export const TIER_LABELS = { common: "Обычный", rare: "Редкий", epic: "Эпический", legend: "Легендарный", elite: "Элита" };
+export const TIERS = ["common", "rare", "epic", "legend", "elite", "mythic"];
+export const TIER_LABELS = { common: "Обычный", rare: "Редкий", epic: "Эпический", legend: "Легендарный", elite: "Элита", mythic: "Мифический" };
 export function tierOf(item) {
   if (!item) return null;
   if (TIERS.includes(item.tier)) return item.tier;
+  if (animOf(item)) return "mythic";
   const price = Number(item.price) || 0;
   if (item.meta?.elite) return "elite";
   return price >= 2000 ? "legend" : price >= 1000 ? "epic" : price >= 600 ? "rare" : "common";
@@ -70,6 +71,8 @@ export const TITLE_LOOKS = {
   "title-where": ["⚠️", "#f0cf3c"], "title-indexes": ["🌳", "#3fcf86"], "title-rollback": ["⏪", "#9a82f6"],
   "title-roulette": ["🎡", "#ff5a5a"], "title-accountant": ["📒", "#3cc8b4"], "title-1337": ["👾", "#39ff88"],
   "title-quiz": ["🧠", "#d06cf0"], "title-legend": ["🏆", "#ffc83d"], "title-oligarch": ["👑", "#f6d77a"],
+  "title-anim-glitch": ["⚡", "#ff3df2"], "title-anim-matrix": ["⛓", "#22ff66"], "title-anim-fire": ["🔥", "#ff6a00"],
+  "title-anim-rainbow": ["🌈", "#ff4f9a"], "title-anim-cosmos": ["🌌", "#9b7bff"],
 };
 export function titleLook(item) {
   const [icon, color] = TITLE_LOOKS[item?.id] || ["✦", "#c9b98a"];
@@ -79,7 +82,15 @@ export function cosmeticHint(item, noun = "титул") {
   if (!item) return "";
   const tier = tierOf(item);
   const price = Number(item.price);
-  const fem = { common: "обычная", rare: "редкая", epic: "эпическая", legend: "легендарная", elite: "элитная" };
-  const adj = noun === "рамка" ? fem[tier] : tier === "elite" ? "элитный" : TIER_LABELS[tier].toLowerCase();
+  const fem = { common: "обычная", rare: "редкая", epic: "эпическая", legend: "легендарная", elite: "элитная", mythic: "мифическая анимированная" };
+  const adj = noun === "рамка" ? fem[tier] : tier === "elite" ? "элитный" : tier === "mythic" ? "мифический анимированный" : TIER_LABELS[tier].toLowerCase();
   return `${item.title} — ${adj} ${noun}` + (price > 0 ? ` · ${fmtLK(price)} ЛК` : "");
 }
+
+// Анимированная (мифическая) косметика рисуется CSS по ключу meta.anim.
+const ANIMS = new Set(["glitch","matrix","fire","rainbow","cosmos","coin","heart","alarm","dice","diamond","neon","galaxy"]);
+export function animOf(item) {
+  const a = item?.anim ?? item?.meta?.anim;
+  return ANIMS.has(a) ? a : null;
+}
+export const ANIM_BADGES = { coin: "🪙", heart: "💚", alarm: "🚨", dice: "🎲", diamond: "💎" };

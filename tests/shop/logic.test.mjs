@@ -53,3 +53,13 @@ test("every title has its own look and hints show price", () => {
   assert.equal(cosmeticHint({ title: "Тот самый с 1337", price: 1337 }), "Тот самый с 1337 — эпический титул · 1 337 ЛК");
   assert.equal(cosmeticHint({ title: "Платиновая", price: 15000, meta: { elite: true } }, "рамка"), "Платиновая — элитная рамка · 15 000 ЛК");
 });
+
+test("animated cosmetics are mythic and only known animations pass", async () => {
+  const { animOf } = await import("../../assets/js/shop-logic.mjs");
+  assert.equal(animOf({ meta: { anim: "galaxy" } }), "galaxy");
+  assert.equal(animOf({ anim: "coin" }), "coin");
+  assert.equal(animOf({ anim: "x;background:url(evil)" }), null);
+  assert.equal(tierOf({ price: 3500, meta: { anim: "glitch" } }), "mythic");
+  assert.equal(topTier({ title: { tier: "elite" }, frame: { tier: "mythic" } }), "mythic");
+  assert.equal(cosmeticHint({ title: "Чёрная дыра", price: 25000, anim: "galaxy" }, "рамка"), "Чёрная дыра — мифическая анимированная рамка · 25 000 ЛК");
+});
