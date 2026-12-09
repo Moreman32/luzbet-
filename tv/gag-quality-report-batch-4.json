@@ -1,0 +1,97 @@
+{
+  "gags": [
+    {
+      "id": "garland-tangle",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 145716,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "snow-globe",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 86000,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "server-hug",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 77488,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "selfie",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 67906,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "replica-mirror",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 80502,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "receipt-long",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 68494,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "champion-belt",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 106262,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    },
+    {
+      "id": "sticky-notes",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 58908,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true,
+      "cumulativeNotes": true,
+      "noteCounts": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "envelope-open",
+      "frames": 6,
+      "fps": 6,
+      "maxFrameBytes": 62166,
+      "fixedRegions": true,
+      "dimensions": "1920x1080",
+      "alpha": true
+    }
+  ],
+  "totalFrames": 54,
+  "totalWebpBytes": 4026926,
+  "generation": "Built-in image_gen keys and edits; sticky-notes uses cumulative mask layers; no cats"
+}

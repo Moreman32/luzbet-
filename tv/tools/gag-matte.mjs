@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
-const [source, key, output, matte, id, motionRegions, backgroundRegions] = process.argv.slice(2);
+const [source, key, output, matte, id, motionRegions, backgroundRegions, glassEllipses] = process.argv.slice(2);
 const W=1920,H=1080,N=W*H;
 const decode=p=>execFileSync('ffmpeg',['-v','error','-i',p,'-vf','scale=1920:1080:flags=lanczos,format=rgb24','-frames:v','1','-f','rawvideo','-pix_fmt','rgb24','pipe:1'],{maxBuffer:30e6});
 const base=decode(key), edit=decode(source), rgb=Buffer.from(base);
@@ -66,6 +66,18 @@ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
  let count=0;
  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(x+dx>=0&&x+dx<W&&y+dy>=0&&y+dy<H)count+=bg[(y+dy)*W+x+dx];
  alpha[p]=count?Math.round(255*Math.max(0,1-count/4)):255;
+}
+// Clear glass can connect neutral-gray interior pixels to the backdrop flood.
+// Restore a translucent pane and its rim only inside explicitly traced ellipses.
+if(glassEllipses)for(const [cx,cy,rx,ry] of JSON.parse(glassEllipses)){
+ for(let y=Math.max(0,Math.floor(cy-ry));y<Math.min(H,cy+ry);y++)
+ for(let x=Math.max(0,Math.floor(cx-rx));x<Math.min(W,cx+rx);x++){
+  const radius=Math.hypot((x-cx)/rx,(y-cy)/ry);
+  if(radius>=1)continue;
+  const rim=radius>0.96?180:48;
+  const floor=Math.round(rim*Math.min(1,(1-radius)*Math.min(rx,ry)/2));
+  const p=y*W+x;alpha[p]=Math.max(alpha[p],floor);
+ }
 }
 fs.mkdirSync(path.dirname(output),{recursive:true});fs.mkdirSync(path.dirname(matte),{recursive:true});
 fs.writeFileSync(output,Buffer.concat([Buffer.from(`P6\n${W} ${H}\n255\n`),rgb]));

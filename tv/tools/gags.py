@@ -30,8 +30,10 @@ def build(batch=None, ids=None, frame_indices=None):
                     aligned, matte, gag['id']]
             if gag.get('motionRegions'):
                 args.append(json.dumps(gag['motionRegions']))
-                if gag.get('backgroundRegions'):
-                    args.append(json.dumps(gag['backgroundRegions']))
+                if gag.get('backgroundRegions') or frame.get('glassEllipses'):
+                    args.append(json.dumps(gag.get('backgroundRegions', [])))
+                if frame.get('glassEllipses'):
+                    args.append(json.dumps(frame['glassEllipses']))
             run(args)
             # Preserve disconnected foam droplets and airborne dice as well as the host.
             lossless = aligned.with_suffix('.webp')
