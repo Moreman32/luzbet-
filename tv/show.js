@@ -1,8 +1,8 @@
 // LuzBet TV — простой эфир: заставка шоу, печатная машинка, затухание, паузы, Breaking + повтор, гэги ведущего.
 // Время задаёт сервер (started_at/ends_at кадра); клиент только рисует.
 import { drawReplay } from "./show-replay.js?v=3";
-import { shopTickerLines } from "../assets/js/shop-logic.mjs?v=2.7.1";
-import { shopPerson } from "./shop.js?v=1";
+import { shopTickerLines, shopIncomeLine } from "../assets/js/shop-logic.mjs?v=2.7.8";
+import { shopPerson } from "./shop.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -208,6 +208,8 @@ export function tickerFor(f, settings, nowMs) {
   const lines = (f?.show ? ["В эфире: " + f.show.title, ...TICKER_LINES.slice(0, 3)] : [next, ...TICKER_LINES]);
   if (chLine) lines.splice(1, 0, chLine);
   lines.splice(1, 0, ...shopTickerLines(settings?.ticker_custom, office));
+  const income = shopIncomeLine(settings?.host);
+  if (income) lines.splice(1, 0, income);
   const sponsor = office && settings?.shop_sponsor?.author?.name;
   if (sponsor) lines.splice(1, 0, "📺 Эфир спонсирует: " + String(sponsor).slice(0, 40));
   if (settings?.egg_word && Math.floor((nowMs || Date.now()) / 30000) % 5 === 0)
@@ -401,7 +403,7 @@ function shopCredits(show) {
   const credits = document.createElement("div");
   credits.id = "shopCredits";
   if (show.shoutout?.author && show.shoutout?.target) {
-    credits.append("От ", shopPerson(show.shoutout.author), " → ", shopPerson(show.shoutout.target));
+    credits.append("От ", shopPerson(show.shoutout.author, { title: true }), " → ", shopPerson(show.shoutout.target, { title: true }));
   } else if (show.shop_credits?.length) {
     credits.append("По заказу: ");
     for (const order of show.shop_credits) credits.append(shopPerson(order.author, { photo: false }));
@@ -892,7 +894,7 @@ function quizBox(q, st) {
     foot = `<b class="qz-timer">0:${String(st.left).padStart(2, "0")}</b><span>Отвечайте на сайте LuzBet · призы ${q.prizes.map((x) => money(x)).join(" / ")} ЛК</span>`
       + (st.answers !== null ? `<em>Ответили: ${st.answers}</em>` : "");
   } else if (st.winners && st.winners.length) {
-    const who = (w) => office && w.author ? shopPerson(w.author).outerHTML : office && w.name ? esc(String(w.name).slice(0, 40)) : "Игрок";
+    const who = (w) => office && w.author ? shopPerson(w.author, { title: true }).outerHTML : office && w.name ? esc(String(w.name).slice(0, 40)) : "Игрок";
     foot = `<span class="qz-win">${st.winners.map((w) => `${w.place}. ${who(w)} <b>+${money(w.reward)}</b>`).join(" · ")}</span>`;
   } else if (st.winners) {
     foot = "<span>Правильно не ответил никто — призы остаются в кассе</span>";

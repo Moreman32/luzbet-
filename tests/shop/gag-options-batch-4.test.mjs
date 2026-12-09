@@ -14,7 +14,7 @@ test('batch 4 shop migration appends only shipped nonseasonal gags, preserving e
     ]};
     await db.query('insert into public.shop_items values ($1,$2),($3,$4)',
       ['svc-gag', meta, 'svc-other', {options: [], untouched: true}]);
-    const sql = await file('supabase/migrations/20261208100001_shop_gag_options_batch_4.sql');
+    const sql = await file('supabase/migrations/20261209090000_shop_gag_options_batch_4.sql');
     await db.exec(sql);
     const {rows: [first]} = await db.query("select meta from public.shop_items where id='svc-gag'");
     assert.deepEqual(first.meta.other, meta.other);

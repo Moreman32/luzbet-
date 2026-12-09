@@ -1,11 +1,12 @@
-import { loadShopAvatars, paintPortrait } from "./shop.js?v=1";
+import { loadShopAvatars, paintPortrait } from "./shop.js?v=2";
 import { nextReplay, showReplay, clearReplay, officeEnabled, replayAccess } from "./replay.js?v=4";
-import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen, setEggBoard } from "./dashboard.js?v=8";
+import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen, setEggBoard } from "./dashboard.js?v=10";
 import { startBroadcast } from "./broadcast-client.js?v=7";
-import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive, reactToChallenge, syncShopGag } from "./show.js?v=16";
-import { configureEggs, feedEggs } from "./eggs-banner.js?v=4";
+import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive, reactToChallenge, syncShopGag } from "./show.js?v=19";
+import { configureEggs, feedEggs } from "./eggs-banner.js?v=7";
+import { paintAiJoke } from "./ai-joke.js?v=2";
 import { officeRequested } from "./office-auth.js?v=6";
-import { setDashboardBroadcastPosition } from "./dashboard.js?v=8";
+import { setDashboardBroadcastPosition } from "./dashboard.js?v=10";
 import { ensureOfficeConnection, deviceToken } from "./office-auth.js?v=6";
 let lastKind = "",
   broadcastController = null,
@@ -598,6 +599,7 @@ async function bootstrap() {
           }
           paintPortrait(enabled && dashboard ? st.settings?.shop_portrait : null, now);
           syncShopGag(enabled && dashboard ? st.settings?.shop_gags : null, now);
+          paintAiJoke(enabled && st.control !== "paused" ? st.settings?.shop_ai_joke : null, now);
           if (mode === "replay" && broadcastReplay && !(await replayAccess(broadcastReplay.frame, broadcastReplay.id)))
             broadcastUnavailable("Повтор недоступен. Статистика продолжается.");
         },

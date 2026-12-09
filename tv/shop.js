@@ -1,4 +1,4 @@
-import { shopAsset } from "../assets/js/shop-logic.mjs?v=2.7.1";
+import { shopAsset, animOf, ANIM_BADGES } from "../assets/js/shop-logic.mjs?v=2.7.8";
 
 let avatars = {};
 export async function loadShopAvatars() {
@@ -30,16 +30,32 @@ export function shopPerson(person, { photo = true, title = false } = {}) {
       portrait.append(picture("/assets/avatars/" + av.file + "?v=" + encodeURIComponent(av.v || 1), ""));
     }
     const frame = shopAsset(cosmetics?.frame?.asset);
+    const frameAnim = animOf(cosmetics?.frame);
     avatar.append(portrait);
-    if (frame) { avatar.classList.add("framed"); avatar.append(picture(frame.replace(/\.webp$/, "-128.webp"), "tv-shop-frame")); }
+    if (frameAnim) {
+      avatar.classList.add("framed", "anim-frame");
+      avatar.dataset.anim = frameAnim;
+      avatar.append(node("span", "anim-ring"), node("span", "anim-ring2"));
+    } else if (frame) { avatar.classList.add("framed"); avatar.append(picture(frame.replace(/\.webp$/, "-128.webp"), "tv-shop-frame")); }
     personEl.append(avatar);
   }
   const lines = node("span", "tv-shop-person-lines");
   const handle = node("span", "tv-shop-name", name);
   const badge = shopAsset(cosmetics?.badge?.asset);
-  if (badge) handle.append(picture(badge, "tv-shop-badge"));
+  const badgeAnim = animOf(cosmetics?.badge);
+  if (badgeAnim && ANIM_BADGES[badgeAnim]) {
+    const b = node("span", "anim-badge");
+    b.dataset.anim = badgeAnim;
+    b.append(node("i", "", ANIM_BADGES[badgeAnim]));
+    handle.append(b);
+  } else if (badge) handle.append(picture(badge, "tv-shop-badge"));
   lines.append(handle);
-  if (title && cosmetics?.title?.title) lines.append(node("small", "", cosmetics.title.title));
+  if (title && cosmetics?.title?.title) {
+    const t = node("small", "", cosmetics.title.title);
+    const titleAnim = animOf(cosmetics.title);
+    if (titleAnim) { t.className = "anim-title"; t.dataset.anim = titleAnim; }
+    lines.append(t);
+  }
   personEl.append(lines);
   return personEl;
 }

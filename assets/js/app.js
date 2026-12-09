@@ -1,41 +1,45 @@
-import { sb, rpc, login, logout, ApiError } from "./api.js?v=2.7.1";
-import { h, clear, icon, fmt, toast, modal, actionButton, store } from "./ui.js?v=2.7.1";
-import { meme, lines } from "./memes.js?v=2.7.1";
-import { supportButton } from "./support.js?v=2.7.1";
-import { switcher, howTo, GAMES } from "./views/game-kit.js?v=2.7.1";
-import { avatarWithFrame } from "./cosmetics.js?v=2.7.1";
-import { initAchievements, checkNow } from "./achievements.js?v=2.7.1";
-import { installEggs, checkEgg } from "./eggs.js?v=2.7.1";
-import { missingRoute } from "./egg-logic.mjs?v=2.7.1";
-import { installLive } from "./live.js?v=2.7.1";
-import { decorateShell, nyActive, NY_TICKER, nyLoading, placeMandarin, showOrderOnce, syncMandarins } from "./newyear.js?v=2.7.1";
-import { sfx } from "./sound.js?v=2.7.1";
+import { sb, rpc, login, logout, ApiError } from "./api.js?v=2.7.8";
+import { h, clear, icon, fmt, toast, modal, actionButton, store } from "./ui.js?v=2.7.8";
+import { meme, lines } from "./memes.js?v=2.7.8";
+import { supportButton } from "./support.js?v=2.7.8";
+import { switcher, howTo, GAMES } from "./views/game-kit.js?v=2.7.8";
+import { avatarWithFrame } from "./cosmetics.js?v=2.7.8";
+import { initAchievements, checkNow } from "./achievements.js?v=2.7.8";
+import { installEggs, checkEgg } from "./eggs.js?v=2.7.8";
+import { missingRoute } from "./egg-logic.mjs?v=2.7.8";
+import { installLive } from "./live.js?v=2.7.8";
+import { decorateShell, nyActive, NY_TICKER, nyLoading, placeMandarin, showOrderOnce, syncMandarins } from "./newyear.js?v=2.7.8";
+import { sfx } from "./sound.js?v=2.7.8";
 if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash);
 
 const VIEWS = {
-  lobby: () => import("./views/lobby.js?v=2.7.1"),
-  roulette: () => import("./views/roulette.js?v=2.7.1"),
-  blackjack: () => import("./views/blackjack.js?v=2.7.1"),
-  slots: () => import("./views/slots.js?v=2.7.1"),
-  crash: () => import("./views/crash.js?v=2.7.1"),
-  dice: () => import("./views/dice.js?v=2.7.1"),
-  mines: () => import("./views/mines.js?v=2.7.1"),
-  higher_lower: () => import("./views/higher-lower.js?v=2.7.1"),
-  plinko: () => import("./views/plinko.js?v=2.7.1"),
-  horse: () => import("./views/horse.js?v=2.7.1"),
-  rating: () => import("./views/rating.js?v=2.7.1"),
-  line: () => import("./views/line.js?v=2.7.1"),
-  office: () => import("./views/office.js?v=2.7.1"),
-  history: () => import("./views/history.js?v=2.7.1"),
-  fairness: () => import("./views/fairness.js?v=2.7.1"),
-  profile: () => import("./views/profile.js?v=2.7.1"),
-  shop: () => import("./views/shop.js?v=2.7.1"),
-  eggs: () => import("./views/eggs.js?v=2.7.1"),
-  admin: () => import("./views/admin.js?v=2.7.1"),
+  lobby: () => import("./views/lobby.js?v=2.7.8"),
+  roulette: () => import("./views/roulette.js?v=2.7.8"),
+  blackjack: () => import("./views/blackjack.js?v=2.7.8"),
+  slots: () => import("./views/slots.js?v=2.7.8"),
+  crash: () => import("./views/crash.js?v=2.7.8"),
+  dice: () => import("./views/dice.js?v=2.7.8"),
+  mines: () => import("./views/mines.js?v=2.7.8"),
+  higher_lower: () => import("./views/higher-lower.js?v=2.7.8"),
+  plinko: () => import("./views/plinko.js?v=2.7.8"),
+  horse: () => import("./views/horse.js?v=2.7.8"),
+  rating: () => import("./views/rating.js?v=2.7.8"),
+  line: () => import("./views/line.js?v=2.7.8"),
+  office: () => import("./views/office.js?v=2.7.8"),
+  history: () => import("./views/history.js?v=2.7.8"),
+  fairness: () => import("./views/fairness.js?v=2.7.8"),
+  profile: () => import("./views/profile.js?v=2.7.8"),
+  shop: () => import("./views/shop.js?v=2.7.8"),
+  eggs: () => import("./views/eggs.js?v=2.7.8"),
+  admin: () => import("./views/admin.js?v=2.7.8"),
 };
 const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", businka: "slots", businka_slots: "slots" };
 const GAME_ROUTES = new Set(["roulette", "blackjack", "slots", "crash", "dice", "mines", "higher_lower", "plinko", "horse"]);
-const NAV = [["lobby", "Игры"], ["line", "Линия"], ["rating", "Рейтинг"], ["shop", "🛒 Магазин"], ["history", "История"], ["fairness", "Честность"], ["office", "Контора"], ["eggs", "🥚 Пасхалки"]];
+const NAV = [["lobby", "Игры"], ["line", "Линия"], ["rating", "Рейтинг"], ["shop", "🛒 Магазин"], ["eggs", "🥚 Пасхалки"], ["office", "Контора"]];
+// Всегда в «Ещё ▾».
+const NAV_MORE = [["history", "История"], ["fairness", "Честность"]];
+// Эти пункты никогда не уходят в «Ещё», даже на узком экране.
+const NAV_KEEP = new Set(["eggs"]);
 
 export const app = {
   me: null,
@@ -83,28 +87,32 @@ function parseHash() {
 }
 
 // Шапка: пункты, которые не помещаются по ширине, уходят в «Ещё ▾» (справа налево), а не обрезаются.
-function moreMenu() {
-  const list = h("div", { class: "nav-more-list", role: "menu" });
+function moreMenu(pinned = []) {
+  const list = h("div", { class: "nav-more-list", role: "menu" }, pinned);
   const btn = h("button", { class: "nav-more-btn", type: "button", "aria-haspopup": "true", "aria-expanded": "false",
     onclick: (e) => { e.stopPropagation(); const open = !wrap.classList.contains("open"); wrap.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open)); } }, "Ещё ▾");
-  const wrap = h("div", { class: "nav-more", hidden: true }, btn, list);
+  const wrap = h("div", { class: "nav-more", hidden: !pinned.length }, btn, list);
   return wrap;
 }
 function fitNav(nav) {
   if (!nav || !nav.isConnected) return;
   const more = nav.querySelector(".nav-more"), list = more.querySelector(".nav-more-list");
-  // Вернуть всё на место, затем переносить с конца, пока не влезет (активный пункт не прячем).
-  for (const a of [...list.children]) nav.insertBefore(a, more);
-  more.hidden = true;
+  // Вернуть перенесённое на место (закреплённые в «Ещё» не трогаем), затем переносить с конца, пока не влезет.
+  // Активный пункт и пункты из NAV_KEEP не прячем.
+  for (const a of [...list.children]) if (!a.dataset.pinned) nav.insertBefore(a, more);
   more.classList.remove("open");
-  if (getComputedStyle(nav).display === "none") return;
-  const links = [...nav.querySelectorAll(":scope > a")];
-  let i = links.length - 1;
-  while (nav.scrollWidth > nav.clientWidth + 1 && i >= 0) {
-    more.hidden = false;
-    if (!links[i].classList.contains("active")) list.prepend(links[i]);
-    i--;
+  const pinned = list.querySelector("[data-pinned]");
+  more.hidden = !list.children.length;
+  if (getComputedStyle(nav).display !== "none") {
+    const links = [...nav.querySelectorAll(":scope > a")];
+    let i = links.length - 1;
+    while (nav.scrollWidth > nav.clientWidth + 1 && i >= 0) {
+      more.hidden = false;
+      if (!links[i].classList.contains("active") && !links[i].dataset.keep) list.insertBefore(links[i], pinned);
+      i--;
+    }
   }
+  more.classList.toggle("has-active", !!list.querySelector("a.active"));
 }
 let fitTimer = 0;
 window.addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => fitNav(document.querySelector(".hdr .nav")), 120); });
@@ -114,11 +122,14 @@ function shell(active) {
   const bal = h("div", { class: "balance-pill", title: "Баланс" }, h("span", { class: "v num" }, fmt(app.me.balance)), h("span", { class: "c" }, "ЛК"));
   app.balanceEl = bal;
   const cur = GAME_ROUTES.has(active) ? "lobby" : active;
-  const nav = NAV.filter(([k]) => k !== "shop" || app.me.shopAllowed !== false).map(([k, label]) => h("a", { href: "#/" + k, class: cur === k ? "active" : null }, label));
-  if (["admin", "owner"].includes(app.me.role)) nav.push(h("a", { href: "#/admin", class: active === "admin" ? "active" : null }, "Бэк-офис"));
+  const link = ([k, label], extra = {}) => h("a", { href: "#/" + k, class: cur === k ? "active" : null, ...extra }, label);
+  const nav = NAV.filter(([k]) => k !== "shop" || app.me.shopAllowed !== false)
+    .map((item) => link(item, NAV_KEEP.has(item[0]) ? { "data-keep": "1" } : {}));
+  const pinnedMore = NAV_MORE.map((item) => link(item, { "data-pinned": "1" }));
+  if (["admin", "owner"].includes(app.me.role)) pinnedMore.push(link(["admin", "Бэк-офис"], { "data-pinned": "1" }));
   const header = h("header", { class: "hdr" }, h("div", { class: "container" },
     h("a", { class: "logo", href: "#/lobby", "aria-label": "LuzBet" }, "ЛУЗ", h("b", {}, "БЕТ"), h("small", {}, "КОНТОРА")),
-    h("nav", { class: "nav", "aria-label": "Главное меню" }, nav, moreMenu()),
+    h("nav", { class: "nav", "aria-label": "Главное меню" }, nav, moreMenu(pinnedMore)),
     h("div", { class: "spacer" }),
     bal,
     h("a", { class: "avatar-btn", href: "#/profile", title: "Профиль", "aria-label": "Профиль" }, avatarWithFrame(app.me, "btn"))));
@@ -152,7 +163,7 @@ async function route() {
   const main = shell(key === "missing" ? "lobby" : key);
   if (key === "missing") {
     const index = h("button", { class: "btn ghost", onclick: async () => {
-      const { rpc } = await import("./api.js?v=2.7.1");
+      const { rpc } = await import("./api.js?v=2.7.8");
       const r = await rpc("rpc_egg_found", { p_egg: "not_found" });
       if (r?.fresh) toast(`🥚 Пасхалка «${r.title}» — ${r.found} из ${r.total} · +${fmt(r.reward)} ЛК`, "ok");
       if (r?.balance != null) app.setBalance(r.balance);
