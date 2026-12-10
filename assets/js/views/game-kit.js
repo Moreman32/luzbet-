@@ -1,11 +1,11 @@
 // Shared building blocks for game views. Cosmetic + transport only: every number that matters comes from the server.
-import { rpc, sb, ApiError } from "../api.js?v=2.7.8";
-import { afterRound } from "../achievements.js?v=2.7.8";
-import { h, clear, fmt, signed, toast, store, newKey, sleep } from "../ui.js?v=2.7.8";
-import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.7.8";
-import { sfx } from "../sound.js?v=2.7.8";
-import { bigWin, maybeFunnyEvent } from "./shared.js?v=2.7.8";
-import { nyCelebrate, nyLine } from "../newyear.js?v=2.7.8";
+import { rpc, sb, ApiError } from "../api.js?v=2.7.9";
+import { afterRound } from "../achievements.js?v=2.7.9";
+import { h, clear, fmt, signed, toast, store, newKey, sleep } from "../ui.js?v=2.7.9";
+import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.7.9";
+import { sfx } from "../sound.js?v=2.7.9";
+import { bigWin, maybeFunnyEvent } from "./shared.js?v=2.7.9";
+import { nyCelebrate, nyLine } from "../newyear.js?v=2.7.9";
 
 export const GAMES = [
   { slug: "roulette", route: "roulette", name: "Рулетка", short: "Рулетка", emoji: "🎡", tag: "97,3%", desc: "Один ноль, 37 чисел и бесконечная вера в красное." },
@@ -66,6 +66,63 @@ export function betInput({ app, min = 1, max = 5000, key, value = 100, label = "
     el, get: () => { set(inp.value, true); return v; }, set,
     disable(b) { inp.disabled = b; quick.querySelectorAll("button").forEach((x) => (x.disabled = b)); },
   };
+}
+
+// Автоставка: повторяет обычный ход игры (run) N раз с остановкой по прибыли, убытку или крупному выигрышу.
+// run() делает ровно то же, что кнопка, и возвращает раунд { bet, payout } или null (ошибка, не хватило денег).
+export function autoBet({ key, run, onState, hint = "Повторяет текущую ставку с теми же настройками." }) {
+  const saved = store.get("auto-" + key, { count: 25, win: "", loss: "", big: "" });
+  let running = false, stopReq = false;
+  const num = (name, ph, val) => h("input", { class: "input num", type: "number", inputmode: "numeric", min: 0, step: 1, placeholder: ph, value: val, "aria-label": name });
+  const count = h("select", { class: "input", "aria-label": "Сколько раундов" },
+    [10, 25, 50, 100, 250, 0].map((n) => h("option", { value: n, selected: Number(saved.count) === n }, n ? String(n) : "∞ до остановки")));
+  const win = num("Стоп при прибыли, ЛК", "не останавливать", saved.win);
+  const loss = num("Стоп при убытке, ЛК", "не останавливать", saved.loss);
+  const big = num("Стоп при выигрыше от ×", "не останавливать", saved.big);
+  const status = h("p", { class: "gk-auto-status muted small", role: "status" }, hint);
+  const btn = h("button", { class: "btn block gk-auto-btn", type: "button", onclick: () => (running ? stop() : start()) }, "▶ Запустить автоставку");
+  const inputs = [count, win, loss, big];
+  const remember = () => store.set("auto-" + key, { count: Number(count.value), win: win.value, loss: loss.value, big: big.value });
+  inputs.forEach((x) => x.addEventListener("change", remember));
+  const lim = (x) => { const n = Math.floor(Number(x.value)); return n > 0 ? n : null; };
+  const paint = (i, total, net, end) => {
+    status.className = "gk-auto-status small " + (net > 0 ? "win" : net < 0 ? "loss" : "muted");
+    status.textContent = (end ? end + " " : "") + `Раунд ${i}${total ? " из " + total : ""} · итог ${signed(net)} ЛК`;
+  };
+  function stop() { stopReq = true; btn.textContent = "Останавливаю…"; btn.disabled = true; }
+  async function start() {
+    if (running) return;
+    running = true; stopReq = false; remember();
+    const total = Number(count.value) || 0, maxWin = lim(win), maxLoss = lim(loss), bigX = lim(big);
+    btn.textContent = "■ Остановить"; btn.classList.add("danger"); inputs.forEach((x) => (x.disabled = true));
+    el.classList.add("on"); onState && onState(true);
+    let i = 0, net = 0, end = "Готово.";
+    try {
+      while (!stopReq && (!total || i < total)) {
+        if (!el.isConnected) { end = ""; break; }
+        const r = await run();
+        if (!r) { end = "Остановлено: раунд не прошёл."; break; }
+        i++; net += Number(r.payout) - Number(r.bet);
+        paint(i, total, net);
+        if (maxWin && net >= maxWin) { end = "Цель по прибыли взята."; break; }
+        if (maxLoss && -net >= maxLoss) { end = "Сработал стоп по убытку."; break; }
+        if (bigX && Number(r.bet) > 0 && Number(r.payout) >= Number(r.bet) * bigX) { end = `Выигрыш ×${bigX} и больше — стоп.`; break; }
+        await sleep(450);
+      }
+      if (stopReq) end = "Остановлено.";
+    } finally {
+      running = false; stopReq = false;
+      btn.textContent = "▶ Запустить автоставку"; btn.disabled = false; btn.classList.remove("danger");
+      inputs.forEach((x) => (x.disabled = false)); el.classList.remove("on"); onState && onState(false);
+      if (el.isConnected && i) paint(i, total, net, end);
+    }
+  }
+  const field = (label, input) => h("label", { class: "gk-auto-field" }, h("small", { class: "muted" }, label), input);
+  const el = h("details", { class: "gk-auto" }, h("summary", {}, "🔁 Автоставка"),
+    h("div", { class: "gk-auto-grid" }, field("Раундов", count), field("Стоп при прибыли, ЛК", win),
+      field("Стоп при убытке, ЛК", loss), field("Стоп при выигрыше от ×", big)),
+    btn, status);
+  return { el, running: () => running, stop };
 }
 
 // Idempotent RPC: the same key is re-sent after a network failure, so a lost response never double-charges.

@@ -1,12 +1,12 @@
-import { rpc, sb, ApiError } from "../api.js?v=2.7.8";
-import { afterRound } from "../achievements.js?v=2.7.8";
-import { h, clear, fmt, signed, toast, store, newKey, reducedMotion, sleep } from "../ui.js?v=2.7.8";
-import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.7.8";
-import { sfx } from "../sound.js?v=2.7.8";
-import { colorOf } from "../fair.js?v=2.7.8";
-import { bigWin, maybeFunnyEvent, looseBall } from "./shared.js?v=2.7.8";
-import { fairBadge } from "./game-kit.js?v=2.7.8";
-import { nyCelebrate } from "../newyear.js?v=2.7.8";
+import { rpc, sb, ApiError } from "../api.js?v=2.7.9";
+import { afterRound } from "../achievements.js?v=2.7.9";
+import { h, clear, fmt, signed, toast, store, newKey, reducedMotion, sleep } from "../ui.js?v=2.7.9";
+import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.7.9";
+import { sfx } from "../sound.js?v=2.7.9";
+import { colorOf } from "../fair.js?v=2.7.9";
+import { bigWin, maybeFunnyEvent, looseBall } from "./shared.js?v=2.7.9";
+import { fairBadge, autoBet } from "./game-kit.js?v=2.7.9";
+import { nyCelebrate } from "../newyear.js?v=2.7.9";
 
 const ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 const CHIPS = [1, 5, 25, 100, 500, 1000];
@@ -53,7 +53,7 @@ export async function mount(root, { app }) {
   let chip = store.get("rl-chip", 25);
   let bets = new Map();           // key -> {t,n|v,a}
   let history = [];               // undo stack of keys
-  let spinning = false;
+  let spinning = false, autoOn = false;
   let rotation = 0, ballRot = 0;
   let lastBets = store.get("rl-last", null);
 
@@ -103,7 +103,7 @@ export async function mount(root, { app }) {
   }
 
   function place(spec) {
-    if (spinning) return;
+    if (spinning || autoOn) return;
     const k = betKey(spec);
     const cur = bets.get(k);
     const next = (cur?.a || 0) + chip;
@@ -242,9 +242,9 @@ export async function mount(root, { app }) {
     totalEl.textContent = fmt(t); maxWinEl.textContent = fmt(maxWin());
     clear(linesEl, [...bets.values()].map((b) => h("div", { class: "l" }, h("span", {}, betName(b)), h("span", { class: "num" }, fmt(b.a), h("span", { class: "muted" }, ` · ${RATIO[b.t]}:1`)))));
     if (!bets.size) linesEl.appendChild(h("p", { class: "muted", style: { fontSize: "13px" } }, "Нажмите на число или границу между числами. Фишка — выбранного номинала."));
-    spinBtn.disabled = spinning || !bets.size;
-    [btnUndo, btnClear, btnDouble].forEach((b) => b.disabled = spinning || !bets.size);
-    btnRepeat.disabled = spinning || !lastBets || bets.size > 0;
+    spinBtn.disabled = spinning || autoOn || !bets.size;
+    [btnUndo, btnClear, btnDouble].forEach((b) => b.disabled = spinning || autoOn || !bets.size);
+    btnRepeat.disabled = spinning || autoOn || !lastBets || bets.size > 0;
     if (table) drawChips();
   }
 
@@ -281,7 +281,7 @@ export async function mount(root, { app }) {
         clear(outcome, h("span", { class: "loss" }, e.message)); sfx.error();
         if (e.extra?.balance !== undefined) app.setBalance(e.extra.balance);
       }
-      redraw(); return;
+      redraw(); return null;
     }
     store.sset("rl-pending", null);
     const r = res.round, st = r.state;
@@ -328,6 +328,7 @@ export async function mount(root, { app }) {
     lastBets = pending.bets; store.set("rl-last", lastBets);
     bets.clear(); history = [];
     spinning = false; redraw(); loadRecent(); renderSeed();
+    return r;
   }
 
   spinBtn.addEventListener("click", () => {
@@ -336,6 +337,20 @@ export async function mount(root, { app }) {
     store.sset("rl-pending", pending);   // survives refresh / network loss
     send(pending);
   });
+
+  // Автоставка повторяет ставки со стола, а если стол пуст — последний сыгранный набор.
+  const auto = autoBet({ key: "roulette", hint: "Повторяет ставки со стола, а если стол пуст — последний спин.",
+    onState: (on) => { autoOn = on; redraw(); },
+    run: async () => {
+      if (spinning) return null;
+      const src = bets.size ? [...bets.values()] : (lastBets || []);
+      if (!src.length) { toast("Сначала поставьте фишки или сыграйте один спин вручную."); return null; }
+      const sum = src.reduce((a, b) => a + Number(b.a || 0), 0);
+      if (sum > app.me.balance) { toast("На следующий спин не хватает ЛК.", "error"); return null; }
+      const pending = { key: newKey("rl"), bets: src.map((b) => ({ ...b })) };
+      store.sset("rl-pending", pending);
+      return send(pending);
+    } });
 
   async function loadRecent() {
     try {
@@ -369,7 +384,7 @@ export async function mount(root, { app }) {
           h("div", { class: "bet-summary" },
             h("div", {}, h("div", { class: "eyebrow" }, "Ставка"), totalEl),
             h("div", {}, h("div", { class: "eyebrow" }, "Макс. выплата"), maxWinEl)),
-          spinBtn, retryBox),
+          spinBtn, auto.el, retryBox),
         h("div", { class: "card stack" }, reportEl, h("div", { class: "eyebrow" }, "Ставки на столе"), linesEl),
         h("div", { class: "card" }, seedEl)))));
   buildTable();

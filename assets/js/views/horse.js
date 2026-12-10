@@ -1,6 +1,6 @@
-import { h, clear, fmt, toast, sfx, meme, head, send, key, settle, resultTag, flash, errorToast, footnote, currentRules } from "./game-kit.js?v=2.7.8";
-import { store, reducedMotion, signed } from "../ui.js?v=2.7.8";
-import { HORSES } from "../memes-office.js?v=2.7.8";
+import { h, clear, fmt, toast, sfx, meme, head, send, key, settle, resultTag, flash, errorToast, footnote, currentRules, autoBet } from "./game-kit.js?v=2.7.9";
+import { store, reducedMotion, signed } from "../ui.js?v=2.7.9";
+import { HORSES } from "../memes-office.js?v=2.7.9";
 
 const FALLBACK_W = [300, 200, 150, 120, 90, 70, 45, 25];
 
@@ -12,7 +12,7 @@ export async function mount(root, { app }) {
   const odds = W.map((w) => Math.floor(95000 / w) / 100);
   const names = (rules.horses || []).map((x) => x.name);
   let stakes = store.get("horse-stakes", {});
-  let racing = false;
+  let racing = false, autoOn = false;
 
   const lanes = h("div", { class: "hr-track", "aria-label": "Ипподром" });
   const runners = [];
@@ -32,7 +32,7 @@ export async function mount(root, { app }) {
     clear(board, HORSES.map((hs, i) => {
       const inp = h("input", { class: "input sm num", type: "number", min: 0, max: rules.maxPerHorse, value: stakes[i] || "", placeholder: "0", "aria-label": "Ставка на " + (names[i] || hs.name),
         oninput: (e) => { const v = Math.max(0, Math.min(rules.maxPerHorse, Math.floor(+e.target.value) || 0)); if (v) stakes[i] = v; else delete stakes[i]; store.set("horse-stakes", stakes); drawTotal(); } });
-      const add = (d) => h("button", { class: "btn sm", type: "button", disabled: racing, onclick: () => { stakes[i] = Math.min(rules.maxPerHorse, (stakes[i] || 0) + d); inp.value = stakes[i]; store.set("horse-stakes", stakes); drawTotal(); sfx.chip(); } }, "+" + d);
+      const add = (d) => h("button", { class: "btn sm", type: "button", disabled: racing || autoOn, onclick: () => { stakes[i] = Math.min(rules.maxPerHorse, (stakes[i] || 0) + d); inp.value = stakes[i]; store.set("horse-stakes", stakes); drawTotal(); sfx.chip(); } }, "+" + d);
       inp.disabled = racing;
       return h("div", { class: ["hr-card", stakes[i] ? "on" : ""] },
         h("div", { class: "hr-card-top" }, h("b", { class: "hr-no", style: { background: hs.color } }, String(i + 1)),
@@ -45,7 +45,7 @@ export async function mount(root, { app }) {
   function drawTotal() {
     const t = total();
     totalEl.textContent = fmt(t) + " ЛК";
-    raceBtn.disabled = racing || t < 1 || t > rules.maxBet;
+    raceBtn.disabled = racing || autoOn || t < 1 || t > rules.maxBet;
     lanes.querySelectorAll(".hr-lane").forEach((ln) => { const a = stakes[ln.dataset.h]; ln.classList.toggle("mine", !!a); ln.querySelector(".hr-mine").textContent = a ? ` ★ ваша ставка ${fmt(a)}` : ""; });
     board.querySelectorAll(".hr-card").forEach((c, i) => c.classList.toggle("on", !!stakes[i]));
   }
@@ -114,15 +114,15 @@ export async function mount(root, { app }) {
   }
 
   async function race() {
-    if (racing) return;
+    if (racing) return null;
     const bets = Object.entries(stakes).filter(([, a]) => a > 0).map(([hIdx, a]) => ({ h: Number(hIdx), a: Number(a) }));
     const t = total();
-    if (!bets.length) return toast("Выберите лошадь. Любую. Они все одинаково не знают о вашем существовании.");
-    if (t > app.me.balance) return toast("Касса не принимает ставки в долг. Даже на Ипотеку.", "error");
+    if (!bets.length) { toast("Выберите лошадь. Любую. Они все одинаково не знают о вашем существовании."); return null; }
+    if (t > app.me.balance) { toast("Касса не принимает ставки в долг. Даже на Ипотеку.", "error"); return null; }
     racing = true; drawBoard(); memeEl.textContent = "Лошади в стартовых боксах. Букмекер пересчитывает маржу."; clear(resultBox);
     let r;
     try { r = (await send("rpc_horse_bet", { p_bets: bets, p_idempotency_key: key("hr") })).round; }
-    catch (e) { racing = false; drawBoard(); errorToast(e); return; }
+    catch (e) { racing = false; drawBoard(); errorToast(e); return null; }
     app.setBalance(r.balance - r.payout);
     await animate(r.state.order);
     racing = false; drawBoard();
@@ -139,7 +139,10 @@ export async function mount(root, { app }) {
       return h("li", { class: [hIdx === winner ? "first" : "", line ? (line.win > 0 ? "mine win" : "mine lose") : ""] }, h("b", { class: "hr-no", style: { background: HORSES[hIdx].color } }, String(hIdx + 1)), " ", names[hIdx] || HORSES[hIdx].name,
         line ? h("span", { class: ["num", line.win > 0 ? "win" : "loss"] }, ` · ставка ${fmt(line.a)} → ${line.win > 0 ? "+" + fmt(line.win) : signed(-line.a)}`) : null);
     })));
+    return r;
   }
+  const auto = autoBet({ key: "horse", run: race, hint: "Повторяет текущий купон на те же лошади.",
+    onState: (on) => { autoOn = on; drawBoard(); } });
 
   drawBoard();
   root.append(h("div", { class: "container stack" },
@@ -150,7 +153,7 @@ export async function mount(root, { app }) {
       h("aside", { class: "card gk-panel stack" },
         h("div", { class: "bet-summary" }, h("div", {}, h("div", { class: "eyebrow" }, "Всего в купоне"), totalEl),
           h("div", {}, h("div", { class: "eyebrow" }, "Лимиты"), h("span", { class: "muted" }, `до ${fmt(rules.maxPerHorse)} на лошадь, до ${fmt(rules.maxBet)} всего`))),
-        raceBtn,
+        raceBtn, auto.el,
         h("button", { class: "btn block", type: "button", onclick: () => { stakes = {}; store.set("horse-stakes", stakes); drawBoard(); } }, "Очистить купон"),
         h("p", { class: "muted small" }, "Можно ставить на нескольких лошадей. Выигрывает только первая. «Экспресс на всех» гарантирует проигрыш маржи — проверено математикой."))),
     footnote(rules, "Коэффициент = ⌊95000 / вес⌋ / 100. Порядок финиша — последовательные взвешенные выборы fairInt(сумма весов оставшихся).")));
