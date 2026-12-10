@@ -1,9 +1,12 @@
+import { sfx } from './sound.js?v=2.8.1';
+import { burst } from './newyear.js?v=2.8.1';
 // Ачивки: выполнение проверяет база (rpc_achievements_check), награда в ЛК приходит один раз.
 // Сайт только просит «проверь меня» после раунда и при входе — подделать ачивку из браузера нельзя.
-import { rpc } from "./api.js?v=2.8.0";
-import { h, fmt } from "./ui.js?v=2.8.0";
-import { avatarWithFrame, nameplate } from "./cosmetics.js?v=2.8.0";
+import { rpc } from "./api.js?v=2.8.1";
+import { h, fmt } from "./ui.js?v=2.8.1";
+import { avatarWithFrame, nameplate } from "./cosmetics.js?v=2.8.1";
 
+const observedEggs = new Set();
 let app = null, toast = () => {}, timer = 0, running = false, again = false, last = null;
 
 export function initAchievements(appRef, toastFn) { app = appRef; toast = toastFn; }
@@ -14,7 +17,14 @@ async function run() {
   try {
     const r = await rpc("rpc_achievements_check");
     last = r;
-    for (const a of r.new || []) toast(`🏅 Ачивка «${a.title}» ${a.icon} — +${fmt(a.reward)} ЛК на счёт.`, "ok");
+    for (const a of r.new || []) {
+      toast(`🏅 Ачивка «${a.title}» ${a.icon} — +${fmt(a.reward)} ЛК на счёт.`, "ok");
+      if (a.reward >= 1000) { sfx.bigWin(); burst(innerWidth / 2, innerHeight / 3, 70); }
+    }
+    for (const e of r.roundEggs || []) if (!observedEggs.has(e.id)) {
+      observedEggs.add(e.id);
+      toast(`✨ Редкость «${e.title}» — +${fmt(e.reward)} ЛК. Запись внесена в архив.`, "ok");
+    }
     if ((r.new || []).length && Number.isFinite(Number(r.balance))) app?.setBalance?.(Number(r.balance));
   } catch { /* ачивки не должны мешать игре */ }
   finally {
@@ -40,15 +50,29 @@ export function achievementsCard() {
     const r = last;
     if (!r) { body.replaceChildren(h("p", { class: "muted" }, "Отдел кадров сейчас на обеде. Загляните позже.")); return; }
     count.textContent = r.earned + " из " + r.total;
-    body.replaceChildren(...r.list.map((a) => h("div", { class: ["ach", a.earnedAt ? "got" : ""] },
-      h("div", { class: "ach-icon" }, a.icon),
-      h("div", { class: "ach-text" },
-        h("b", {}, a.title),
-        h("span", { class: "muted" }, a.description),
-        a.earnedAt
-          ? h("small", { class: "ach-date" }, "Выдана " + new Date(a.earnedAt).toLocaleDateString("ru-RU", { day: "numeric", month: "long" }))
-          : a.goal && a.goal > 1 ? h("div", { class: "ach-bar", title: fmt(a.progress || 0) + " из " + fmt(a.goal) }, h("i", { style: { width: pct(a) + "%" } })) : null),
-      h("div", { class: "ach-reward num" }, "+" + fmt(a.reward)))));
+    let filter = 'all';
+    const sort = h('select', { class: 'input', 'aria-label': 'Сортировка ачивок', onchange: () => draw() },
+      h('option', { value: 'catalog' }, 'По каталогу'), h('option', { value: 'near' }, 'Ближе к выполнению'));
+    const controls = h('div', { class: 'ach-controls', role: 'group', 'aria-label': 'Фильтр ачивок' });
+    const choices = [['all','Все'],['earned','Получены'],['progress','В процессе'],['hidden','Секретные']];
+    const buttons = choices.map(([id,label]) => h('button', { class: 'btn sm', type: 'button', onclick: () => { filter = id; draw(); } }, label));
+    controls.append(...buttons, sort); body.before(controls);
+    function draw() {
+      buttons.forEach((b,i) => { b.classList.toggle('active', choices[i][0] === filter); b.setAttribute('aria-pressed', String(choices[i][0] === filter)); });
+      let items = r.list.filter((a) => filter === 'all' || (filter === 'earned' && a.earnedAt) ||
+        (filter === 'progress' && !a.earnedAt && !a.hidden) || (filter === 'hidden' && a.hidden));
+      if (sort.value === 'near') items = [...items].sort((a,b) => Number(!!a.earnedAt)-Number(!!b.earnedAt) || pct(b)-pct(a));
+      body.replaceChildren(...items.map((a) => h('div', { class: ['ach', a.earnedAt ? 'got' : ''] },
+        h('div', { class: 'ach-icon' }, a.icon), h('div', { class: 'ach-text' },
+          h('b', {}, a.title), a.hidden ? h('small', { class: 'badge' }, 'секретная') : null,
+          h('span', { class: 'muted' }, a.description),
+          h('small', { class: 'ach-rarity' }, `Есть у ${a.owners || 0} из ${a.players || 0} игроков`),
+          a.earnedAt ? h('small', { class: 'ach-date' }, 'Выдана ' + new Date(a.earnedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }))
+          : a.goal && a.goal > 1 ? h('div', { class: 'ach-bar', title: fmt(a.progress || 0) + ' из ' + fmt(a.goal) }, h('i', { style: { width: pct(a) + '%' } })) : null),
+        h('div', { class: 'ach-reward num' }, '+' + fmt(a.reward)))));
+      if (!items.length) body.append(h('p', { class: 'muted' }, 'В этом разделе пока нет записей.'));
+    }
+    draw();
   })();
   return card;
 }
@@ -57,7 +81,7 @@ export async function topBoard() {
   const r = await rpc("rpc_achievements_top");
   const players = r.players || [];
   const medals = ["🥇", "🥈", "🥉"];
-  return players.map((p, i) => h("div", { class: "rating-row" },
+  return players.map((p, i) => h("div", { class: "rating-row", title: "Секретных ачивок: " + (p.secrets || 0) },
     h("div", { class: "rating-rank" }, p.n > 0 ? medals[i] || "#" + (i + 1) : "—"),
     avatarWithFrame(p, "md"),
     h("div", { class: "rating-person" }, nameplate(p),

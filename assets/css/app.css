@@ -1277,3 +1277,8 @@ body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-sp
 .gk-auto-status.loss { color:var(--loss, #e07a7a); }
 .gk-auto-btn.danger { border-color:#e07a7a; color:#ffb4b4; }
 @media (max-width:340px) { .gk-auto-grid { grid-template-columns:1fr; } }
+
+/* Archive controls use the existing cards, colours and type scale. */
+.ach-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ach-controls .active{border-color:var(--gold,#d8b568);color:var(--gold,#d8b568)}
+.ach-rarity{font-size:11px;color:var(--muted,#aaa)}.egg-console{min-width:min(460px,75vw)}.egg-console-output{white-space:pre-wrap;color:#b5edac;background:#0d1412;padding:16px;border-radius:8px;font-size:13px}.egg-console label{flex:1}.egg-console input{font-family:monospace}
+.ny-garland .ny-bulb{pointer-events:auto;cursor:pointer;border:0;padding:0}.ny-bulb:focus-visible{outline:2px solid #fff;outline-offset:3px}.ny-bulb.egg-lit{filter:brightness(1.7)}

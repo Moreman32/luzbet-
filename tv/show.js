@@ -1,8 +1,8 @@
 // LuzBet TV — простой эфир: заставка шоу, печатная машинка, затухание, паузы, Breaking + повтор, гэги ведущего.
 // Время задаёт сервер (started_at/ends_at кадра); клиент только рисует.
 import { drawReplay } from "./show-replay.js?v=3";
-import { shopTickerLines, shopIncomeLine } from "../assets/js/shop-logic.mjs?v=2.7.8";
-import { shopPerson } from "./shop.js?v=2";
+import { shopTickerLines, shopIncomeLine } from "../assets/js/shop-logic.mjs?v=2.8.1";
+import { shopPerson } from "./shop.js?v=3";
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;

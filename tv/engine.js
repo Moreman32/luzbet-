@@ -1,12 +1,13 @@
-import { loadShopAvatars, paintPortrait } from "./shop.js?v=2";
+import { showInventory } from './inventory.js?v=1';
+import { loadShopAvatars, paintPortrait } from "./shop.js?v=3";
 import { nextReplay, showReplay, clearReplay, officeEnabled, replayAccess } from "./replay.js?v=4";
-import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen, setEggBoard } from "./dashboard.js?v=10";
+import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen, setEggBoard } from "./dashboard.js?v=11";
 import { startBroadcast } from "./broadcast-client.js?v=7";
-import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive, reactToChallenge, syncShopGag } from "./show.js?v=19";
-import { configureEggs, feedEggs } from "./eggs-banner.js?v=7";
-import { paintAiJoke } from "./ai-joke.js?v=2";
+import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive, reactToChallenge, syncShopGag } from "./show.js?v=20";
+import { configureEggs, feedEggs } from "./eggs-banner.js?v=8";
+import { paintAiJoke } from "./ai-joke.js?v=3";
 import { officeRequested } from "./office-auth.js?v=6";
-import { setDashboardBroadcastPosition } from "./dashboard.js?v=10";
+import { setDashboardBroadcastPosition } from "./dashboard.js?v=11";
 import { ensureOfficeConnection, deviceToken } from "./office-auth.js?v=6";
 let lastKind = "",
   broadcastController = null,
@@ -585,6 +586,7 @@ async function bootstrap() {
         unavailable: broadcastUnavailable,
         validate: async (st) => {
           try { feedEggs(st?.settings?.egg_feed); } catch { /* плашка — украшение */ }
+          showInventory(st?.settings?.egg_inventory, officeRequested, serverNow());
           setLive(st?.settings);
           setEggBoard(st?.settings?.egg_board);
           const dashboard = st?.current?.kind === "dashboard" && st.control !== "paused";
