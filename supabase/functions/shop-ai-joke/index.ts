@@ -60,19 +60,28 @@ Deno.serve(async (req) => {
     if (!key) throw new Error("no key");
     const { data: model } = await service.from("tv_ai_models").select("model_id")
       .eq("provider", "openrouter").eq("active", true).order("priority", { ascending: true }).limit(1).maybeSingle();
-    const res = await fetch(ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + key, "X-Title": "LuzBet TV" },
-      body: JSON.stringify({
-        model: model?.model_id || FALLBACK_MODEL,
-        messages: [{ role: "system", content: SYSTEM }, { role: "user", content: "Тема: " + String(claim.topic).slice(0, 120) }],
-        max_tokens: 1200, temperature: 1.0, reasoning: { effort: "low", exclude: true },
-      }),
-      redirect: "error",
-      signal: AbortSignal.timeout(40_000),
-    });
-    if (res.ok) text = clean((await res.json())?.choices?.[0]?.message?.content);
-  } catch { text = ""; }
+    // Первая попытка — без размышлений (быстро), вторая — с запасом токенов, если модель всё равно «думала».
+    const attempts = [{ max_tokens: 1500, reasoning: { enabled: false } }, { max_tokens: 4000 }];
+    for (const extra of attempts) {
+      const res = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + key, "X-Title": "LuzBet TV" },
+        body: JSON.stringify({
+          model: model?.model_id || FALLBACK_MODEL,
+          messages: [{ role: "system", content: SYSTEM }, { role: "user", content: "Тема: " + String(claim.topic).slice(0, 120) }],
+          temperature: 1.0, ...extra,
+        }),
+        redirect: "error",
+        signal: AbortSignal.timeout(25_000),
+      });
+      const data = await res.json().catch(() => null);
+      const choice = data?.choices?.[0];
+      text = clean(choice?.message?.content);
+      console.log(JSON.stringify({ order, status: res.status, finish: choice?.finish_reason ?? null, chars: text.length,
+        usage: data?.usage ?? null, error: typeof data?.error?.message === "string" ? data.error.message.slice(0, 200) : null }));
+      if (text) break;
+    }
+  } catch (e) { console.log(JSON.stringify({ order, failed: String(e?.message || e).slice(0, 200) })); text = ""; }
 
   const { data: done } = await service.rpc("svc_shop_ai_joke_done", { p_order: order, p_text: text });
   return json(req, { ok: !!text, refunded: done?.refunded === true, text: text || null });
