@@ -1,5 +1,5 @@
-import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, settle, resultTag, flash, errorToast, footnote, currentRules } from "./game-kit.js?v=2.7.8";
-import { reducedMotion, sleep } from "../ui.js?v=2.7.8";
+import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, settle, resultTag, flash, errorToast, footnote, currentRules, autoBet } from "./game-kit.js?v=2.7.9";
+import { reducedMotion, sleep } from "../ui.js?v=2.7.9";
 
 const SYM = [
   { e: "🐾", n: "Лапа (WILD)" }, { e: "🧶", n: "Клубок (SCATTER)" }, { e: "🐈", n: "Бусинка" }, { e: "👑", n: "Корона" },
@@ -68,13 +68,13 @@ export async function mount(root, { app }) {
   }
 
   async function spin() {
-    if (busy) return;
+    if (busy) return null;
     const b = bet.get();
-    if (b > app.me.balance) return toast("Бусинка не принимает ставки в кредит. Даже рыбой.", "error");
+    if (b > app.me.balance) { toast("Бусинка не принимает ставки в кредит. Даже рыбой.", "error"); return null; }
     busy = true; spinBtn.disabled = true; bet.disable(true); clear(resultBox); memeEl.textContent = ""; fsEl.classList.add("hidden");
     let r;
     try { r = (await send("rpc_slots_spin", { p_bet: b, p_idempotency_key: key("sl") })).round; }
-    catch (e) { errorToast(e); busy = false; spinBtn.disabled = false; bet.disable(false); return; }
+    catch (e) { errorToast(e); busy = false; spinBtn.disabled = autoOn; bet.disable(autoOn); return null; }
     app.setBalance(r.balance - r.payout);
     const spins = r.state.spins || [];
     let acc = 0;
@@ -102,10 +102,13 @@ export async function mount(root, { app }) {
       : `Выигрышных линий: ${hits}${lineTxt ? " (" + lineTxt + ")" : ""}` + (last.scatters >= 3 ? `, клубков: ${last.scatters}` : "") + ".";
     clear(resultBox, resultTag(r, why));
     flash(root.querySelector(".gk-stage"), r);
-    busy = false; spinBtn.disabled = false; bet.disable(false);
+    busy = false; spinBtn.disabled = autoOn; bet.disable(autoOn);
+    return r;
   }
+  let autoOn = false;
+  const auto = autoBet({ key: "slots", run: spin, onState: (on) => { autoOn = on; spinBtn.disabled = on; bet.disable(on); } });
 
-  const onKey = (e) => { if (e.code === "Space" && !["INPUT", "TEXTAREA", "BUTTON"].includes(document.activeElement?.tagName)) { e.preventDefault(); spin(); } };
+  const onKey = (e) => { if (e.code === "Space" && !autoOn && !["INPUT", "TEXTAREA", "BUTTON"].includes(document.activeElement?.tagName)) { e.preventDefault(); spin(); } };
   document.addEventListener("keydown", onKey);
 
   const pay = rules.pay || {};
@@ -119,7 +122,7 @@ export async function mount(root, { app }) {
     ...head({ route: "slots", eyebrow: "Премиальный слот под надзором кошки", title: "Бусинка: Кошачья фортуна", sub: "5 барабанов, 10 линий. Выплаты линий указаны в долях ставки на линию (ставка / 10).", badge: "RTP 96,23%" }),
     h("section", { class: "gk-layout" },
       h("div", { class: "card gilded gk-stage sl-stage" }, fsEl, reels, info, resultBox, memeEl),
-      h("aside", { class: "card gk-panel stack" }, bet.el, spinBtn,
+      h("aside", { class: "card gk-panel stack" }, bet.el, spinBtn, auto.el,
         h("p", { class: "muted small" }, "Весь бонус с фриспинами разыгрывается одним раундом: выигрыш зачисляется сразу, анимация — просто для красоты."))),
     h("details", { class: "card more" }, h("summary", {}, "Таблица выплат"), table),
     footnote(rules, "Остановки барабанов = fairInt(длина ленты) из одного HMAC-потока; ленты и таблица опубликованы в правилах.")));

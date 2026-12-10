@@ -1,10 +1,10 @@
 // Супер редкие события: примерно 1 раунд из 500. Решает сервер (флаг round.rare: sha256(id раунда) % 500 = 0)
 // и сам начисляет премию за первую редкость каждого вида. Здесь только анимация после того, как раунд засчитан.
 // Проверка анимации: ?rare=1 в адресе включает события на каждом раунде (без премии; ?rare=0 — выключает).
-import { h, reducedMotion } from "./ui.js?v=2.7.8";
-import { sfx } from "./sound.js?v=2.7.8";
-import { looseObject } from "./views/shared.js?v=2.7.8";
-import { recordRare } from "./eggs.js?v=2.7.8";
+import { h, reducedMotion } from "./ui.js?v=2.7.9";
+import { sfx } from "./sound.js?v=2.7.9";
+import { looseObject } from "./views/shared.js?v=2.7.9";
+import { recordRare } from "./eggs.js?v=2.7.9";
 
 const TEST_KEY = "lb-rare-test";
 (() => {

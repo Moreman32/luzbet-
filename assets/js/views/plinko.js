@@ -1,5 +1,5 @@
-import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, settle, flash, errorToast, footnote, currentRules } from "./game-kit.js?v=2.7.8";
-import { store, reducedMotion, sleep, signed } from "../ui.js?v=2.7.8";
+import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, settle, flash, errorToast, footnote, currentRules, autoBet } from "./game-kit.js?v=2.7.9";
+import { store, reducedMotion, sleep, signed } from "../ui.js?v=2.7.9";
 
 const ROWS = 12;
 const RISK = { low: "Низкий", medium: "Средний", high: "Высокий" };
@@ -53,14 +53,14 @@ export async function mount(root, { app }) {
 
   async function drop() {
     const b = bet.get();
-    if (b > app.me.balance) return toast("Шарик требует предоплату. Баланса не хватает.", "error");
-    if (inflight >= 5) return toast("Не больше пяти шариков в воронке. Гравитация не успевает.", "");
+    if (b > app.me.balance) { toast("Шарик требует предоплату. Баланса не хватает.", "error"); return null; }
+    if (inflight >= 5) { toast("Не больше пяти шариков в воронке. Гравитация не успевает.", ""); return null; }
     inflight++;
     const riskNow = risk;
     let r;
     try {
       r = (await send("rpc_plinko_drop", { p_bet: b, p_risk: riskNow, p_idempotency_key: key("pl") })).round;
-    } catch (e) { inflight--; errorToast(e); return; }
+    } catch (e) { inflight--; errorToast(e); return null; }
     app.setBalance(r.balance - r.payout);           // show the debit while the ball falls; final balance comes right after
     await animate(r.state.path);
     inflight--;
@@ -75,14 +75,16 @@ export async function mount(root, { app }) {
     flash(root.querySelector(".gk-stage"), r);
     log.prepend(h("span", { class: ["pl-entry", net > 0 ? "win" : net < 0 ? "loss" : ""] }, "×" + m, " ", h("small", {}, signed(net))));
     while (log.children.length > 12) log.lastChild.remove();
+    return r;
   }
+  const auto = autoBet({ key: "plinko", run: drop, onState: (on) => { dropBtn.disabled = on; bet.disable(on); riskSeg.querySelectorAll("button").forEach((x) => (x.disabled = on)); } });
 
   drawBuckets();
   root.append(h("div", { class: "container stack" },
     ...head({ route: "plinko", eyebrow: "Кредитный отдел", title: "Plinko: Кредитная воронка", sub: "Шарик падает через 12 рядов гвоздей. Каждый гвоздь — это одно честное «налево или направо» из вашего сида.", badge: "RTP ≈97%" }),
     h("section", { class: "gk-layout" },
       h("div", { class: "card gilded gk-stage pl-stage" }, svg, buckets, lastEl, memeEl, log),
-      h("aside", { class: "card gk-panel stack" }, bet.el, h("div", { class: "field" }, h("label", {}, "Риск-профиль"), riskSeg), riskNote, dropBtn,
+      h("aside", { class: "card gk-panel stack" }, bet.el, h("div", { class: "field" }, h("label", {}, "Риск-профиль"), riskSeg), riskNote, dropBtn, auto.el,
         h("p", { class: "muted small" }, "Можно бросать несколько шариков подряд. Каждый — отдельный раунд со своим nonce."))),
     footnote(rules, "Путь = 12 × fairInt(2), лунка = число «вправо». Выплата = ⌊ставка × коэффициент лунки⌋.")));
 }

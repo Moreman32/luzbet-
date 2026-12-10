@@ -1259,3 +1259,20 @@ body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-sp
 .shop-ai-wait { font-size:1.05rem; animation:aiWait 1.2s ease-in-out infinite; }
 @keyframes aiWait { 50% { opacity:.45; } }
 .shop-ai-joke { margin:0; padding:14px 16px; border-left:3px solid var(--gold-2); background:#ffffff0a; border-radius:8px; font-size:1.05rem; line-height:1.5; white-space:pre-line; }
+
+/* Автоставка в играх */
+.gk-auto { border:1px solid var(--line, #ffffff1f); border-radius:10px; padding:8px 12px; background:#ffffff05; }
+.gk-auto > summary { cursor:pointer; font-weight:700; list-style:none; display:flex; align-items:center; justify-content:space-between; }
+.gk-auto > summary::-webkit-details-marker { display:none; }
+.gk-auto > summary::after { content:"▾"; opacity:.6; transition:transform .2s; }
+.gk-auto[open] > summary::after { transform:rotate(180deg); }
+.gk-auto[open] { display:grid; gap:10px; }
+.gk-auto.on { border-color:var(--gold-2, #e0a93a); box-shadow:0 0 0 1px #e0a93a55, 0 0 14px #e0a93a22; }
+.gk-auto-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.gk-auto-field { display:grid; gap:3px; }
+.gk-auto-field .input { width:100%; min-width:0; }
+.gk-auto-status { margin:0; }
+.gk-auto-status.win { color:var(--win, #7fd29a); }
+.gk-auto-status.loss { color:var(--loss, #e07a7a); }
+.gk-auto-btn.danger { border-color:#e07a7a; color:#ffb4b4; }
+@media (max-width:520px) { .gk-auto-grid { grid-template-columns:1fr; } }

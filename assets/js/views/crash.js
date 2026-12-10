@@ -1,6 +1,6 @@
-import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, activeRound, settle, resultTag, flash, errorToast, footnote, currentRules } from "./game-kit.js?v=2.7.8";
-import { rpc, sb } from "../api.js?v=2.7.8";
-import { store, reducedMotion } from "../ui.js?v=2.7.8";
+import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, activeRound, settle, resultTag, flash, errorToast, footnote, currentRules, autoBet } from "./game-kit.js?v=2.7.9";
+import { rpc, sb } from "../api.js?v=2.7.9";
+import { store, reducedMotion } from "../ui.js?v=2.7.9";
 
 const K = 0.00006;                                  // same curve as the server: floor(100·e^(K·ms))/100
 const multAt = (ms) => Math.floor(100 * Math.exp(K * Math.max(0, ms))) / 100;
@@ -82,11 +82,11 @@ export async function mount(root, { app }) {
       clear(panel,
         h("button", { class: "btn primary lg block cr-cash", type: "button", disabled: busy, onclick: cashout }, "Забрать ", h("span", { class: "v num" }, "…")),
         round.state.auto ? h("p", { class: "muted small" }, `Автовывод на ×${Number(round.state.auto).toFixed(2)} — сработает на сервере, даже если закрыть вкладку.`) : null,
-        h("p", { class: "muted small" }, "Ставка ", h("b", {}, fmt(round.bet)), " ЛК. Время считает сервер, а не ваш интернет."));
+        h("p", { class: "muted small" }, "Ставка ", h("b", {}, fmt(round.bet)), " ЛК. Время считает сервер, а не ваш интернет."), auto.el);
     } else {
       clear(panel, bet.el,
         h("div", { class: "field" }, h("label", { class: "row", for: "cr-auto" }, autoChk, "Автовывод на ×"), autoInp),
-        h("button", { class: "btn primary lg block", type: "button", disabled: busy, onclick: start }, "Купить ЛК по рынку"),
+        h("button", { class: "btn primary lg block", type: "button", disabled: busy || auto.running(), onclick: start }, "Купить ЛК по рынку"), auto.el,
         h("p", { class: "muted small" }, "Точка краха определена сидом до старта. В 3% раундов рынок падает сразу на ×1.00."));
     }
   }
@@ -136,20 +136,35 @@ export async function mount(root, { app }) {
     clear(resultBox, resultTag(round, why));
     flash(root.querySelector(".gk-stage"), round);
     history();
+    if (waitDone) { const done = waitDone; waitDone = null; done(round); }
   }
+
+  // Автоставка в Crash работает только с автовыводом: раунд закрывает сервер, мы ждём итог и ставим снова.
+  let waitDone = null;
+  const auto = autoBet({ key: "crash", hint: "Нужен включённый автовывод: каждый раунд закроется на выбранном множителе.",
+    onState: (on) => { autoChk.disabled = on; autoInp.disabled = on || !autoOn; drawPanel(); },
+    run: async () => {
+      if (!autoOn) { toast("Для автоставки включите автовывод на ×…", "error"); return null; }
+      if (busy || (round && round.status === "active")) return null;
+      const done = new Promise((res) => { waitDone = res; });
+      if (!(await start())) { waitDone = null; return null; }
+      const r = await done;
+      return r ? { bet: r.bet, payout: r.payout } : null;
+    } });
 
   async function start() {
     if (busy) return;
     const b = bet.get();
-    if (b > app.me.balance) return toast("Ставка больше баланса. Кредитное плечо не предусмотрено.", "error");
+    if (b > app.me.balance) { toast("Ставка больше баланса. Кредитное плечо не предусмотрено.", "error"); return false; }
     busy = true; drawPanel(); memeEl.textContent = "";
     try {
       const r = await send("rpc_crash_start", { p_bet: b, p_auto: autoOn ? autoVal : null, p_idempotency_key: key("cr") });
       offset = Date.parse(r.serverNow) - Date.now();
       round = r.round; app.setBalance(round.balance); sfx.chip(); memeEl.textContent = meme("crash.start");
-    } catch (e) { errorToast(e); busy = false; drawPanel(); return; }
+    } catch (e) { errorToast(e); busy = false; drawPanel(); return false; }
     busy = false;
     if (round.status === "active") run(); else finished();
+    return true;
   }
 
   async function cashout() {
