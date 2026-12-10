@@ -1,10 +1,10 @@
-import { rpc } from "../api.js?v=2.7.9";
-import { h, clear, fmt, signed, toast, actionButton, dt } from "../ui.js?v=2.7.9";
-import { meme, pick } from "../memes.js?v=2.7.9";
-import { sfx } from "../sound.js?v=2.7.9";
-import { GAMES } from "./game-kit.js?v=2.7.9";
-import { eventCard } from "./line.js?v=2.7.9";
-import { lobbyPostcard } from "../newyear.js?v=2.7.9";
+import { rpc } from "../api.js?v=2.8.0";
+import { h, clear, fmt, signed, toast, actionButton, dt } from "../ui.js?v=2.8.0";
+import { meme, pick } from "../memes.js?v=2.8.0";
+import { sfx } from "../sound.js?v=2.8.0";
+import { GAMES } from "./game-kit.js?v=2.8.0";
+import { eventCard } from "./line.js?v=2.8.0";
+import { lobbyPostcard } from "../newyear.js?v=2.8.0";
 
 const ART = {
   roulette: "🎡", blackjack: "🂡", businka_slots: "🐈", crash: "📈", dice: "🎲", mines: "💣", higher_lower: "⇅", plinko: "🔻", horse: "🐎",

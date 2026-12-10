@@ -1,6 +1,6 @@
-import { h, clear, fmt, toast, sfx, meme, head, send, key, settle, resultTag, flash, errorToast, footnote, currentRules, autoBet } from "./game-kit.js?v=2.7.9";
-import { store, reducedMotion, signed } from "../ui.js?v=2.7.9";
-import { HORSES } from "../memes-office.js?v=2.7.9";
+import { h, clear, fmt, toast, sfx, meme, head, send, key, settle, resultTag, flash, errorToast, footnote, currentRules, autoBet } from "./game-kit.js?v=2.8.0";
+import { store, reducedMotion, signed } from "../ui.js?v=2.8.0";
+import { HORSES } from "../memes-office.js?v=2.8.0";
 
 const FALLBACK_W = [300, 200, 150, 120, 90, 70, 45, 25];
 
