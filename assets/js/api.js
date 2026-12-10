@@ -1,5 +1,5 @@
 // API layer. The browser is untrusted: it only sends intents; every number that matters comes back from the DB.
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=2.7.9";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=2.8.0";
 
 // Режим повтора для LuzBet TV (replay.html): страница игры проигрывает сохранённый раунд ведущего,
 // все обращения к серверу отвечает replay-tv.js из записи раунда — новых ставок не делается.

@@ -1,11 +1,11 @@
 // Shared building blocks for game views. Cosmetic + transport only: every number that matters comes from the server.
-import { rpc, sb, ApiError } from "../api.js?v=2.7.9";
-import { afterRound } from "../achievements.js?v=2.7.9";
-import { h, clear, fmt, signed, toast, store, newKey, sleep } from "../ui.js?v=2.7.9";
-import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.7.9";
-import { sfx } from "../sound.js?v=2.7.9";
-import { bigWin, maybeFunnyEvent } from "./shared.js?v=2.7.9";
-import { nyCelebrate, nyLine } from "../newyear.js?v=2.7.9";
+import { rpc, sb, ApiError } from "../api.js?v=2.8.0";
+import { afterRound } from "../achievements.js?v=2.8.0";
+import { h, clear, fmt, signed, toast, store, newKey, sleep } from "../ui.js?v=2.8.0";
+import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.8.0";
+import { sfx } from "../sound.js?v=2.8.0";
+import { bigWin, maybeFunnyEvent } from "./shared.js?v=2.8.0";
+import { nyCelebrate, nyLine } from "../newyear.js?v=2.8.0";
 
 export const GAMES = [
   { slug: "roulette", route: "roulette", name: "Рулетка", short: "Рулетка", emoji: "🎡", tag: "97,3%", desc: "Один ноль, 37 чисел и бесконечная вера в красное." },
@@ -76,9 +76,9 @@ export function autoBet({ key, run, onState, hint = "Повторяет теку
   const num = (name, ph, val) => h("input", { class: "input num", type: "number", inputmode: "numeric", min: 0, step: 1, placeholder: ph, value: val, "aria-label": name });
   const count = h("select", { class: "input", "aria-label": "Сколько раундов" },
     [10, 25, 50, 100, 250, 0].map((n) => h("option", { value: n, selected: Number(saved.count) === n }, n ? String(n) : "∞ до остановки")));
-  const win = num("Стоп при прибыли, ЛК", "не останавливать", saved.win);
-  const loss = num("Стоп при убытке, ЛК", "не останавливать", saved.loss);
-  const big = num("Стоп при выигрыше от ×", "не останавливать", saved.big);
+  const win = num("Стоп при прибыли, ЛК", "без стопа", saved.win);
+  const loss = num("Стоп при убытке, ЛК", "без стопа", saved.loss);
+  const big = num("Стоп при выигрыше от ×", "без стопа", saved.big);
   const status = h("p", { class: "gk-auto-status muted small", role: "status" }, hint);
   const btn = h("button", { class: "btn block gk-auto-btn", type: "button", onclick: () => (running ? stop() : start()) }, "▶ Запустить автоставку");
   const inputs = [count, win, loss, big];
@@ -119,9 +119,10 @@ export function autoBet({ key, run, onState, hint = "Повторяет теку
   }
   const field = (label, input) => h("label", { class: "gk-auto-field" }, h("small", { class: "muted" }, label), input);
   const el = h("details", { class: "gk-auto" }, h("summary", {}, "🔁 Автоставка"),
-    h("div", { class: "gk-auto-grid" }, field("Раундов", count), field("Стоп при прибыли, ЛК", win),
-      field("Стоп при убытке, ЛК", loss), field("Стоп при выигрыше от ×", big)),
-    btn, status);
+    h("div", { class: "gk-auto-body" },
+      h("div", { class: "gk-auto-grid" }, field("Раундов", count), field("Стоп при прибыли, ЛК", win),
+        field("Стоп при убытке, ЛК", loss), field("Стоп при выигрыше от ×", big)),
+      btn, status));
   return { el, running: () => running, stop };
 }
 
