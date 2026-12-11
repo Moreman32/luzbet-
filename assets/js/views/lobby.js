@@ -1,9 +1,9 @@
-import { rpc } from "../api.js?v=2.8.1";
-import { h, clear, fmt, signed, toast, actionButton, dt } from "../ui.js?v=2.8.1";
-import { meme, pick } from "../memes.js?v=2.8.1";
-import { sfx } from "../sound.js?v=2.8.1";
-import { GAMES } from "./games.js?v=2.8.1";
-import { lobbyPostcard } from "../newyear.js?v=2.8.1";
+import { rpc } from "../api.js?v=2.9.0";
+import { h, clear, fmt, signed, toast, actionButton, dt } from "../ui.js?v=2.9.0";
+import { meme, pick } from "../memes.js?v=2.9.0";
+import { sfx } from "../sound.js?v=2.9.0";
+import { GAMES } from "./games.js?v=2.9.0";
+import { lobbyPostcard } from "../newyear.js?v=2.9.0";
 
 const ART = {
   roulette: "🎡", blackjack: "🂡", businka_slots: "🐈", crash: "📈", dice: "🎲", mines: "💣", higher_lower: "⇅", plinko: "🔻", horse: "🐎",
@@ -62,7 +62,7 @@ export async function mount(root, { app, initial }) {
   rpc("rpc_line_list", { p_scope: "open" }).then(async (r) => {
     if (!lineBox.isConnected) return;
     const evs = (r.events || []).slice().sort((a, b) => (b.total - a.total) || (Date.parse(a.closesAt) - Date.parse(b.closesAt))).slice(0, 3);
-    const { eventCard } = evs.length ? await import("./line.js?v=2.8.1") : {};
+    const { eventCard } = evs.length ? await import("./line.js?v=2.9.0") : {};
     if (!lineBox.isConnected) return;
     clear(lineBox, evs.length ? evs.map((e) => eventCard(e, { app, compact: true })) : h("p", { class: "muted" }, "Приём ставок сейчас закрыт — загляните к следующему периоду."));
   }).catch(() => clear(lineBox, h("p", { class: "muted" }, "Линия временно недоступна.")));

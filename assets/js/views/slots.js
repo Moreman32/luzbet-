@@ -1,5 +1,5 @@
-import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, settle, resultTag, flash, errorToast, footnote, currentRules, autoBet } from "./game-kit.js?v=2.8.1";
-import { reducedMotion, sleep } from "../ui.js?v=2.8.1";
+import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, settle, resultTag, flash, errorToast, footnote, currentRules, autoBet } from "./game-kit.js?v=2.9.0";
+import { reducedMotion, sleep } from "../ui.js?v=2.9.0";
 
 const SYM = [
   { e: "🐾", n: "Лапа (WILD)" }, { e: "🧶", n: "Клубок (SCATTER)" }, { e: "🐈", n: "Бусинка" }, { e: "👑", n: "Корона" },
@@ -36,7 +36,7 @@ export async function mount(root, { app }) {
     const win = spinData.window;
     cells.forEach((c) => c.classList.remove("hit"));
     if (reducedMotion() || fast) { paint(win); return; }
-    const timers = [];
+    const steps = [];
     // ~4% chance one reel briefly "glitches" and shows off-catalog icons during the blur — purely
     // cosmetic (this blur phase was already random filler, not the real result) and always snaps
     // to the true win[] values below regardless.
@@ -44,19 +44,24 @@ export async function mount(root, { app }) {
     for (let r = 0; r < 5; r++) {
       let i = Math.floor(Math.random() * strips[r].length);            // cosmetic blur only; the result is already decided
       const isGlitch = r === glitchReel;
-      timers.push(setInterval(() => {
+      steps.push(() => {
         i = (i + 1) % strips[r].length;
         for (let row = 0; row < 3; row++) cell(r, row).textContent = isGlitch ? GLITCH[Math.floor(Math.random() * GLITCH.length)] : SYM[strips[r][(i + row) % strips[r].length]].e;
-      }, 55));
+      });
       reels.children[r].classList.add("spin");
       if (isGlitch) { reels.children[r].classList.add("sl-glitch"); sfx.error(); }
     }
-    for (let r = 0; r < 5; r++) {
-      await sleep(r === 0 ? 520 : 230);
-      clearInterval(timers[r]); reels.children[r].classList.remove("spin", "sl-glitch");
-      for (let row = 0; row < 3; row++) { const c = cell(r, row); c.textContent = SYM[win[r * 3 + row]].e; c.className = "sl-cell s" + win[r * 3 + row]; }
-      sfx.tick();
-    }
+    const timer = setInterval(() => {
+      if (!document.hidden && reels.isConnected) steps.forEach(step => step?.());
+    }, 55);
+    try {
+      for (let r = 0; r < 5; r++) {
+        await sleep(r === 0 ? 520 : 230);
+        steps[r] = null; reels.children[r].classList.remove("spin", "sl-glitch");
+        for (let row = 0; row < 3; row++) { const c = cell(r, row); c.textContent = SYM[win[r * 3 + row]].e; c.className = "sl-cell s" + win[r * 3 + row]; }
+        sfx.tick();
+      }
+    } finally { clearInterval(timer); }
     if (glitchReel >= 0) toast(meme("slots.glitch") || "Барабан на миг показал что-то не из этой игры.", "error");
   }
 

@@ -2,6 +2,7 @@
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+const staging = process.env.PERF_ROOT;
 const browser = await chromium.launch({executablePath: process.env.CHROME || undefined, args:['--no-sandbox']});
 try {
   for (const width of [390, 1440]) {
@@ -14,7 +15,7 @@ try {
       if (url.pathname === '/functions/v1/v2-login') return route.fulfill({json:{access_token:'test',refresh_token:'test'}});
       if (url.origin !== 'http://localhost') return route.abort();
       const path = url.pathname.slice(1) || 'index.html';
-      const body = await readFile(path).catch(()=>null);
+      const body = await readFile((staging ? staging+"/" : "")+path).catch(()=>null);
       if (!body) return route.abort();
       return route.fulfill({body,contentType:/\.m?js$/.test(path)?'text/javascript':path.endsWith('.css')?'text/css':path.endsWith('.html')?'text/html':'application/octet-stream'});
     });
@@ -22,11 +23,14 @@ try {
       window.calls = [];
       new MutationObserver((_,observer)=>{ if(document.querySelector(".lobby")){ window.readyAt=performance.now();window.waitingForStats=document.querySelector(".kpis").innerText.includes("…");observer.disconnect(); }}).observe(document,{childList:true,subtree:true});
       window.__lbReplay = {
-        sb:{from:()=>({select(){return this},eq(){return this},single:async()=>({data:null})}),auth:{onAuthStateChange(cb){window.authEvent=cb},setSession:async()=>({}),getSession:async()=>({data:{session:{}}})}},
+        sb:{from:()=>({maybeSingle:async()=>({data:null}),order(){return this},limit:async()=>({data:[]}),select(){return this},eq(){return this},single:async()=>({data:null})}),auth:{mfa:{getAuthenticatorAssuranceLevel:async()=>({data:{currentLevel:"aal2"}}),listFactors:async()=>({data:{totp:[{status:"verified"}]}})},onAuthStateChange(cb){window.authEvent=cb},setSession:async()=>({}),getSession:async()=>({data:{session:{}}})}},
         async rpc(name){
           calls.push(name);
           await new Promise(resolve=>setTimeout(resolve,150));
-          if(name==='rpc_me') return {id:1,username:'test',displayName:'Test',balance:42,seed:{serverSeedHash:"mock",nextNonce:1},daily:{amount:50}};
+          if(name==='rpc_year_certificate') return {rounds:4100,bet:41000,pay:82000};
+          if(name==='rpc_achievements_check') return {new:[],list:[],earned:0,total:0};
+          if(name==='rpc_perf_report') return {rows:[{metric:'load',label:'lobby',version:'2.9.0',device:'mobile',n:10,mean:340,pct:[300,400,480]}],trend:[{metric:'load',bucket:0,mean:340,n:10}],tv:[]};
+          if(name==='rpc_me') return {id:1,role:'owner',username:'test',displayName:'Test',balance:42,seed:{serverSeedHash:"mock",nextNonce:1},daily:{amount:50}};
           if(name==='rpc_my_stats' && window.noStats) throw Error('offline');
           if(name==='rpc_my_stats') return {net:-42,rounds:17};
           if(name==='rpc_egg_journal') return {items:['leet','error404','devil_dozen','seed_luzbet'].map(id=>({id}))};
@@ -40,6 +44,7 @@ try {
     console.log(width,result);
     await page.waitForSelector('.kpis .loss',{timeout:1500});
     assert.equal(result.profile,1);
+    await page.locator('.ny-order button').click({timeout:3000});
     assert.ok(!resources.some(path=>/\/(game-kit|shared|rare|line)\.js$/.test(path)));
     assert.equal(result.pending,true);
     const liveCount = () => page.evaluate(()=>calls.filter(n=>n==='rpc_tv_live').length);
@@ -65,9 +70,22 @@ try {
     await page.waitForSelector('.lobby',{timeout:3000});
     assert.equal(await liveCount(),3);
     await page.evaluate(()=>{location.hash='#/roulette'});
-    await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('game-kit.js')),null,{timeout:3000});
+    if (!staging) await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('game-kit.js')),null,{timeout:3000});
     await page.waitForSelector('.game-switch',{timeout:3000});
     await page.getByText('Следующий nonce:',{exact:false}).first().waitFor({timeout:3000});
+    for(const game of ['mines','crash','dice','higher_lower','blackjack','slots','horse','plinko']){
+      await page.evaluate(key=>{location.hash='#/'+key},game);
+      await page.waitForSelector('.game-switch a.on[href="#/'+game+'"]',{timeout:3500});
+    }
+    await page.evaluate(()=>{location.hash='#/profile'});
+    await page.waitForSelector('.ng1-rows',{timeout:3500});
+    assert.equal(await page.evaluate(()=>calls.filter(n=>n==='rpc_year_certificate').length),1);
+    await page.evaluate(()=>{location.hash='#/admin'});
+    await page.getByRole('button',{name:'Скорость',exact:true}).click({timeout:3000});
+    await page.waitForSelector('.perf-bars',{timeout:3000});
+    assert.equal(await page.locator('.perf-bars>div').count(),12);
+    assert.ok(await page.locator('.perf-bars').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    if(process.env.PERF_SCREEN) await page.screenshot({path:process.env.PERF_SCREEN+width+'.png',fullPage:true});
     assert.deepEqual(errors,[]);
     await page.close();
   }
