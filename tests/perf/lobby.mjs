@@ -44,6 +44,9 @@ try {
     console.log(width,result);
     await page.waitForSelector('.kpis .loss',{timeout:1500});
     assert.equal(result.profile,1);
+    assert.equal(await page.locator('a[href^="#/line"],.ln-teaser').count(),0);
+    assert.equal(await page.locator('.tabbar a').count(),4);
+    assert.equal(await page.evaluate(()=>calls.includes('rpc_line_list')),false);
     await page.locator('.ny-order button').click({timeout:3000});
     assert.ok(!resources.some(path=>/\/(game-kit|shared|rare|line)\.js$/.test(path)));
     assert.equal(result.pending,true);
@@ -77,6 +80,10 @@ try {
       await page.evaluate(key=>{location.hash='#/'+key},game);
       await page.waitForSelector('.game-switch a.on[href="#/'+game+'"]',{timeout:3500});
     }
+    await page.evaluate(()=>{location.hash='#/office'});
+    await page.waitForSelector('.office-tile',{timeout:3000});
+    assert.equal(await page.locator('a[href^="#/line"]').count(),0);
+    assert.equal(await page.evaluate(()=>calls.includes('rpc_line_list')),false);
     await page.evaluate(()=>{location.hash='#/profile'});
     await page.waitForSelector('.ng1-rows',{timeout:3500});
     assert.equal(await page.evaluate(()=>calls.filter(n=>n==='rpc_year_certificate').length),1);

@@ -175,7 +175,7 @@ export function showOrderOnce(modal) {
 
 // ---------- Мандарины: 12 штук по разделам. Учёт — на сервере (rpc_ny_mandarin), здесь только кэш ----------
 const MAND_KEY = "lb-ny-mandarins", MAND_WON_KEY = "lb-ny-mandarin-won";
-const MAND_ROUTES = ["lobby", "line", "rating", "history", "fairness", "office", "profile", "roulette", "blackjack", "slots", "crash", "dice"];
+const MAND_ROUTES = ["lobby", "mines", "rating", "history", "fairness", "office", "profile", "roulette", "blackjack", "slots", "crash", "dice"];
 const RANKS = [[1, "Стажёр по цитрусовым"], [3, "Младший инспектор мандаринов"], [6, "Старший кладовщик праздника"], [9, "Заведующий цитрусовым складом"], [12, "Главный мандариновый аудитор конторы"]];
 const FOUND_LINES = [
   "Мандарин изъят и оприходован.", "Склад благодарит за бдительность.", "Найден мандарин. Кожура сдаётся отдельно.",

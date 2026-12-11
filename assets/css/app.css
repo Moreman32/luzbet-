@@ -123,7 +123,7 @@ main.page { padding: var(--s-6) 0 var(--s-8); min-height: calc(100dvh - var(--he
 @media (max-width: 860px) {
   .nav { display: none; }
   .tabbar {
-    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
     background: var(--bg-2); border-top: 3px double var(--line-2);
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
   }
@@ -488,18 +488,8 @@ select.input { appearance: auto; }
 .lb-live { position: absolute; top: 14px; right: 14px; }
 .lb-tile.g-crash .lb-art { background: rgba(147,168,106,.08); } .lb-tile.g-mines .lb-art { background: rgba(194,100,115,.1); }
 .lb-tile.g-businka_slots .lb-art { background: rgba(163,106,214,.12); } .lb-tile.g-horse .lb-art { background: rgba(63,143,210,.1); }
-.lb-bottom { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(280px, .7fr); gap: var(--s-4); align-items: start; }
-@media (max-width: 860px) { .lb-hero, .lb-bottom { grid-template-columns: 1fr; } .lb-games { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (max-width: 860px) { .lb-hero { grid-template-columns: 1fr; } .lb-games { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .lb-tile { min-height: 0; padding: 12px; } .lb-tile p { display: none; } .lb-tile h3 { font-size: 17px; } .lb-art { width: 52px; height: 52px; font-size: 34px; } .lb-live { position: static; justify-self: start; } }
-
-/* ---------- joke line ---------- */
-.jl { padding: 0; overflow: hidden; }
-.jl-head, .jl-row { display: grid; grid-template-columns: 1fr 72px 72px; gap: 8px; align-items: center; padding: 10px 14px; }
-.jl-head { font: 600 11px/1 var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
-.jl-head span:not(:first-child) { text-align: center; }
-.jl-row + .jl-row { border-top: 1px solid var(--line); } .jl-row > span { font-size: 14px; }
-.jl-odd { font: 700 14px/1 var(--f-mono); padding: 9px 0; border-radius: 2px; border: 1px solid var(--line-2); background: var(--surface-3); color: var(--gold-2); cursor: pointer; }
-.jl-odd:hover { border-color: var(--gold); }
 
 /* ---------- Контора ---------- */
 .office-crumbs { font-size: 13px; color: var(--muted); }

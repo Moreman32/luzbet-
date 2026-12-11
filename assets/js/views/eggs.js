@@ -36,7 +36,7 @@ const RARE_GAME = {
 };
 
 // Мандарины: номер места = индекс страницы (как MAND_ROUTES в newyear.js).
-const MAND_PAGES = [["lobby", "Игры"], ["line", "Линия"], ["rating", "Рейтинг"], ["history", "История"], ["fairness", "Честность"], ["office", "Контора"],
+const MAND_PAGES = [["lobby", "Игры"], ["mines", "Минное поле бухгалтерии"], ["rating", "Рейтинг"], ["history", "История"], ["fairness", "Честность"], ["office", "Контора"],
   ["profile", "Профиль"], ["roulette", "Рулетка"], ["blackjack", "Блэкджек"], ["slots", "Бусинка"], ["crash", "Крэш"], ["dice", "Кубик"]];
 
 function mandarinsCard(m) {
