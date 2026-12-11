@@ -14,6 +14,7 @@ declare
  hp int:=(s->>'hp')::int; coins int:=(s->>'coins')::int; shield int:=(s->>'shield')::int;
  boss int:=(s->>'boss')::int; fight boolean:=t>=8;
  bag int[]:=private.jints(s->'bag'); used int:=-1; combo int:=-1; power int; kind int;
+ easy boolean:=coalesce((s->>'rules')::int=2 and z=0,false);
  lane int:=move/3; mode int:=move%3; event_id int; loot int; chance int; keep int; hit boolean;
  value bigint:=(s->>'units')::bigint; ceiling bigint:=(s->>'ceiling')::bigint;
  damage int; egg int:=-1; bonus int:=(s->>'bonus')::int; armor int:=(s->>'armor')::int;
@@ -86,9 +87,9 @@ begin
    event_id:=case when fight then 115+z*2+m[17]%2
      else (s->'route'->>(t*2+lane))::int end;
    -- Every branch exchanges probability for value. A shield protects HP only.
-   chance:=least(96,(array[89,72,48])[mode+1]-z*4+event_id%7-3+least(30,bonus)
+   chance:=least(96,(case when easy then array[95,78,52] else array[89,72,48] end)[mode+1]-z*4+event_id%7-3+least(30,bonus)
      +case when fight and (t+m[17])%3=mode then 9 else 0 end);
-   keep:=case when hp=1 and shield=0 then 0 else least(90,45+event_id%4*5+armor) end;
+   keep:=case when hp=1 and shield=0 then 0 else least(90,(case when easy then 68+event_id%4*3 else 45+event_id%4*5 end)+armor) end;
    -- At a capped prize increase the chance to the maximum fair whole percentage.
    chance:=greatest(chance,(100*(100-keep)*value/(100*ceiling-keep*value))::int);
    hit:=roll<chance*100;
@@ -151,7 +152,7 @@ begin
      end if;
      route:=array_append(route,pool[1+n%cardinality(pool)]);
    end loop;
-   s:=jsonb_build_object('route',route,'met',0,'zone',p_zone,'map',m,'turn',0,'phase','PLAYING','hp',3,'coins',50,
+   s:=jsonb_build_object('rules',2,'route',route,'met',0,'zone',p_zone,'map',m,'turn',0,'phase','PLAYING','hp',3,'coins',50,
      'boss',100,'armor',0,'bonus',0,'shield',0,'bag','[]'::jsonb,'log','[]'::jsonb,'bought',false,
      'safe',0,'units',p_bet*9700,'ceiling',p_bet*10000*(array[5,20,100,500,1000])[p_zone+1]);
    update public.casino_rounds set state=s where id=r.id returning * into r;

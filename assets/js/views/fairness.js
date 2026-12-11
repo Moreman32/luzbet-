@@ -205,7 +205,7 @@ async function gameChecks(r, S, actions, rules) {
   const C = r.client_seed, N = r.nonce, st = r.state || {}, req = r.request || {}, bet = Number(r.bet_total), pay = Number(r.payout);
   const out = [];
   if (r.game_slug === "expedition") {
-    const { verify } = await import("../trip/engine.mjs?v=2.10.1");
+    const { verify } = await import("../trip/engine.mjs?v=2.10.5");
     return verify(r,S,actions);
   }
   if (r.game_slug === "dice") {

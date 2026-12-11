@@ -228,3 +228,22 @@ body:has(.xp-popup[open]){overflow:hidden}
  .xp-stage .xp-label{font-size:11px}
  .xp-after .xp-go{min-height:42px}
 }
+.xp-stage .xp-gem{width:clamp(174px,24vh,224px)}
+.xp-net{font-size:13px;font-weight:600;white-space:nowrap}
+.xp-status{min-height:44px;flex-wrap:wrap}
+.xp-status>div:first-child{flex-wrap:wrap}
+.xp-chance,.xp-gain{display:grid;line-height:1.13;gap:3px}
+.xp-gain{text-align:right}
+.xp-gain small,.xp-chance small{font-size:11px;color:#c7c2d2}
+.xp-gain b{font-size:15px}
+.xp-active .xp-danger{font-size:13px}
+.xp-target{font-weight:bold;font-size:17px}
+@media(max-width:760px){
+ .xp-status>div:first-child{display:grid;gap:0;grid-template-columns:auto auto;column-gap:5px}
+ .xp-net{grid-area:2/1/3/-1;font-size:11px}
+ .xp-stage .xp-gem{width:clamp(151px,21vh,184px)}
+ .xp-chance small,.xp-gain small{font-size:10px}
+ .xp-gain b{font-size:13px}
+ .xp-active .xp-danger{font-size:12px}
+ .xp-status{gap:4px}
+}

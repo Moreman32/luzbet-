@@ -15,7 +15,7 @@ if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(
 
 const VIEWS = {
   host: () => import("./views/host.js?v=2.9.1"),
-  expedition: () => import("./views/expedition.js?v=2.10.4"),
+  expedition: () => import("./views/expedition.js?v=2.10.5"),
   lobby: () => import("./views/lobby.js?v=2.9.1"),
   roulette: () => import("./views/roulette.js?v=2.9.1"),
   blackjack: () => import("./views/blackjack.js?v=2.9.1"),
@@ -30,7 +30,7 @@ const VIEWS = {
   line: () => import("./views/line.js?v=2.9.1"),
   office: () => import("./views/office.js?v=2.9.1"),
   history: () => import("./views/history.js?v=2.9.1"),
-  fairness: () => import("./views/fairness.js?v=2.9.1"),
+  fairness: () => import("./views/fairness.js?v=2.10.5"),
   profile: () => import("./views/profile.js?v=2.9.1"),
   shop: () => import("./views/shop.js?v=2.9.1"),
   eggs: () => import("./views/eggs.js?v=2.9.1"),

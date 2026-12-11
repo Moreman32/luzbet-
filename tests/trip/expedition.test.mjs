@@ -118,3 +118,16 @@ test('Every encounter has its own outcome pair and every item has an icon',async
  assert.equal(symbols.length,60);
  assert.equal(encounters.length,6);
 });
+
+test('Paphos starter rules keep legacy odds and the other destinations intact',()=>{
+ for(let z=0;z<5;z++)for(let m=0;m<6;m++){
+  const s=start(z,100,Array(36).fill(2100)),old={...s};
+  delete old.rules;
+  const now=odds(s,m),prev=odds(old,m);
+  if(z){assert.deepEqual(now,prev);continue}
+  assert.equal(prev.keep,45+prev.id%4*5);
+  assert.equal(now.keep,68+now.id%4*3);
+  assert.ok(now.chance>prev.chance);
+  assert.equal(odds({...s,hp:1},m).lose,0);
+ }
+});

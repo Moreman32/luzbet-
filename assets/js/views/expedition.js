@@ -1,14 +1,18 @@
-import {percentile as die,paintDie,spinDie} from '../trip/dice.mjs?v=2.10.4';
+import {percentile as die,paintDie,spinDie} from '../trip/dice.mjs?v=2.10.5';
 import {outcome,endings,symbols,tiers,encounters,flavour} from '../trip/stories.mjs?v=2.10.2';
 import {h,clear,fmt,toast,betInput,send,key,activeRound,settle,fairBadge,switcher} from './game-kit.js?v=2.9.1';
 import {drawer} from '../ui.js?v=2.9.1';
 import {render,travel} from '../trip/scene.mjs?v=2.10.3';
-import {findLoot,advance,visitor,deals,bargain,caps,amount,shop,price,odds,event,weak} from '../trip/engine.mjs?v=2.10.2';
+import {findLoot,advance,visitor,deals,bargain,caps,amount,shop,price,odds,event,weak} from '../trip/engine.mjs?v=2.10.5';
 import {places,missions,all,items,recipes,effect,relics,reward,report} from '../trip/content.mjs?v=2.10.2';
 
 const box=(cls,...kids)=>h('div',{class:cls},kids);
 const button=(cls,onclick,...kids)=>h('button',{class:cls,type:'button',onclick},kids);
 const title=t=>h('b',{},t),sub=t=>h('small',{},t),money=n=>fmt(n)+' ЛК';
+function net(total,bet){
+ const n=total-bet;
+ return h('span',{class:'xp-net '+(n>0?'xp-good':n<0?'xp-bad':'')},n===0?'При своих':(n>0?'+':'−')+money(Math.abs(n))+' к ставке');
+}
 const cls=id=>'xp-tier'+Math.floor(id/12);
 const describe=n=>n.deal!=null?encounters[Math.floor(n.deal/2)][1]+' · '+encounters[Math.floor(n.deal/2)][3+n.deal%2]:n.insured?'Половина целых ЛК в сейфе':n.buy!=null?'Покупка · '+items[n.buy]:
  n.item!=null?n.combo>=0?'Рецепт · '+recipes[n.combo]:'Использовано · '+items[n.item]:
@@ -17,8 +21,9 @@ const describe=n=>n.deal!=null?encounters[Math.floor(n.deal/2)][1]+' · '+encoun
 
 const check=n=>'Выпало '+die(n)+' · нужно '+(101-n.chance)+' или больше';
 const guide=[
+ 'В Пафосе с запасом жизней провал оставляет 68–77% добычи до бонусов. Последнее сердце без щита при провале завершает поездку.',
  'Пройдите восемь развилок и убедите босса. После любого из первых семи шагов можно забрать добычу и уехать. На старте у вас 97% ставки.',
- 'На каждой развилке две истории. Меняйте дорогу бесплатно. Нажмите на действие, чтобы бросить кость от 1 до 100. Например, при шансе 80% подходят числа от 21 до 100. Прибавка на кнопке показана в целых ЛК.',
+ 'На каждой развилке две истории. Меняйте дорогу бесплатно. Нажмите на действие, чтобы бросить кость от 1 до 100. Например, при шансе 80% подходят числа от 21 до 100. Справа на кнопке показана вся добыча после успешного хода. Процент относится к одному броску.',
  'Золотые монеты нужны для покупок в пути. Коснитесь предмета в рюкзаке, чтобы использовать его или собрать рецепт. Попутчики после первого, третьего и шестого шагов ждут до следующего перехода.',
  'Нажмите сегмент маршрута, чтобы разведать развилку. На развилках можно вернуться с добычей. После восьмого перехода выход закроется до конца боя. При достижении лимита маршрута выплата автоматическая.',
  'Ошибка отнимает часть добычи и щит или сердце. Если кончатся жизни или в пути останется меньше 1 ЛК, поездка прервётся. В отеле после четвёртого перехода можно бесплатно отложить половину целых ЛК. Сейф выплачивается даже при поражении.',
@@ -27,7 +32,7 @@ const guide=[
  'Выше шанс — меньше прибавка при успехе. Расчёт в долях 1/10 000 ЛК, выплата целыми вниз. Предел и округления снижают возврат. Прогресс коллекции сохраняется при любом завершении.'
 ];
 export async function mount(root,{app,initial}){
- if(!document.getElementById('trip-css'))document.head.append(h('link',{id:'trip-css',rel:'stylesheet',href:'assets/css/expedition.css?v=2.10.4'}));
+ if(!document.getElementById('trip-css'))document.head.append(h('link',{id:'trip-css',rel:'stylesheet',href:'assets/css/expedition.css?v=2.10.5'}));
  if(!initial)await app.refreshMe();
  let selected=0;
  let r=activeRound(app,'expedition'),z=r?.state.zone??0,busy=false,panel,disposed=false;
@@ -82,7 +87,7 @@ export async function mount(root,{app,initial}){
     const args=begin?{p_bet:bet.get(),p_zone:z}:{p_round_id:r.id,p_seq:r.state.log.length,p_move:move};
     const data=await send(begin?'rpc_trip_start':'rpc_trip_move',{...args,p_idempotency_key:key('trip')});
     if(disposed)return;
-    if(roll)await roll.ended;
+    if(roll)await roll.land(die(data.round.state.last));
     if(disposed)return;
     r=data.round;
     if(begin||move<6)selected=0;
@@ -171,7 +176,7 @@ export async function mount(root,{app,initial}){
      paintDie(roll.canvas,1,score,n.hit);
      stage.classList.add(n.hit?'won':'miss');
      const verdict=stage.querySelector('.xp-verdict');
-     verdict.textContent=n.hit?'Успех!':'Неудача';
+     verdict.textContent=n.hit?'Успех · '+score+' из 100':'Неудача · '+score+' из 100';
      stage.setAttribute('aria-label',choice+' · '+check(n)+' · '+verdict.textContent);
      stage.setAttribute('role','img');
    }
@@ -202,7 +207,7 @@ export async function mount(root,{app,initial}){
    map.querySelector(':scope > small')?.remove();
    map.querySelector('.xp-sign').textContent=places[z];
    const status=page.querySelector('.xp-status');
-   clear(status,box('',sub(done?'Выплата':'Добыча'),title(money(done?round.payout:amount(s)))),
+   clear(status,box('',sub(done?'Выплата':'Добыча'),title(money(done?round.payout:amount(s))),net(done?round.payout:amount(s),round.bet)),
      box('xp-life',title('♥'.repeat(s.hp)),s.shield?sub('🛡 '+s.shield):null),
      s.safe?sub('🔒 '+fmt(s.safe)):null);
    go.focus({preventScroll:true});
@@ -274,27 +279,27 @@ export async function mount(root,{app,initial}){
      const left=s.safe+Math.floor(odds(s,lane*3).lose/1e4);
      const out=left===s.safe;
      const penalty=out?'Провал завершит поездку · выплата '+money(s.safe):
-       'При провале −1 '+(s.shield?'щит':'♥')+' · останется '+money(left);
+       'Провал • −1 '+(s.shield?'щит':'♥')+' и −'+money(amount(s)-left)+' → останется '+money(left);
      const loot=h('details',{class:'xp-prizes'},h('summary',{},'Находки на этом пути'),
        moves.map((label,i)=>box('xp-row',sub(label),previewLoot(s,lane*3+i))));
      const gift=[s.hp<5?'+1 ♥':'', '+30 монет',s.shield<3?'+1 щит':'',
        s.boss>1?'−'+Math.min(s.boss-1,8)+' боссу':'',(s.hp<5?'+1 ♥ и ':'')+'10 монет'][id%5];
      clear(area,box('xp-story',box('xp-row',box('xp-label',fight?'Финальная встреча':id>=100?'Тайная тропа':'Путь '+(lane+1)+' из 2'),route),
        h('h2',{},endings[id][0]+' '+name),h('p',{class:'xp-intro'},text)),
-       box('xp-row xp-prompt',title(fight?'Сведите терпение к нулю':s.turn?'Выберите действие':'Нажмите для броска'),sub(fight?'★ Слабое место':gift?'Бонус · '+gift:'')),
+       box('xp-row xp-prompt',title(fight?'Сведите терпение к нулю':s.turn?'Шанс на этот ход':'Выберите действие'),sub(fight?'★ Слабое место':gift?'Бонус · '+gift:'')),
        box('xp-road',moves.map((label,i)=>{
          const m=lane*3+i,{chance,win}=odds(s,m);
-         const gain=s.safe+Math.floor(win/1e4)-amount(s);
+         const total=s.safe+Math.floor(win/1e4);
          const secret=id<100&&[2,11,18].includes(id%20)&&i===id%3;
          const hint=secret?'✦ Сувенир при успехе':fight?'−'+Math.min(s.boss,[25,35,50][i])+' терпения':['Осторожно','Смело','Рискованно'][i];
          return button('xp-pick',()=>act(m),
-           box('xp-chance',title(chance+'%')),
+           box('xp-chance',title(chance+'%'),sub('шанс')),
            box('xp-decision',title((fight&&weak(s)===i?'★ ':'')+label),sub(hint)),
-           box('xp-gain','+'+money(gain)));
+           box('xp-gain',title(money(total)),sub('при успехе')));
        })),box('xp-danger',penalty),
        !fight&&loot,
        s.turn===7?title('Последний выход перед боем'):null,
-       !fight&&s.turn?button('xp-home',()=>act(9),'Забрать '+money(amount(s))+' и уехать'):null);
+       !fight&&s.turn?button('xp-home',()=>act(9),'Уехать сейчас · '+money(amount(s))):null);
    }
    paint();return area;
  }
@@ -316,13 +321,13 @@ export async function mount(root,{app,initial}){
   page.classList.toggle('xp-active',!!s&&!finished);
   const scene=box('xp-scene',canvas,box('xp-sign',places[z]+(s&&!finished?(fight?'   /   Босс':'   /   Этап '+(t+1)) :'')));
   if(!s){
-   const difficulty=['Легко','Средне','Сложно','Экстрим','Безумие'];
+   const difficulty=['Для старта','Средне','Сложно','Экстрим','Безумие'];
    const city=h('select',{class:'xp-city','aria-label':'Куда летим?',onchange:e=>{z=Number(e.target.value);draw();page.querySelector('.xp-city').focus({preventScroll:true})}},
      places.map((name,i)=>h('option',{value:i,selected:i===z},name+' · '+difficulty[i]+' · до ×'+caps[i])));
    clear(page,top,box('xp-layout xp-launch',box('xp-stack',scene,box('xp-box xp-stack',box('xp-label',places[z]+'   /   Задание'),h('h2',{},missions[z]),
 
     h('p',{},'Пройдите 8 развилок и перехитрите босса или заберите добычу по пути.'),
-    sub('Нажмите на действие для броска. Меньше шанс — больше награда. Провал отнимет сердце и часть добычи.'),
+    sub(z===0?'Выберите действие для броска. В Пафосе ошибки стоят дешевле. Берегите последнее сердце.':'Чем ниже шанс, тем больше награда. Ошибка стоит сердца и части добычи.'),
     app.me.seed?h('details',{},h('summary',{},'Проверка честности'),h('code',{class:'xp-hash'},app.me.seed.serverSeedHash)):null)),
     box('xp-box xp-stack',box('xp-label','Куда летим?'),city,places.map((p,i)=>button('xp-zone'+(i===z?' on':''),()=>{z=i;draw()},
      title(i===z?'◆':'◇'),title(p),sub(difficulty[i]),title('×'+caps[i]))),
@@ -341,7 +346,7 @@ export async function mount(root,{app,initial}){
   if(finished){
     clear(page,top,box('xp-layout',scene,box('xp-box xp-stack',box('xp-label','Авансовый отчёт'),h('h2',{},
      {LOST:'Поездка прервана',WON:'Босс сдался!',CASHED:'Вы дома',JACKPOT:'Куш! Лимит маршрута'}[s.phase]),
-     box('xp-total',money(r.payout)),title('Итог '+(r.payout>r.bet?'+':'')+money(r.payout-r.bet)),
+     box('xp-total',money(r.payout)),title(r.payout===r.bet?'Вернули ставку':(r.payout>r.bet?'Прибыль ':'Потеря ')+money(Math.abs(r.payout-r.bet))),
      sub('Ставка '+money(r.bet)+' · сейф '+money(s.safe)),title('Пройдено '+Math.min(t,8)+' из 8'+(t>8?' · раундов с боссом '+(t-8):'')),
      h('p',{},report[r.payout>r.bet?s.map[0]%3:3+s.map[0]%2]),s.last&&sub(describe(s.last)),log,
      button('btn primary',()=>{r=null;draw()},'К выбору маршрута'),fairBadge(r))));
@@ -351,7 +356,7 @@ export async function mount(root,{app,initial}){
   const info=()=>overlay('Поездка',box('xp-stack',title(missions[z]),
     sub('Ставка '+money(r.bet)+' · предел ×'+caps[z]+' · сейф '+money(s.safe)),
     log,button('btn',book,'Паспорт'),button('btn',()=>overlay('Как играть',guide.map(x=>h('p',{},x))),'Правила'),fairBadge(r)));
-  const status=box('xp-status',box('',sub('Добыча'),title(money(amount(s))),s.safe?sub('🔒 '+fmt(s.safe)):null),
+  const status=box('xp-status',box('',sub('Добыча'),title(money(amount(s))),t?net(amount(s),r.bet):h('span',{class:'xp-net'},'Ставка '+money(r.bet)),s.safe?sub('🔒 '+fmt(s.safe)):null),
     box('xp-life',title('♥'.repeat(s.hp)),s.shield?sub('🛡 '+s.shield):null),button('xp-info',info,'Журнал'));
   clear(page,status,box('xp-board',
     box('xp-map',scene,journey(s,preview),available,box('xp-gear',inventory(s)),

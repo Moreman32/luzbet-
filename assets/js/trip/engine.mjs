@@ -12,8 +12,9 @@ export function event(s,lane){
 }
 export function odds(s,move){
   const mode=move%3,id=event(s,Math.floor(move/3));
-  let chance=Math.min(96,[89,72,48][mode]-4*s.zone+id%7-3+Math.min(30,s.bonus)+(s.turn>=8&&weak(s)===mode?9:0));
-  const keep=s.hp===1&&!s.shield?0:Math.min(90,45+id%4*5+s.armor);
+  const easy=s.rules===2&&s.zone===0;
+  let chance=Math.min(96,(easy?[95,78,52]:[89,72,48])[mode]-4*s.zone+id%7-3+Math.min(30,s.bonus)+(s.turn>=8&&weak(s)===mode?9:0));
+  const keep=s.hp===1&&!s.shield?0:Math.min(90,(easy?68+id%4*3:45+id%4*5)+s.armor);
   chance=Math.max(chance,Math.floor(100*(100-keep)*s.units/(100*s.ceiling-keep*s.units)));
   const win=Math.min(s.ceiling,Math.floor(s.units*(10000-(100-chance)*keep)/(100*chance)));
   return {chance,keep,win,lose:Math.floor(s.units*keep/100),id,mode};
@@ -46,7 +47,7 @@ export function start(zone,bet,map){
     if(!choices.length)choices=pool(zone*20+(i%2)*10,10);
     route.push(choices[map[i]%choices.length]);
   }
-  return {route,met:0,safe:0,zone,map,turn:0,phase:'PLAYING',hp:3,shield:0,coins:50,armor:0,bonus:0,
+  return {rules:2,route,met:0,safe:0,zone,map,turn:0,phase:'PLAYING',hp:3,shield:0,coins:50,armor:0,bonus:0,
     boss:100,bag:[],bought:false,units:bet*9700,ceiling:bet*10000*caps[zone]};
 }
 export function use(s,kind,p){
@@ -109,6 +110,7 @@ export function advance(s,m,roll){
 export async function verify(r,secret,actions){
   const random=await fairInts(secret,r.client_seed,r.nonce,Array(72).fill(10000));
   const s=start(r.request.zone,Number(r.bet_total),random.slice(0,36));
+  if(r.state.rules==null)delete s.rules;
   const checks=[['Карта и маршрут из сидов',JSON.stringify(s.map)===JSON.stringify(r.state.map)]];
   try{
     if(actions[0]?.action!=='start')throw Error('start');
