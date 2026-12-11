@@ -1,12 +1,12 @@
-import { rpc, sb, ApiError } from "../api.js?v=2.8.0";
-import { afterRound } from "../achievements.js?v=2.8.0";
-import { h, clear, fmt, signed, toast, store, newKey, reducedMotion, sleep } from "../ui.js?v=2.8.0";
-import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.8.0";
-import { sfx } from "../sound.js?v=2.8.0";
-import { colorOf } from "../fair.js?v=2.8.0";
-import { bigWin, maybeFunnyEvent, looseBall } from "./shared.js?v=2.8.0";
-import { fairBadge, autoBet } from "./game-kit.js?v=2.8.0";
-import { nyCelebrate } from "../newyear.js?v=2.8.0";
+import { rpc, ApiError } from "../api.js?v=2.9.1";
+import { afterRound } from "../achievements.js?v=2.9.1";
+import { h, clear, fmt, signed, toast, store, newKey, reducedMotion, sleep } from "../ui.js?v=2.9.1";
+import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.9.1";
+import { sfx } from "../sound.js?v=2.9.1";
+import { colorOf } from "../fair.js?v=2.9.1";
+import { bigWin, maybeFunnyEvent, looseBall } from "./shared.js?v=2.9.1";
+import { currentRules, fairBadge, autoBet } from "./game-kit.js?v=2.9.1";
+import { nyCelebrate } from "../newyear.js?v=2.9.1";
 
 const ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
 const CHIPS = [1, 5, 25, 100, 500, 1000];
@@ -47,9 +47,8 @@ function buildWheel() {
   return { svg, rotor, ballTrack };
 }
 
-export async function mount(root, { app }) {
-  const { data: rv } = await sb.from("game_rule_versions").select("id,rules").eq("game_slug", "roulette").eq("is_current", true).single();
-  const rules = rv?.rules || { maxBetPerPosition: 5000, maxTotalBet: 10000, maxPositions: 60, minBet: 1 };
+export async function mount(root, { app, initial }) {
+  const rules = await currentRules("roulette", { maxBetPerPosition: 5000, maxTotalBet: 10000, maxPositions: 60, minBet: 1 });
   let chip = store.get("rl-chip", 25);
   let bets = new Map();           // key -> {t,n|v,a}
   let history = [];               // undo stack of keys
@@ -358,9 +357,10 @@ export async function mount(root, { app }) {
       clear(recentEl, list.map((n) => h("span", { class: "n-" + colorOf(n) }, String(n))));
     } catch { /* cosmetic */ }
   }
-  async function renderSeed() {
-    try { await app.refreshMe(); } catch { return; }
-    const s = app.me.seed;
+  async function renderSeed(useInitial = false) {
+    try { if (!useInitial) await app.refreshMe(); } catch { return; }
+    const s = app.me?.seed;
+    if (!s || !seedEl.isConnected) return;
     clear(seedEl, h("div", { class: "eyebrow" }, "Честность"),
       h("div", {}, h("span", { class: "muted" }, "Хеш серверного сида: "), h("span", { class: "mono" }, s.serverSeedHash.slice(0, 24) + "…")),
       h("div", {}, h("span", { class: "muted" }, "Следующий nonce: "), h("span", { class: "num" }, String(s.nextNonce))),
@@ -372,7 +372,7 @@ export async function mount(root, { app }) {
   vq.addEventListener("change", onResize);
 
   root.append(h("div", { class: "container" },
-    h("div", { class: "game-head" }, h("div", {}, h("div", { class: "eyebrow" }, "Правила " + (rv?.id || "")), h("h1", {}, "Европейская рулетка")),
+    h("div", { class: "game-head" }, h("div", {}, h("div", { class: "eyebrow" }, "Правила " + (rules.id || "")), h("h1", {}, "Европейская рулетка")),
       h("div", { class: "spacer" }), h("span", { class: "badge" }, "Мин. 1 · до " + fmt(rules.maxBetPerPosition) + " на позицию · до " + fmt(rules.maxTotalBet) + " на спин")),
     h("div", { class: "game-layout" },
       h("div", { class: "stack" },
@@ -389,7 +389,7 @@ export async function mount(root, { app }) {
         h("div", { class: "card" }, seedEl)))));
   buildTable();
   ro.observe(tableWrap);
-  redraw(); loadRecent(); renderSeed();
+  redraw(); loadRecent(); renderSeed(initial);
 
   // Recovery: a spin that was sent but whose answer never arrived is re-sent with the SAME key.
   const pending = store.sget("rl-pending", null);

@@ -1,4 +1,4 @@
-import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, activeRound, settle, resultTag, flash, errorToast, footnote, currentRules } from "./game-kit.js?v=2.8.0";
+import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, activeRound, settle, resultTag, flash, errorToast, footnote, currentRules } from "./game-kit.js?v=2.9.1";
 
 const rv = (v) => v === 14 ? "A" : v === 13 ? "K" : v === 12 ? "Q" : v === 11 ? "J" : String(v);
 const sv = (s) => ({ S: "♠", H: "♥", D: "♦", C: "♣" }[s] || s);
@@ -12,9 +12,11 @@ function card(c, big = false) {
 }
 const back = () => h("div", { class: "hl-card-back" }, h("div", { class: "hl-back-frame" }, h("b", {}, "ЛК"), h("span", {}, "LUZBET"), h("small", {}, "КАРТОЧНЫЙ ДЕПАРТАМЕНТ")));
 
-export async function mount(root, { app }) {
-  try { await app.refreshMe(); } catch { /* cached */ }
-  const rules = await currentRules("higher_lower", { minBet: 1, maxBet: 5000 });
+export async function mount(root, { app, initial }) {
+  const [rules] = await Promise.all([
+    currentRules("higher_lower", { minBet: 1, maxBet: 5000 }),
+    initial ? null : app.refreshMe().catch(() => null),
+  ]);
   let round = activeRound(app, "higher_lower");
   let busy = false;
 

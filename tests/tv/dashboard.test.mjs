@@ -15,14 +15,14 @@ test('invalid payload versions and missing time buckets rejected',()=>{const s=s
 test('office response never persists personal data; network/auth loss clears names',async()=>{
  const timers=[],events={},saved=new Map(),status={innerHTML:''};
  const holder={hidden:false,innerHTML:'',querySelector:s=>s==='.db-status'?status:{style:{}},querySelectorAll:()=>[]};
- let callback,mode='office';
+ let callback,mode='office',fetches=0;
  global.document={getElementById:()=>holder,visibilityState:'visible',body:{classList:{contains:()=>false}},addEventListener:(k,v)=>events[k]=v};
  global.window={addEventListener:(k,v)=>events[k]=v};global.location={origin:'http://localhost:4173'};
  global.localStorage={getItem:k=>saved.get(k)||null,setItem:(k,v)=>saved.set(k,v)};
  const oldInterval=global.setInterval,oldFetch=global.fetch;
  global.setInterval=(fn,ms)=>{timers.push({fn,ms});return timers.length};
  const s=sample();s.personal_data=true;s.participants={today:[{name:'СЕКРЕТНЫЙ УЧАСТНИК',avatar:null,rounds:2,wagered:100,paid:50,player_net:-50}],all_time:[]};
- global.fetch=async()=>{if(mode==='offline')throw Error('offline');return {ok:true,status:200,json:async()=>structuredClone(s)}};
+ global.fetch=async()=>{fetches++;if(mode==='offline')throw Error('offline');return {ok:true,status:200,json:async()=>structuredClone(s)}};
  const authModule=`export const deviceToken=()=>null,forgetDevice=()=>{};export const officeRequested=true,SUPABASE_URL='https://test.supabase.co',SUPABASE_KEY='public';export const tvAuth=globalThis.__tvTestAuth;`;
  global.__tvTestAuth={auth:{getSession:async()=>({data:{session:{access_token:'test-only',expires_at:Date.now()/1000+3600}}}),onAuthStateChange:fn=>{callback=fn}}};
  try{
@@ -32,6 +32,12 @@ test('office response never persists personal data; network/auth loss clears nam
   const d=await import(dataURL(source));await new Promise(resolve=>setImmediate(resolve));
   assert.equal(timers.length,2);d.nextDashboardScreen();d.nextDashboardScreen();assert.match(holder.innerHTML,/СЕКРЕТНЫЙ УЧАСТНИК/);
   assert.ok([...saved.values()].every(x=>!x.includes('СЕКРЕТНЫЙ')));assert.ok([...saved.values()].every(x=>JSON.parse(x).participants===null));
+  d.hideDashboard();
+  const before=fetches;
+  timers.find(t=>t.ms===60000).fn();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(fetches,before,'no background refresh while the dashboard is covered');
+  d.showDashboard();
   mode='offline';await d.dashboardRefresh();assert.ok(!holder.innerHTML.includes('СЕКРЕТНЫЙ'));assert.match(status.innerHTML,/устарели/);
   callback('SIGNED_OUT',null);assert.ok(!holder.innerHTML.includes('СЕКРЕТНЫЙ'));
   assert.equal(timers.length,2);

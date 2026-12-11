@@ -1,8 +1,8 @@
 // Новогоднее оформление «Советский Новый год»: гирлянда, ёлочные игрушки, снег, открытка в лобби.
 // Включается само с 1 декабря по 14 января. Чисто декоративное: pointer-events:none, игры и вёрстку не трогает.
 // Принудительно: ?ny=1 / ?ny=0 в адресе (запоминается). Снег отключается кнопкой ❄ в шапке.
-import { h } from "./ui.js?v=2.8.0";
-import { rpc } from "./api.js?v=2.8.0";
+import { h } from "./ui.js?v=2.9.1";
+import { rpc } from "./api.js?v=2.9.1";
 
 const KEY = "lb-ny", SNOW_KEY = "lb-ny-snow";
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -37,13 +37,14 @@ const BULBS = ["#d8343f", "#f2c14e", "#3fae6b", "#4f8fe0", "#e07a2f", "#c45bd0"]
 export function decorateShell(header) {
   if (!nyActive()) { document.body.classList.remove("ny"); stopSnow(); return; }
   document.body.classList.add("ny");
-  const g = h("div", { class: "ny-garland", "aria-hidden": "true" });
+  const g = h("div", { class: "ny-garland", "aria-label": "Гирлянда" });
   const n = innerWidth < 700 ? 14 : 30;
   const svg = `<svg viewBox="0 0 1000 30" preserveAspectRatio="none"><path d="${wirePath(n)}" fill="none" stroke="#2c3b2a" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
   g.innerHTML = svg;
   for (let i = 0; i < n; i++) {
     const x = (i + 0.5) / n, y = sag(x * n % 1);
-    const b = document.createElement("span");
+    const b = document.createElement("button");
+    b.type = "button"; b.setAttribute("aria-label", "Лампочка " + (i + 1));
     b.className = "ny-bulb";
     b.style.left = x * 100 + "%";
     b.style.top = 1 + y * 8 + "px";
@@ -86,7 +87,8 @@ function startSnow() {
   document.body.appendChild(canvas);
   const ctx = canvas.getContext("2d");
   const fit = () => {
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    // Cap the full-screen snow canvas at roughly 2 MP on HiDPI screens.
+    const dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(2100000 / Math.max(1, innerWidth * innerHeight)));
     canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const want = innerWidth < 700 ? 28 : 55;
@@ -174,7 +176,7 @@ export function showOrderOnce(modal) {
 
 // ---------- Мандарины: 12 штук по разделам. Учёт — на сервере (rpc_ny_mandarin), здесь только кэш ----------
 const MAND_KEY = "lb-ny-mandarins", MAND_WON_KEY = "lb-ny-mandarin-won";
-const MAND_ROUTES = ["lobby", "line", "rating", "history", "fairness", "office", "profile", "roulette", "blackjack", "slots", "crash", "dice"];
+const MAND_ROUTES = ["lobby", "mines", "rating", "history", "fairness", "office", "profile", "roulette", "blackjack", "slots", "crash", "dice"];
 const RANKS = [[1, "Стажёр по цитрусовым"], [3, "Младший инспектор мандаринов"], [6, "Старший кладовщик праздника"], [9, "Заведующий цитрусовым складом"], [12, "Главный мандариновый аудитор конторы"]];
 const FOUND_LINES = [
   "Мандарин изъят и оприходован.", "Склад благодарит за бдительность.", "Найден мандарин. Кожура сдаётся отдельно.",
@@ -235,7 +237,7 @@ export function placeMandarin(view, main, toast, app) {
 
 // ---------- Праздничные эффекты: хлопушка на выигрыш, снежок на проигрыш (только картинка) ----------
 const CONFETTI = ["#d8343f", "#f2c14e", "#3fae6b", "#4f8fe0", "#f08a1c", "#eef4ff"];
-function burst(x, y, count = 36) {
+export function burst(x, y, count = 36) {
   if (reduced()) return;
   const layer = h("div", { class: "ny-fx", "aria-hidden": "true" });
   for (let i = 0; i < count; i++) {

@@ -1,6 +1,6 @@
-import { h, clear, fmt, toast, sfx, meme, head, send, key, settle, resultTag, flash, errorToast, footnote, currentRules, autoBet } from "./game-kit.js?v=2.8.0";
-import { store, reducedMotion, signed } from "../ui.js?v=2.8.0";
-import { HORSES } from "../memes-office.js?v=2.8.0";
+import { h, clear, fmt, toast, sfx, meme, head, send, key, settle, resultTag, flash, errorToast, footnote, currentRules, autoBet } from "./game-kit.js?v=2.9.1";
+import { store, reducedMotion, signed } from "../ui.js?v=2.9.1";
+import { HORSES } from "../memes-office.js?v=2.9.1";
 
 const FALLBACK_W = [300, 200, 150, 120, 90, 70, 45, 25];
 
@@ -72,6 +72,7 @@ export async function mount(root, { app }) {
     lanes.classList.add("racing");
     await new Promise((resolve) => {
       const t0 = performance.now();
+      const width = runners[0].parentElement.clientWidth;
       let lastTick = t0;
       function frame(now) {
         const tt = Math.min(1, (now - t0) / DURATION);
@@ -101,7 +102,7 @@ export async function mount(root, { app }) {
             const cls = q && QUIRK_CLASS[q];
             if (cls && r.classList.contains(cls)) r.classList.remove(cls);
           }
-          r.style.left = Math.max(-18, x) + "%";
+          r.style.transform = "translate3d(" + Math.max(-18, x) * width / 100 + "px,0,0)";
         });
         if (now - lastTick > 460) { sfx.tick(); lastTick = now; }
         if (tt < 1) requestAnimationFrame(frame); else resolve();
@@ -109,7 +110,7 @@ export async function mount(root, { app }) {
       requestAnimationFrame(frame);
     });
     lanes.classList.remove("racing");
-    runners.forEach((r, i) => { r.classList.remove("spooked", "grazing", "turbo"); r.style.left = (88 - place.get(i) * 5) + "%"; });
+    runners.forEach((r, i) => { r.classList.remove("spooked", "grazing", "turbo"); r.style.transform = ""; r.style.left = (88 - place.get(i) * 5) + "%"; });
     runners[order[0]].classList.add("win");
   }
 

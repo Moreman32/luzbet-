@@ -4,8 +4,8 @@ export function sudoNext(buffer, key, typing = false) {
   return (String(buffer) + String(key).toLowerCase()).slice(-4);
 }
 export const missingRoute = (route, routes) => !Object.hasOwn(routes, route);
-export function eggRank(found) {
-  if (found >= 26) return "Главный археолог конторы";
+export function eggRank(found, total = 26) {
+  if (found >= total) return "Главный археолог конторы";
   if (found >= 18) return "Хранитель запасников";
   if (found >= 10) return "Старший смотритель архива";
   if (found >= 5) return "Младший раскопщик";

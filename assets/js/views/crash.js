@@ -1,13 +1,15 @@
-import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, activeRound, settle, resultTag, flash, errorToast, footnote, currentRules, autoBet } from "./game-kit.js?v=2.8.0";
-import { rpc, sb } from "../api.js?v=2.8.0";
-import { store, reducedMotion } from "../ui.js?v=2.8.0";
+import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, activeRound, settle, resultTag, flash, errorToast, footnote, currentRules, autoBet } from "./game-kit.js?v=2.9.1";
+import { rpc, sb } from "../api.js?v=2.9.1";
+import { store, reducedMotion } from "../ui.js?v=2.9.1";
 
 const K = 0.00006;                                  // same curve as the server: floor(100·e^(K·ms))/100
 const multAt = (ms) => Math.floor(100 * Math.exp(K * Math.max(0, ms))) / 100;
 
-export async function mount(root, { app }) {
-  try { await app.refreshMe(); } catch { /* cached */ }
-  const rules = await currentRules("crash", { minBet: 1, maxBet: 5000 });
+export async function mount(root, { app, initial }) {
+  const [rules] = await Promise.all([
+    currentRules("crash", { minBet: 1, maxBet: 5000 }),
+    initial ? null : app.refreshMe().catch(() => null),
+  ]);
   let round = activeRound(app, "crash");
   let offset = 0, raf = 0, poll = 0, busy = false, alive = true;
   let autoOn = store.get("crash-auto-on", false), autoVal = store.get("crash-auto", 2);
@@ -45,12 +47,15 @@ export async function mount(root, { app }) {
   }
 
   const serverMs = () => Date.now() + offset - Date.parse(round.state.startedAt);
-  function loop() {
+  let lastFrame = -Infinity;
+  function loop(now) {
     if (!alive || !round) return;
     if (round.status === "active") {
+      if (now - lastFrame < (reducedMotion() ? 90 : 15)) { raf = requestAnimationFrame(loop); return; }
+      lastFrame = now;
       const ms = serverMs();
       big.textContent = "×" + multAt(ms).toFixed(2);
-      big.className = "cr-mult num running";
+      if (big.className !== "cr-mult num running") big.className = "cr-mult num running";
       drawCurve(ms, "RUNNING");
       const cb = panel.querySelector(".cr-cash");
       if (cb) cb.firstChild && (cb.querySelector(".v").textContent = fmt(Math.floor(round.bet * multAt(ms))) + " ЛК");
@@ -101,13 +106,17 @@ export async function mount(root, { app }) {
 
   function startPolling() {
     clearInterval(poll);
+    let pending = false;
     poll = setInterval(async () => {
-      if (!round || round.status !== "active" || busy) return;
+      if (pending || !alive || !round || round.status !== "active" || busy) return;
+      pending = true;
+      const id = round.id;
       try {
         const r = await rpc("rpc_crash_status", { p_round_id: round.id });
+        if (!alive || busy || round?.id !== id || round.status !== "active") return;
         offset = Date.parse(r.serverNow) - Date.now();
         if (r.round.status !== "active") { round = r.round; finished(); }
-      } catch { /* next tick */ }
+      } catch { /* next tick */ } finally { pending = false; }
     }, 450);
   }
 

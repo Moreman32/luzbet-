@@ -1,10 +1,10 @@
-import { rpc, admin } from "../api.js?v=2.8.0";
-import { h, clear, fmt, signed, dt, toast, modal, drawer, actionButton, newKey } from "../ui.js?v=2.8.0";
-import { mfaCard } from "./mfa.js?v=2.8.0";
-import { roundSummary } from "./history.js?v=2.8.0";
+import { rpc, admin } from "../api.js?v=2.9.1";
+import { h, clear, fmt, signed, dt, toast, modal, drawer, actionButton, newKey } from "../ui.js?v=2.9.1";
+import { mfaCard } from "./mfa.js?v=2.9.1";
+import { roundSummary } from "./history.js?v=2.9.1";
 
-import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.8.0";
-import { renderShopAdmin } from "./shop-admin.js?v=2.8.0";
+import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.9.1";
+import { renderShopAdmin } from "./shop-admin.js?v=2.9.1";
 
 const ROLE = { player: "Игрок", moderator: "Модератор", admin: "Админ", owner: "Владелец" };
 const TX = { opening: "Стартовый баланс", bet: "Ставка", payout: "Выплата", refund: "Возврат", bonus: "Бонус", cashback: "Кэшбэк", jackpot: "Джекпот", achievement: "Достижение", admin_adjustment: "Корректировка", shop: "Покупка в магазине" };
@@ -26,7 +26,7 @@ export async function mount(root, { app }) {
   let tab = "overview";
   const body = h("div", { class: "stack" });
   const tabs = h("div", { class: "seg" });
-  const TABS = [["overview", "Обзор"], ["players", "Игроки"], ["line", "Линия"], ["audit", "Аудит"], ["shop", "Магазин"], ["security", "Безопасность"]];
+  const TABS = [["overview", "Обзор"], ["players", "Игроки"], ["line", "Линия"], ["audit", "Аудит"], ["shop", "Магазин"], ["security", "Безопасность"], ["performance","Скорость"]];
   const drawTabs = () => clear(tabs, TABS.map(([k, l]) => h("button", { class: k === tab ? "on" : "", type: "button", onclick: () => { tab = k; drawTabs(); show(); } }, l)));
   drawTabs();
   wrap.append(h("div", { class: "game-head" }, h("div", {}, h("div", { class: "eyebrow" }, "Internal · " + ROLE[app.me.role]), h("h1", {}, "Бэк-офис")),
@@ -36,6 +36,11 @@ export async function mount(root, { app }) {
   async function show() {
     clear(body, h("p", { class: "muted" }, "Загрузка…"));
     try {
+      if (tab === "performance") {
+        const { renderPerformance } = await import("./performance.js?v=2.9.1");
+        if (tab === "performance") renderPerformance(body);
+        return;
+      }
       if (tab === "overview") await overview();
       if (tab === "players") await players();
       if (tab === "line") await lineAdmin();
@@ -90,6 +95,7 @@ export async function mount(root, { app }) {
 
   async function overview() {
     const o = await rpc("rpc_admin_overview");
+    if (tab !== "overview") return;
     const k = (l, v, cls) => h("div", { class: "kpi card tight" }, h("span", { class: "muted" }, l), h("span", { class: ["v", cls] }, v));
     clear(body, h("div", { class: "kpis" }, k("Игроков", fmt(o.players)), k("Активны 7 дней", fmt(o.activePlayers7d)), k("ЛК на руках", fmt(o.totalBalance)),
       k("Раундов за 24ч", fmt(o.rounds24h)), k("Результат казино", signed(o.casinoNet), o.casinoNet >= 0 ? "win" : "loss"), k("Событий безопасности 24ч", fmt(o.securityEvents24h))),

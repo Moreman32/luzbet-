@@ -1,19 +1,19 @@
-import { rpc, logout, sb } from "../api.js?v=2.8.0";
-import { h, clear, fmt, toast, actionButton } from "../ui.js?v=2.8.0";
-import { soundSettings, sfx } from "../sound.js?v=2.8.0";
-import { passwordChangeDialog } from "../app.js?v=2.8.0";
-import { mfaCard, mfaStatus } from "./mfa.js?v=2.8.0";
-import { sessionAwards } from "../memes.js?v=2.8.0";
-import { achievementsCard } from "../achievements.js?v=2.8.0";
-import { eggsCard } from "../eggs.js?v=2.8.0";
-import { nyActive, mandarins, mandarinRank, mandarinPrize } from "../newyear.js?v=2.8.0";
+import { rpc, logout } from "../api.js?v=2.9.1";
+import { h, clear, fmt, toast, actionButton } from "../ui.js?v=2.9.1";
+import { soundSettings, sfx } from "../sound.js?v=2.9.1";
+import { passwordChangeDialog } from "../app.js?v=2.9.1";
+import { mfaCard, mfaStatus } from "./mfa.js?v=2.9.1";
+import { sessionAwards } from "../memes.js?v=2.9.1";
+import { achievementsCard } from "../achievements.js?v=2.9.1";
+import { eggsCard } from "../eggs.js?v=2.9.1";
+import { nyActive, mandarins, mandarinRank, mandarinPrize } from "../newyear.js?v=2.9.1";
 
-import { profileCosmetics } from "../cosmetics.js?v=2.8.0";
+import { profileCosmetics } from "../cosmetics.js?v=2.9.1";
 
 const ROLE = { player: "Игрок", moderator: "Модератор", admin: "Администратор", owner: "Владелец" };
 
-export async function mount(root, { app }) {
-  await app.refreshMe();
+export async function mount(root, { app, initial }) {
+  const [,st] = await Promise.all([initial ? null : app.refreshMe(),mfaStatus().catch(() => null)]);
   const me = app.me;
   const nameIn = h("input", { class: "input", value: me.displayName, maxlength: 32 });
   const snd = soundSettings.get();
@@ -24,7 +24,7 @@ export async function mount(root, { app }) {
   vol.addEventListener("change", () => { soundSettings.setVolume(Number(vol.value)); sfx.win(); });
 
   const mfaBox = h("div");
-  const st = await mfaStatus().catch(() => null);
+
   if (st && st.verified.length) {
     mfaBox.appendChild(h("div", { class: "card stack" }, h("div", { class: "eyebrow" }, "Двухфакторная защита"),
       h("p", {}, h("span", { class: "badge ok" }, "Включена"), " ", h("span", { class: "muted" }, st.current === "aal2" ? "Текущая сессия подтверждена." : "Текущая сессия ещё не подтверждена кодом."))));
@@ -87,31 +87,15 @@ function yearCertificate(me) {
     h("p", { class: "ng1-intro" }, "Выдана сотруднику ", h("b", {}, me.displayName || me.username), " в том, что он(а) действительно провёл(а) 2026 год в конторе «ЛузБет» со следующими показателями:"),
     body);
   (async () => {
-    const rows = [];
-    for (let from = 0; from < 20000; from += 1000) {
-      const { data, error } = await sb.from("casino_rounds").select("game_slug,bet_total,payout,created_at").eq("status", "finished")
-        .gte("created_at", "2026-01-01").lt("created_at", "2027-01-01").order("created_at").range(from, from + 999);
-      if (error) { clear(body, h("p", { class: "muted" }, "Архив временно недоступен. Бухгалтерия ушла резать оливье.")); return; }
-      rows.push(...data);
-      if (data.length < 1000) break;
-    }
-    const bet = rows.reduce((s, r) => s + Number(r.bet_total), 0), pay = rows.reduce((s, r) => s + Number(r.payout), 0), net = pay - bet;
-    const byGame = {}, byDay = {};
-    let best = null, worst = null;
-    for (const r of rows) {
-      byGame[r.game_slug] = (byGame[r.game_slug] || 0) + 1;
-      const d = r.created_at.slice(0, 10); byDay[d] = (byDay[d] || 0) + 1;
-      const n = Number(r.payout) - Number(r.bet_total);
-      if (!best || n > best.n) best = { n, g: r.game_slug };
-      if (!worst || n < worst.n) worst = { n, g: r.game_slug };
-    }
-    const fav = Object.entries(byGame).sort((a, b) => b[1] - a[1])[0];
-    const day = Object.entries(byDay).sort((a, b) => b[1] - a[1])[0];
+    const report = await rpc("rpc_year_certificate").catch(() => null);
+    if (!report) { clear(body, h("p", { class: "muted" }, "Архив временно недоступен. Бухгалтерия ушла резать оливье.")); return; }
+    const {rounds,bet,pay,best,worst,fav,day} = report;
+    const net = pay - bet;
     const mc = mandarins().length, rank = mandarinRank(mc);
     const line = (k, v, cls = "") => h("div", { class: "ng1-row" }, h("span", {}, k), h("i", {}), h("b", { class: "num " + cls }, v));
     clear(body,
       h("div", { class: "ng1-rows" },
-        line("Сыграно раундов", fmt(rows.length)),
+        line("Сыграно раундов", fmt(rounds)),
         line("Поставлено", fmt(bet) + " ЛК"),
         line("Вернулось", fmt(pay) + " ЛК"),
         line("Итог года", (net > 0 ? "+" : net < 0 ? "−" : "") + fmt(Math.abs(net)) + " ЛК", net > 0 ? "win" : net < 0 ? "loss" : ""),
@@ -123,7 +107,7 @@ function yearCertificate(me) {
         mandarinPrize() ? line("Мандариновая премия", "+" + fmt(mandarinPrize().prize) + " ЛК · " + mandarinPrize().place + "-е место", "win") : null),
       h("div", { class: "ng1-verdict" },
         h("small", {}, "Решение комиссии"),
-        h("b", {}, verdictTitle(rows.length, net) + (fav ? ". " + FAV[fav[0]] + "." : ""))),
+        h("b", {}, verdictTitle(rounds, net) + (fav ? ". " + FAV[fav[0]] + "." : ""))),
       h("div", { class: "ng1-foot" },
         h("span", {}, "Справка выдана для предъявления по месту требования: родственникам за праздничным столом."),
         h("div", { class: "ny-stamp ng1-stamp", "aria-hidden": "true" }, h("span", {}, "УТВЕРЖДАЮ"), h("small", {}, "Д. МОРОЗ"))));

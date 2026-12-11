@@ -17,6 +17,7 @@ test('480-second analytical pause returns to news and back without adding timers
  global.__tvEngineTest={show:()=>shows++,hide:()=>hides++};
  try{
   let source=await readFile(new URL('../../tv/engine.js',import.meta.url),'utf8');
+  source=source.replace(/import \{ showInventory \} from [^;]+;/,'const showInventory=()=>{};');
   source=source.replace(/import \{ loadShopAvatars, paintPortrait \} from [^;]+;/,'const loadShopAvatars=async()=>{},paintPortrait=()=>{};');
   source=source.replace(/import \{\s*startBroadcast\s*\} from [^;]+;/,'').replace(/import \{\s*setDashboardBroadcastPosition\s*\} from [^;]+;/,'').replace(/import \{\s*ensureOfficeConnection,\s*deviceToken\s*\} from [^;]+;/,'');
   // Версии в ?v= меняются при каждом релизе — подменяем импорты без привязки к номеру.
