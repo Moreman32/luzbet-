@@ -17,12 +17,28 @@ declare
  lane int:=move/3; mode int:=move%3; event_id int; loot int; chance int; keep int; hit boolean;
  value bigint:=(s->>'units')::bigint; ceiling bigint:=(s->>'ceiling')::bigint;
  damage int; egg int:=-1; bonus int:=(s->>'bonus')::int; armor int:=(s->>'armor')::int;
- result text; price int; idx int; partner int; note jsonb;
+ who int; deal int; result text; price int; idx int; partner int; note jsonb;
 begin
  if move is null or move<0 or move>39 or s->>'phase'<>'PLAYING' then return null; end if;
  if move=9 then
    if t=0 or fight then return null; end if;
    return s||'{"phase":"CASHED"}';
+ elsif move in (15,16) then
+   if t not in (1,3,6) or (s->>'met')::int=t then return null; end if;
+   who:=(m[32]%6+(array_position(array[1,3,6],t)-1)*(case when m[33]%2=1 then 1 else 5 end))%6;
+   deal:=who*2+move-15;
+   price:=(array[15,35,20,30,25,15,10,25,30,20,20,40])[deal+1];
+   if coins<price or (deal in (2,6) and hp>=5) or (deal in (3,8) and shield>=3)
+     or (deal in (0,4,9) and bonus>=30) or (deal in (5,10) and armor>=45)
+     or (deal in (1,7,11) and boss<=1) then return null; end if;
+   coins:=coins-price;
+   hp:=least(5,hp+(array[0,0,2,0,0,0,1,0,0,0,0,0])[deal+1]);
+   shield:=least(3,shield+case when deal in (3,8) then 1 else 0 end);
+   bonus:=bonus+(array[12,0,0,0,18,0,0,0,0,15,0,0])[deal+1];
+   armor:=armor+case deal when 5 then 25 when 10 then 30 else 0 end;
+   boss:=greatest(1,boss-case deal when 1 then 16 when 7 then 12 when 11 then 20 else 0 end);
+   s:=s||jsonb_build_object('met',t);
+   note:=jsonb_build_object('deal',deal);
  elsif move=14 then
    if t<>4 or (s->>'safe')::bigint<>0 or value<20000 then return null; end if;
    s:=s||jsonb_build_object('safe',value/20000);
@@ -135,7 +151,7 @@ begin
      end if;
      route:=array_append(route,pool[1+n%cardinality(pool)]);
    end loop;
-   s:=jsonb_build_object('route',route,'zone',p_zone,'map',m,'turn',0,'phase','PLAYING','hp',3,'coins',50,
+   s:=jsonb_build_object('route',route,'met',0,'zone',p_zone,'map',m,'turn',0,'phase','PLAYING','hp',3,'coins',50,
      'boss',100,'armor',0,'bonus',0,'shield',0,'bag','[]'::jsonb,'log','[]'::jsonb,'bought',false,
      'safe',0,'units',p_bet*9700,'ceiling',p_bet*10000*(array[5,20,100,500,1000])[p_zone+1]);
    update public.casino_rounds set state=s where id=r.id returning * into r;

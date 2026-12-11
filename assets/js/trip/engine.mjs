@@ -18,6 +18,26 @@ export function odds(s,move){
   const win=Math.min(s.ceiling,Math.floor(s.units*(10000-(100-chance)*keep)/(100*chance)));
   return {chance,keep,win,lose:Math.floor(s.units*keep/100),id,mode};
 }
+// Optional roadside encounters draw from unused map values, never from hidden rolls.
+export function visitor(s){
+  const i=[1,3,6].indexOf(s.turn);
+  if(i<0||s.met===s.turn||s.phase!=='PLAYING')return -1;
+  return (s.map[31]%6+i*(s.map[32]%2?1:5))%6;
+}
+export const deals=[
+  [15,'+12 п.п. к шансу',0,0,12,0,0],[35,'−16 терпения боссу',0,0,0,0,16],
+  [20,'+2 сердца',2,0,0,0,0],[30,'+1 щит',0,1,0,0,0],
+  [25,'+18 п.п. к шансу',0,0,18,0,0],[15,'+25 п.п. к остатку',0,0,0,25,0],
+  [10,'+1 сердце',1,0,0,0,0],[25,'−12 терпения боссу',0,0,0,0,12],
+  [30,'+1 щит',0,1,0,0,0],[20,'+15 п.п. к шансу',0,0,15,0,0],
+  [20,'+30 п.п. к остатку',0,0,0,30,0],[40,'−20 терпения боссу',0,0,0,0,20]
+];
+export function bargain(s,index){
+  const [cost,,hp,shield,bonus,armor,boss]=deals[index];
+  if(s.coins<cost)return 'Мало монет';
+  if(hp&&s.hp>=5||shield&&s.shield>=3||bonus&&s.bonus>=30||armor&&s.armor>=45||boss&&s.boss<=1)return 'Уже максимум';
+  return '';
+}
 export function start(zone,bet,map){
   const route=[];
   for(let i=0;i<16;i++){
@@ -26,7 +46,7 @@ export function start(zone,bet,map){
     if(!choices.length)choices=pool(zone*20+(i%2)*10,10);
     route.push(choices[map[i]%choices.length]);
   }
-  return {route,safe:0,zone,map,turn:0,phase:'PLAYING',hp:3,shield:0,coins:50,armor:0,bonus:0,
+  return {route,met:0,safe:0,zone,map,turn:0,phase:'PLAYING',hp:3,shield:0,coins:50,armor:0,bonus:0,
     boss:100,bag:[],bought:false,units:bet*9700,ceiling:bet*10000*caps[zone]};
 }
 export function use(s,kind,p){
@@ -38,8 +58,20 @@ export function use(s,kind,p){
   s.bonus+=bonus;s.armor+=armor;s.boss=Math.max(1,s.boss-boss);
   return [hp&&'+'+hp+' ♥',shield&&'+'+shield+' щит',coins&&'+'+coins+' монет',bonus&&'+'+bonus+' п.п. к шансу',armor&&'+'+armor+' п.п. к остатку',boss&&'−'+boss+' боссу'].filter(Boolean).join(' · ');
 }
+export function findLoot(s,m){
+  const mode=m%3;
+  const lane=Math.floor(m/3),n=s.map[s.turn*2+1];
+  return lane&&n>=1800&&n<4000&&s.bag.length?(s.bag[0]+20)%60:(s.map[17+s.turn]+lane*13+mode*7)%60;
+}
 export function advance(s,m,roll){
   if(!Number.isInteger(m)||m<0||s.phase!=='PLAYING')throw Error('move');
+  if(m===15||m===16){
+    const who=visitor(s),index=who*2+m-15;
+    if(who<0||bargain(s,index))throw Error('visitor');
+    const [cost,,hp,shield,bonus,armor,boss]=deals[index];
+    s.coins-=cost;s.hp=Math.min(5,s.hp+hp);s.shield=Math.min(3,s.shield+shield);
+    s.bonus+=bonus;s.armor+=armor;s.boss=Math.max(1,s.boss-boss);s.met=s.turn;return;
+  }
   if(m===14&&s.turn===4&&!s.safe&&s.units>=20000){
     s.safe=Math.floor(s.units/20000);s.units-=s.safe*10000;s.ceiling-=s.safe*10000;return;
   }
@@ -62,8 +94,7 @@ export function advance(s,m,roll){
     s.coins+=10+10*mode;
     if(s.turn>=8)s.boss=Math.max(0,s.boss-[25,35,50][mode]);
     else {
-      const lane=Math.floor(m/3),n=s.map[s.turn*2+1];
-      const loot=lane&&n>=1800&&n<4000&&s.bag.length?(s.bag[0]+20)%60:(s.map[17+s.turn]+lane*13+mode*7)%60;
+      const loot=findLoot(s,m);
       if(s.bag.length<4&&!s.bag.includes(loot))s.bag.push(loot);else s.coins+=15;
       if([0,4].includes(id%5))s.hp=Math.min(5,s.hp+1);
       if(id%5===1)s.coins+=30;

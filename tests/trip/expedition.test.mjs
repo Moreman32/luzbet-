@@ -25,7 +25,7 @@ test('Expedition: wallet, replay, recovery, stale and foreign moves, achievement
    assert.equal((await value(db,"select public.rpc_rotate_seed(null)")).ok,false);
    while(r.status==='active'){
     const s=r.state;
-    const m=s.turn===4&&s.units>=20000&&!s.safe?14:i===0&&s.turn?9:s.bag.length>=2?10:s.turn>=8?0:(i+s.turn)%6;
+    const m=i===1&&s.turn===1&&s.met!==1?15:s.turn===4&&s.units>=20000&&!s.safe?14:i===0&&s.turn?9:s.bag.length>=2?10:s.turn>=8?0:(i+s.turn)%6;
     const key=randomUUID();
     let next=await step(r,m,key);
     assert.ok(next.ok,JSON.stringify(next));
@@ -44,6 +44,16 @@ test('Expedition: wallet, replay, recovery, stale and foreign moves, achievement
    assert.equal((await value(db,'select public.rpc_trip_book()')).book.runs,i+1);
   }
   const rewards=await check(db);
+  for(let id=0;id<6;id++)for(const turn of [1,3,6])for(const move of [15,16]){
+   const s={...start(2,100,Array(36).fill(id)),turn,log:[],coins:50};
+   const js=structuredClone(s);
+   advance(js,move);
+   const sql=await value(db,'select private.trip_next($1,$2,null)',[s,move]);
+   for(const k of Object.keys(s).filter(k=>k!=='log'))assert.deepEqual(sql[k],js[k],k);
+   assert.equal(await value(db,'select private.trip_next($1,$2,null)',[sql,move]),null);
+   assert.equal(await value(db,'select private.trip_next($1,$2,null)',[{...s,coins:0},move]),null);
+   assert.equal(await value(db,'select private.trip_next($1,$2,null)',[{...s,turn:5},move]),null);
+  }
   assert.equal(rewards.list.filter(x=>x.id.startsWith('trip_')).length,46);
   assert.ok(rewards.new.some(x=>x.id==='trip_runs_1'));
   assert.equal((await check(db)).new.length,0);
@@ -98,4 +108,13 @@ test('Hotel reserve survives defeat, jackpot stops play, a boss prevents cash-ou
  assert.throws(()=>advance(b,3,100));
  advance(b,2,0);advance(b,2,0);
  assert.equal(b.phase,'WON');
+});
+test('Every encounter has its own outcome pair and every item has an icon',async()=>{
+ const {endings,symbols,encounters,stunts}=await import('../../assets/js/trip/stories.mjs');
+ assert.equal(endings.length,125);
+ assert.ok(endings.every(row=>row.length===3&&row.every(Boolean)));
+ assert.equal(new Set(endings.flatMap(x=>x.slice(1))).size,250);
+ assert.equal(new Set(stunts).size,125);
+ assert.equal(symbols.length,60);
+ assert.equal(encounters.length,6);
 });
