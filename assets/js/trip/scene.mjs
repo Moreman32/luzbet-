@@ -90,7 +90,7 @@ export function render(canvas,z,turn,progress=1,lane=0,stop='',variant=0,intro=f
  }
  const sign=295+(1-progress)*102;
  rect(sign,86,4,34,dark);rect(sign-15,84,38,16,dark);rect(sign-14,85,36,13,gold);
- ctx.fillStyle=dark;ctx.font='bold 10px monospace';ctx.fillText('0'+Math.min(turn+1,9)+' >',sign-9,96);
+ ctx.fillStyle=dark;ctx.font='bold 10px monospace';ctx.fillText(stop==='boss'?'БОСС':'0'+Math.min(turn+1,9)+' >',sign-9,96);
  const step=progress*8*Math.PI,bob=walk?Math.abs(Math.sin(step))*3:0;
  function person(x,y,suit,pose,chief){
    const b=(dx,dy,a,d,c)=>rect(x+dx,y+dy,a,d,c);
@@ -127,6 +127,44 @@ export function render(canvas,z,turn,progress=1,lane=0,stop='',variant=0,intro=f
  }
  person((intro?164:52+Math.min(8,Math.max(0,dist))*16)+Math.sin(progress*Math.PI)*3,125+(lane?4:-4)*Math.sin(progress*Math.PI), '#227893',step,false);
  if(stop==='boss'){ctx.save();ctx.translate(260,126);ctx.scale(-1.45,1.45);person(0,0,['#278687','#bd7939','#784262','#9d3e50','#c1ccdb'][z],0,true);ctx.restore()}
+ // The roadside stop is part of the landscape until the player uses it.
+ if(typeof stop==='number'||stop==='safe'||stop==='cache'){
+  const x=235,b=(dx,y,w,h,c)=>rect(x+dx,y,w,h,c);
+  b(-20,125,40,3,ink+'88');
+  if([2,3,4].includes(stop)){
+    ctx.save();ctx.translate(x,125);ctx.scale(-1,1);
+    person(0,0,['#37507d',cream,'#713c95'][stop-2],0,false);ctx.restore();
+    if(stop===2){
+      b(-22,102,17,11,dark);b(-17,99,7,3,cream);b(-24,104,4,7,ink);b(-23,104,2,6,'#80e5ff');b(-10,104,3,3,red);
+    }else if(stop===3){
+      b(-9,82,18,10,cream);for(let dx of [-7,0,7])dot(x+dx,82,5,cream);
+      b(-9,89,18,2,red);b(-23,105,22,2,cream);b(-20,102,16,3,gold);
+    }else{
+      b(-14,89,28,3,dark);b(-9,74,18,16,dark);b(-9,84,18,4,'#bd65ea');b(-8,74,16,2,'#9470af');
+      b(-22,96,10,2,gold);b(-18,92,2,10,cream);
+    }
+  }else if(stop===1){
+    dot(x,114,11,cream);dot(x+8,101,12,cream);
+    for(let i=0;i<8;i++)for(let dx of [0,16])b(dx-i/2,85+i,1+i,1,'#674343');
+    for(let dx of [3,13]){dot(x+dx,100,5,'#69423f');dot(x+dx,100,2,'#71caff');b(dx,99,1,2,dark);b(dx-8,121,6,4,cream)}
+    b(6,104,4,2,'#ed8888');dot(x-14,117,8,red);
+    for(let i=0;i<10;i++)b(-20+i,120-i,2,2,'#ffb1be');
+  }else if(stop===0||stop===5){
+    const c=stop===0?'#42c69a':cream;
+    for(let dx of [-6,4])b(dx,121,7,4,gold);
+    dot(x,111,12,c);dot(x-6,99,10,c);dot(x-9,97,4,cream);dot(x-10,97,2,dark);
+    b(-21,101,10,5,gold);b(-20,105,8,2,'#c45b29');
+    dot(x+6,111,8,stop===0?'#2874bf':'#c6cbe2');
+    if(stop===0){b(-7,87,10,5,red);b(12,114,5,11,red)}
+    else{b(-9,87,14,3,dark);b(3,89,3,11,dark);dot(x+3,99,5,'#344368');b(-3,104,8,2,dark)}
+  }else{
+    const safe=stop==='safe';
+    b(-17,99,34,26,dark);b(-15,101,30,22,safe?'#7b869e':'#ac5738');
+    b(-15,109,30,3,safe?ink:gold);b(-5,107,10,9,gold);b(-1,109,3,5,dark);
+    if(safe){b(9,102,3,6,cream);b(9,115,3,6,cream)}
+  }
+  b(-2,56,6,13,dark);b(-2,70,6,6,dark);b(0,57,3,10,gold);b(0,71,3,3,gold);
+ }
  if(stop==='shop'){
   rect(212,75,60,44,dark);rect(215,78,54,30,'#835956');
   for(let i=0;i<8;i++)rect(210+i*8,71,8,10,i%2?cream:red);
