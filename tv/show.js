@@ -421,7 +421,7 @@ function headlineFor(f) {
 const rand = (a, b) => a + Math.random() * (b - a);
 
 function step() {
-  if (!frame) return;
+  if (document.hidden || !frame) return;
   if (frame.show.hostbet) return hostbetStep();
   if (frame.show.quiz) return quizStep();
   const f = frame, s = f.show, now = serverNow(), tl = timeline(f, now), breaking = f.kind === "breaking";

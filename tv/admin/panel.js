@@ -40,13 +40,18 @@ async function start() {
     st = await api("status");
     render();
     clearInterval(timer);
+    let refreshing = false;
     timer = setInterval(async () => {
-      if (document.hidden || document.querySelector(".p-busy")) return;
+      if (refreshing || document.hidden || document.querySelector(".p-busy")) return;
+      refreshing = true;
+      const previous = st;
       try {
         const fresh = await api("status");
+        if (previous !== st || document.querySelector(".p-busy")) return;
         st = { ...fresh };
         renderLive();
       } catch {}
+      finally { refreshing = false; }
     }, 15000);
   } catch (e) {
     if (e.code === "mfa_required") clear(root, h("main", { class: "p-login" }, h("h1", {}, "Подтвердите вход"), await mfaCard(() => void start())));

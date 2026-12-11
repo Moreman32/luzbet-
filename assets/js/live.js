@@ -1,18 +1,36 @@
-import { avatarWithFrame, nameplate } from "./cosmetics.js?v=2.8.0";
+import { avatarWithFrame, nameplate } from "./cosmetics.js?v=2.8.1";
 // «Сейчас в эфире LuzBet TV» на сайте: викторина (ответить кнопкой) и челлендж часа.
-// Опрос rpc_tv_live: раз в 10 секунд, во время открытой викторины — раз в 3 секунды; во вкладке в фоне — реже.
-import { rpc } from "./api.js?v=2.8.0";
-import { h, fmt } from "./ui.js?v=2.8.0";
+// Опрос rpc_tv_live: раз в 10 секунд, во время открытой викторины — раз в 3 секунды; в фоне — пауза.
+import { rpc } from "./api.js?v=2.8.1";
+import { h, fmt } from "./ui.js?v=2.8.1";
 
 const LETTERS = ["A", "B", "C", "D"];
 let lastSig = "", app = null, toast = () => {}, data = null, skew = 0, timer = 0, clock = 0, box = null, sending = false, hiddenQuiz = null;
 const told = new Set();
 
+let session = 0, polling = false;
+function visibility() {
+  clearTimeout(timer);
+  if (!document.hidden) void poll();
+}
+export function stopLive() {
+  session++;
+  document.removeEventListener("visibilitychange", visibility);
+  clearTimeout(timer);
+  clearInterval(clock);
+  clock = 0;
+  polling = sending = false;
+  data = app = hiddenQuiz = null;
+  box?.remove();
+  box = null;
+  lastSig = "";
+  told.clear();
+}
 export function installLive(appRef, toastFn) {
+  stopLive();
   app = appRef;
   toast = toastFn;
-  if (timer) return;
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
+  document.addEventListener("visibilitychange", visibility);
   poll();
 }
 
@@ -20,16 +38,22 @@ const now = () => Date.now() + skew;
 function schedule(ms) { clearTimeout(timer); timer = setTimeout(poll, ms); }
 
 async function poll() {
-  if (!app?.me) return schedule(15000);
+  if (!app?.me || document.hidden || polling) return;
+  const current = session;
+  polling = true;
   try {
-    data = await rpc("rpc_tv_live");
+    const fresh = await rpc("rpc_tv_live");
+    if (current !== session) return;
+    data = fresh;
     skew = Date.parse(data.server_time) - Date.now();
     app.shopGifts(data.shop_gifts);
     notify();
     render();
   } catch { /* эфир — украшение, кассе не мешает */ }
+  if (current !== session) return;
+  polling = false;
   const fast = data?.quiz?.open || (data?.quiz && data.quiz.my_reward === null && data.quiz.my_choice !== null);
-  schedule(document.hidden ? 30000 : fast ? 3000 : 10000);
+  if (!document.hidden) schedule(fast ? 3000 : 10000);
 }
 
 // Награды: тост и обновление баланса один раз.
@@ -57,20 +81,25 @@ function notify() {
 async function answer(i) {
   const q = data?.quiz;
   if (!q || !q.open || q.my_choice !== null || sending) return;
+  const current = session;
   sending = true;
   q.my_choice = i;
   render();
   try {
     await rpc("rpc_quiz_answer", { p_quiz: q.id, p_choice: i });
+    if (current !== session) return;
     toast("Ответ принят. Итоги — на LuzBet TV и здесь после таймера.");
   } catch (e) {
+    if (current !== session) return;
     if (e.code === "already_answered") toast("Вы уже ответили на этот вопрос.");
     else if (e.code === "quiz_closed") { toast("Время вышло — ответ не принят."); q.my_choice = null; }
     else { toast(e.message, "error"); q.my_choice = null; }
   } finally {
-    sending = false;
-    render();
-    schedule(1500);
+    if (current === session) {
+      sending = false;
+      render();
+      if (!document.hidden) schedule(1500);
+    }
   }
 }
 
@@ -133,7 +162,7 @@ function render() {
 }
 function tick() {
   const q = data?.quiz;
-  if (!box || !q) return;
+  if (document.hidden || !box || !q) return;
   if (isClosed(q) && !box.dataset.closed) { lastSig = ""; return render(); }
   const f = box.querySelector(".lv-foot");
   if (f) f.textContent = footText(q);

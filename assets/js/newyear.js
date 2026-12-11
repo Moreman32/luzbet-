@@ -1,8 +1,8 @@
 // Новогоднее оформление «Советский Новый год»: гирлянда, ёлочные игрушки, снег, открытка в лобби.
 // Включается само с 1 декабря по 14 января. Чисто декоративное: pointer-events:none, игры и вёрстку не трогает.
 // Принудительно: ?ny=1 / ?ny=0 в адресе (запоминается). Снег отключается кнопкой ❄ в шапке.
-import { h } from "./ui.js?v=2.8.0";
-import { rpc } from "./api.js?v=2.8.0";
+import { h } from "./ui.js?v=2.8.1";
+import { rpc } from "./api.js?v=2.8.1";
 
 const KEY = "lb-ny", SNOW_KEY = "lb-ny-snow";
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -86,7 +86,8 @@ function startSnow() {
   document.body.appendChild(canvas);
   const ctx = canvas.getContext("2d");
   const fit = () => {
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    // Cap the full-screen snow canvas at roughly 2 MP on HiDPI screens.
+    const dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(2100000 / Math.max(1, innerWidth * innerHeight)));
     canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const want = innerWidth < 700 ? 28 : 55;

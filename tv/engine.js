@@ -1,12 +1,12 @@
 import { loadShopAvatars, paintPortrait } from "./shop.js?v=2";
 import { nextReplay, showReplay, clearReplay, officeEnabled, replayAccess } from "./replay.js?v=4";
-import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen, setEggBoard } from "./dashboard.js?v=10";
+import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen, setEggBoard } from "./dashboard.js?v=11";
 import { startBroadcast } from "./broadcast-client.js?v=7";
-import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive, reactToChallenge, syncShopGag } from "./show.js?v=19";
+import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive, reactToChallenge, syncShopGag } from "./show.js?v=20";
 import { configureEggs, feedEggs } from "./eggs-banner.js?v=7";
 import { paintAiJoke } from "./ai-joke.js?v=2";
 import { officeRequested } from "./office-auth.js?v=6";
-import { setDashboardBroadcastPosition } from "./dashboard.js?v=10";
+import { setDashboardBroadcastPosition } from "./dashboard.js?v=11";
 import { ensureOfficeConnection, deviceToken } from "./office-auth.js?v=6";
 let lastKind = "",
   broadcastController = null,
@@ -162,13 +162,16 @@ function visual(s) {
 }
 async function warm(s) {
   const [p, b, i] = visual(s);
-  if (s.program !== "breaking")
-    await Promise.all(["analyst", "laughing"].flatMap((p) => ["idle", "blink"].map((k) => preload(posePath(p, k)))));
   const resources = await Promise.all([
     preload("assets/studios/" + b + ".webp"),
     preload("assets/intros/" + i + ".webp"),
     ...["idle", "talk", "talkWide", "blink"].map((k) => preload(posePath(p, k))),
   ]);
+  if (s.program !== "breaking") {
+    for (const pose of ["analyst", "laughing"]) {
+      for (const state of ["idle", "blink"]) void preload(posePath(pose, state));
+    }
+  }
   return resources[0] && resources[2];
 }
 function paginate(text) {
@@ -356,6 +359,7 @@ function tick() {
   }
 }
 function animate() {
+  if (document.hidden) return;
   if (broadcastController) {
     if (mode !== "story") return; // mode "show": ведущим управляет show.js
     const a = broadcastController.animation();
@@ -572,10 +576,9 @@ function broadcastUnavailable(message) {
 async function bootstrap() {
   try {
     if (!preview || new URLSearchParams(location.search).get("broadcast") === "1") {
-      poses = await getJSON("./host.json");
+      [poses] = await Promise.all([getJSON("./host.json"), loadShopAvatars()]);
       configureShow(poses, serverNow, officeRequested);
       configureEggs(officeRequested, reactToChallenge);
-      await loadShopAvatars();
       document.body.classList.add("broadcast");
       const dryRun = preview && new URLSearchParams(location.search).get("broadcast") === "1";
       if (!dryRun) await ensureOfficeConnection();

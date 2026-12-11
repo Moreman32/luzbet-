@@ -1,9 +1,9 @@
 // Пасхалки конторы. Каждая засчитывается на сервере один раз (rpc_egg_found) и приносит ЛК;
 // находки видны в профиле и на LuzBet TV. Локальный журнал — только кэш.
 // 1) SQL в любом поле ввода; 2) семь кликов по логотипу → «Отдел жалоб»; 3) код Konami → «режим главбуха».
-import { h, fmt } from "./ui.js?v=2.8.0";
-import { rpc } from "./api.js?v=2.8.0";
-import { sudoNext, eggRank } from "./egg-logic.mjs?v=2.8.0";
+import { h, fmt } from "./ui.js?v=2.8.1";
+import { rpc } from "./api.js?v=2.8.1";
+import { sudoNext, eggRank } from "./egg-logic.mjs?v=2.8.1";
 
 const KEY = "lb-eggs";
 export const sudoStep = (buffer, key) => sudoNext(buffer, key);
@@ -77,7 +77,9 @@ async function claimServer(id) {
   if (claimed.has(id)) return null;
   if (id === "night_backup" && !nicosiaNightWindow()) return null;
   try {
+    const session = generation;
     const r = await rpc("rpc_egg_check", { p_egg: id });
+    if (session !== generation) return null;
     if (r?.ok) claimed.add(id);
     if (id === "night_backup" && r?.ok) backupProgress();
     if (r?.fresh) toast(`🥚 Пасхалка «${r.title}» — ${r.found} из ${r.total} · +${fmt(r.reward)} ЛК`, "ok");
@@ -221,26 +223,37 @@ function endBuh() {
   document.querySelector(".egg-buh-bar")?.remove();
 }
 
-let installed = false;
+let installed = false, scanTimer = 0, generation = 0;
+export function stopEggScan() {
+  generation++;
+  clearInterval(scanTimer);
+  scanTimer = 0;
+  claimed.clear();
+}
 export function installEggs(toastFn, modalFn, setBalanceFn) {
   toast = toastFn; modal = modalFn; if (setBalanceFn) setBalance = setBalanceFn;
   void syncOld();
   console.info("%c LUZBET / АРХИВ %c\\n Для признаний: luzbet.confess()", "font-weight:bold;font-size:18px", "font-size:13px");
   window.luzbet = Object.freeze({ confess: () => found("devtools", "📋 Признание зарегистрировано. Протокол распечатан и съеден.") });
-  window.addEventListener("hashchange", () => { void checkEgg("night_backup"); });
+  stopEggScan();
+  const session = generation;
   void checkEgg("night_backup");
   // Finished-round facts and active seed are always verified by Postgres.
   // Run occasionally only while the page is visible; never touch game settlement.
   // Уже найденные серверные пасхалки больше не проверяем.
-  rpc("rpc_egg_journal").then((j) => { for (const x of j?.items || []) if (x.id && SERVER_EGGS.has(x.id)) claimed.add(x.id); }).catch(() => {});
+  const journal = rpc("rpc_egg_journal").then((j) => { if (session !== generation) return; for (const x of j?.items || []) if (x.id && SERVER_EGGS.has(x.id)) claimed.add(x.id); }).catch(() => {});
   const scan = async () => {
     if (document.hidden || claimed.size >= 4 && ["leet", "error404", "devil_dozen", "seed_luzbet"].every((id) => claimed.has(id))) return;
     for (const id of ["leet", "error404", "devil_dozen", "seed_luzbet"]) {
+      if (session !== generation || document.hidden) return;
       await checkEgg(id);
     }
   };
-  void scan();
-  setInterval(scan, 120000);
+  void journal.then(scan);
+  scanTimer = setInterval(scan, 120000);
+  if (installed) return;
+  installed = true;
+  window.addEventListener("hashchange", () => { if (scanTimer) void checkEgg("night_backup"); });
   let prev = 0;
   window.addEventListener("devicemotion", (e) => {
     const a = e.accelerationIncludingGravity;
@@ -253,8 +266,6 @@ export function installEggs(toastFn, modalFn, setBalanceFn) {
       void found("shake", "Отдел инвентаризации потрясён.");
     }
   });
-  if (installed) return;
-  installed = true;
   document.addEventListener("change", onInput, true);
   document.addEventListener("input", (e) => { clearTimeout(e.target.__eggT); e.target.__eggT = setTimeout(() => onInput(e), 700); }, true);
   document.addEventListener("click", onClick, true);

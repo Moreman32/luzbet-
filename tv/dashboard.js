@@ -86,7 +86,12 @@ async function refresh(){
 }
 try{const cached=JSON.parse(localStorage.getItem('luzbet-tv-stats-v2')||'null');if(validSnapshot(cached)&&calendar.format(new Date(cached.generated_at))===currentDay&&cached.personal_data===false&&cached.participants===null&&Date.now()-Date.parse(cached.generated_at)<86400000){snapshot=cached;publicSnapshot=cached}}catch{}
 export function setDashboardBroadcastPosition(position,seconds=180){broadcastPageSeconds=seconds;if(broadcastPage===position)return;broadcastPage=position;index=position;screenAt=Date.now();render()}
-export function showDashboard(){holder.hidden=false;screenAt=Date.now();render()}
+export function showDashboard(){
+ const opening=holder.hidden;
+ if(authorized&&Date.now()>=expiresAt)forgetOffice();
+ holder.hidden=false;screenAt=Date.now();render();
+ if(opening&&(!authorized||Date.now()>=expiresAt-8000))void refresh();
+}
 export function nextDashboardScreen(){index++;screenAt=Date.now();render()}
 export function hideDashboard(){holder.hidden=true}
 export function dashboardIsVisible(){return !holder.hidden}
@@ -97,6 +102,6 @@ window.addEventListener('tv-office-auth-lost',()=>{revision++;forgetOffice()});
 window.addEventListener('online',()=>void refresh());
 window.addEventListener('offline',()=>{failed=true;forgetOffice();status()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(authorized)forgetOffice();void refresh()}});
-setInterval(()=>{const day=calendar.format(new Date());if(day!==currentDay){currentDay=day;revision++;snapshot=null;publicSnapshot=null;forgetOffice();void refresh()}if(deviceToken()&&authorized&&Date.now()>=expiresAt-8000&&!requesting)void refresh();if(authorized&&Date.now()>=expiresAt)forgetOffice();if(holder.hidden||document.body.classList.contains('paused')){screenAt=Date.now();return}if(broadcastPage===null&&Date.now()-screenAt>=180000){index++;screenAt=Date.now();render()}status()},1000);
-setInterval(()=>{if(document.visibilityState==='visible')void refresh()},60000);
+setInterval(()=>{const day=calendar.format(new Date());if(day!==currentDay){currentDay=day;revision++;snapshot=null;publicSnapshot=null;forgetOffice();void refresh()}if(!holder.hidden&&!document.hidden&&deviceToken()&&authorized&&Date.now()>=expiresAt-8000&&!requesting)void refresh();if(authorized&&Date.now()>=expiresAt)forgetOffice();if(holder.hidden||document.body.classList.contains('paused')){screenAt=Date.now();return}if(broadcastPage===null&&Date.now()-screenAt>=180000){index++;screenAt=Date.now();render()}status()},1000);
+setInterval(()=>{if(!holder.hidden&&document.visibilityState==='visible'&&!(authorized&&deviceToken()))void refresh()},60000);
 render();void refresh();

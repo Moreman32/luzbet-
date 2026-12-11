@@ -1,10 +1,9 @@
-import { rpc } from "../api.js?v=2.8.0";
-import { h, clear, fmt, signed, toast, actionButton, dt } from "../ui.js?v=2.8.0";
-import { meme, pick } from "../memes.js?v=2.8.0";
-import { sfx } from "../sound.js?v=2.8.0";
-import { GAMES } from "./game-kit.js?v=2.8.0";
-import { eventCard } from "./line.js?v=2.8.0";
-import { lobbyPostcard } from "../newyear.js?v=2.8.0";
+import { rpc } from "../api.js?v=2.8.1";
+import { h, clear, fmt, signed, toast, actionButton, dt } from "../ui.js?v=2.8.1";
+import { meme, pick } from "../memes.js?v=2.8.1";
+import { sfx } from "../sound.js?v=2.8.1";
+import { GAMES } from "./games.js?v=2.8.1";
+import { lobbyPostcard } from "../newyear.js?v=2.8.1";
 
 const ART = {
   roulette: "🎡", blackjack: "🂡", businka_slots: "🐈", crash: "📈", dice: "🎲", mines: "💣", higher_lower: "⇅", plinko: "🔻", horse: "🐎",
@@ -17,10 +16,11 @@ function greeting(name) {
   return [t + ", " + name + ".", tail];
 }
 
-export async function mount(root, { app }) {
-  try { await app.refreshMe(); } catch { /* cached */ }
+export async function mount(root, { app, initial }) {
+  if (!initial) { try { await app.refreshMe(); } catch { /* cached */ } }
+  if (!app.me || !root.isConnected) return;
   const me = app.me;
-  const stats = await rpc("rpc_my_stats", { p_period: "today" }).catch(() => null);
+
   const active = new Map((me.activeRounds || []).map((r) => [r.game, r]));
 
   // ---- wallet: daily help + rescue fund (both real, both server-side)
@@ -50,10 +50,20 @@ export async function mount(root, { app }) {
 
   const [hello, tail] = greeting(me.displayName || me.username);
   const [promoT, promoF] = pick("office.promo") || ["", ""];
-  const net = stats ? stats.net : 0;
+  const rounds = h("span", { class: "v num" }, "…");
+  const total = h("span", { class: "v num" }, "…");
+  rpc("rpc_my_stats", { p_period: "today" }).then(stats => {
+    if (!total.isConnected) return;
+    rounds.textContent = fmt(stats.rounds ?? 0);
+    total.textContent = signed(stats.net);
+    if (stats.net) total.classList.add(stats.net > 0 ? "win" : "loss");
+  }).catch(() => { rounds.textContent = total.textContent = "—"; });
   const lineBox = h("div", { class: "ln-teaser" }, h("p", { class: "muted" }, "Букмекер раскладывает события…"));
-  rpc("rpc_line_list", { p_scope: "open" }).then((r) => {
+  rpc("rpc_line_list", { p_scope: "open" }).then(async (r) => {
+    if (!lineBox.isConnected) return;
     const evs = (r.events || []).slice().sort((a, b) => (b.total - a.total) || (Date.parse(a.closesAt) - Date.parse(b.closesAt))).slice(0, 3);
+    const { eventCard } = evs.length ? await import("./line.js?v=2.8.1") : {};
+    if (!lineBox.isConnected) return;
     clear(lineBox, evs.length ? evs.map((e) => eventCard(e, { app, compact: true })) : h("p", { class: "muted" }, "Приём ставок сейчас закрыт — загляните к следующему периоду."));
   }).catch(() => clear(lineBox, h("p", { class: "muted" }, "Линия временно недоступна.")));
 
@@ -70,8 +80,8 @@ export async function mount(root, { app }) {
           h("a", { class: "btn ghost", href: "#/office" }, "Контора"))),
       h("div", { class: "card stack lb-wallet" }, walletBox, h("hr", { class: "divider" }),
         h("div", { class: "kpis" },
-          h("div", { class: "kpi" }, h("span", { class: "muted" }, "Раундов сегодня"), h("span", { class: "v num" }, fmt(stats?.rounds ?? 0))),
-          h("div", { class: "kpi" }, h("span", { class: "muted" }, "Итог дня"), h("span", { class: ["v num", net > 0 ? "win" : net < 0 ? "loss" : ""] }, signed(net)))))),
+          h("div", { class: "kpi" }, h("span", { class: "muted" }, "Раундов сегодня"), rounds),
+          h("div", { class: "kpi" }, h("span", { class: "muted" }, "Итог дня"), total)))),
     promoT ? h("a", { class: "lb-promo", href: "#/office/promo" }, h("b", {}, promoT), h("small", {}, promoF)) : null,
     h("section", { class: "stack", id: "games" },
       h("div", { class: "row" }, h("div", { class: "eyebrow" }, "Столы и аппараты · " + GAMES.length), h("div", { class: "spacer" }), h("a", { class: "small", href: "#/office/rules" }, "RTP всех игр →")),

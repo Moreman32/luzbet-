@@ -15,6 +15,6 @@ for p in (root / "assets/js").rglob("*.js"):
     if n != s: p.write_text(n, encoding="utf-8")
 idx = root / "index.html"
 s = idx.read_text(encoding="utf-8")
-s = re.sub(r'(assets/(?:css/app\.css|js/app\.js|js/boot-guard\.js))(\?v=[^"]*)?"', lambda m: f'{m.group(1)}?v={v}"', s)
+s = re.sub(r'(assets/(?:css/(?:app|anim-cosmetics)\.css|js/(?:app|api|memes-office|boot-guard)\.js))(\?v=[^"]*)?"', lambda m: f'{m.group(1)}?v={v}"', s)
 idx.write_text(s, encoding="utf-8")
 print("version", v)

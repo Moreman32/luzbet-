@@ -1,28 +1,43 @@
 // Ачивки: выполнение проверяет база (rpc_achievements_check), награда в ЛК приходит один раз.
 // Сайт только просит «проверь меня» после раунда и при входе — подделать ачивку из браузера нельзя.
-import { rpc } from "./api.js?v=2.8.0";
-import { h, fmt } from "./ui.js?v=2.8.0";
-import { avatarWithFrame, nameplate } from "./cosmetics.js?v=2.8.0";
+import { rpc } from "./api.js?v=2.8.1";
+import { h, fmt } from "./ui.js?v=2.8.1";
+import { avatarWithFrame, nameplate } from "./cosmetics.js?v=2.8.1";
 
-let app = null, toast = () => {}, timer = 0, running = false, again = false, last = null;
+let app = null, toast = () => {}, timer = 0, pending = null, again = false, last = null;
 
-export function initAchievements(appRef, toastFn) { app = appRef; toast = toastFn; }
+let session = 0;
+export function initAchievements(appRef, toastFn) {
+  session++;
+  clearTimeout(timer);
+  pending = last = null;
+  again = false;
+  app = appRef;
+  toast = toastFn;
+}
 
-async function run() {
-  if (running) { again = true; return; }
-  running = true;
+function run() {
+  if (pending) return pending;
+  clearTimeout(timer);
+  const current = session;
+  pending = check(current).finally(() => {
+    if (current !== session) return;
+    pending = null;
+    if (again) { again = false; schedule(); }
+  });
+  return pending;
+}
+async function check(current) {
+  const player = app?.me?.id;
   try {
     const r = await rpc("rpc_achievements_check");
+    if (current !== session || player !== app?.me?.id) return;
     last = r;
     for (const a of r.new || []) toast(`🏅 Ачивка «${a.title}» ${a.icon} — +${fmt(a.reward)} ЛК на счёт.`, "ok");
     if ((r.new || []).length && Number.isFinite(Number(r.balance))) app?.setBalance?.(Number(r.balance));
   } catch { /* ачивки не должны мешать игре */ }
-  finally {
-    running = false;
-    if (again) { again = false; schedule(); }
-  }
 }
-function schedule(ms = 900) { clearTimeout(timer); timer = setTimeout(run, ms); }
+function schedule(ms = 900) { clearTimeout(timer); timer = setTimeout(() => { if (pending) again = true; else if (app?.me) void run(); }, ms); }
 // Вызывается после каждого засчитанного раунда. Небольшая задержка: несколько раундов подряд — одна проверка.
 export function afterRound() { if (app) schedule(); }
 export function checkNow() { if (app) return run(); }
