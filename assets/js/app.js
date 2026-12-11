@@ -15,7 +15,7 @@ if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(
 
 const VIEWS = {
   host: () => import("./views/host.js?v=2.9.1"),
-  expedition: () => import("./views/expedition.js?v=2.10.1"),
+  expedition: () => import("./views/expedition.js?v=2.10.2"),
   lobby: () => import("./views/lobby.js?v=2.9.1"),
   roulette: () => import("./views/roulette.js?v=2.9.1"),
   blackjack: () => import("./views/blackjack.js?v=2.9.1"),

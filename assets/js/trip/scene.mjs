@@ -6,7 +6,7 @@ const colors=[
  ['#241753','#b04c95','#ff9b9a','#733279','#432b70','#192650','#494284','#9772af'],
  ['#0c102e','#281e55','#866eac','#5a5085','#42396e','#29254e','#665d8a','#bcb7d6']
 ];
-export function render(canvas,z,turn,progress=1,lane=0,stop='',variant=0){
+export function render(canvas,z,turn,progress=1,lane=0,stop='',variant=0,intro=false){
  const ctx=canvas.getContext('2d'),[sky,haze,sun,far,mid,ink,water,road]=colors[z];
  const w=384,h=148,walk=progress<1,dist=turn+progress-1;
  const rect=(x,y,b,d,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.floor(x),Math.floor(y),b,d)};
@@ -125,7 +125,7 @@ export function render(canvas,z,turn,progress=1,lane=0,stop='',variant=0){
     b(-15,-8,16,3,gold);b(-12,-8,2,9,'#7c3825');b(-5,-8,2,9,'#7c3825');
    }
  }
- person(174+Math.sin(progress*Math.PI)*9,125+(lane?4:-4)*Math.sin(progress*Math.PI), '#227893',step,false);
+ person((intro?164:52+Math.min(8,Math.max(0,dist))*16)+Math.sin(progress*Math.PI)*3,125+(lane?4:-4)*Math.sin(progress*Math.PI), '#227893',step,false);
  if(stop==='boss'){ctx.save();ctx.translate(260,126);ctx.scale(-1.45,1.45);person(0,0,['#278687','#bd7939','#784262','#9d3e50','#c1ccdb'][z],0,true);ctx.restore()}
  if(stop==='shop'){
   rect(212,75,60,44,dark);rect(215,78,54,30,'#835956');
