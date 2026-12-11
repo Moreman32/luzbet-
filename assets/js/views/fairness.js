@@ -106,7 +106,7 @@ async function verifyPage(root, app, roundId) {
   const { data: r } = await sb.from("casino_rounds").select("*").eq("id", roundId).single();
   if (!r) { out.appendChild(h("p", { class: "loss" }, "Раунд не найден.")); return; }
   const { data: seed } = await sb.from("fair_seeds").select("*").eq("id", r.seed_id).single();
-  const { data: actions } = await sb.from("casino_actions").select("seq,action").eq("round_id", r.id).order("seq");
+  const { data: actions } = await sb.from("casino_actions").select("seq,action,payload").eq("round_id", r.id).order("seq");
 
   const facts = h("dl", { class: "kv" },
     h("dt", {}, "Игра"), h("dd", {}, r.game_slug),
@@ -204,6 +204,10 @@ export async function checkRound(r, serverSeed, actions, rules) {
 async function gameChecks(r, S, actions, rules) {
   const C = r.client_seed, N = r.nonce, st = r.state || {}, req = r.request || {}, bet = Number(r.bet_total), pay = Number(r.payout);
   const out = [];
+  if (r.game_slug === "expedition") {
+    const { verify } = await import("../trip/engine.mjs?v=2.10.0");
+    return verify(r,S,actions);
+  }
   if (r.game_slug === "dice") {
     const x = await diceReplay(S, C, N, { bet, chance: Number(req.chance), direction: req.direction });
     out.push([`Число из сидов: ${(x.roll / 100).toFixed(2)}`, x.roll === Number(st.roll)]);

@@ -8,4 +8,5 @@ export const GAMES = [
   { slug: "higher_lower", route: "higher_lower", name: "Больше / Меньше", short: "Hi-Lo", emoji: "🂡", tag: "97%", desc: "Одна колода, 52 карты, коэффициент по реальным остаткам." },
   { slug: "plinko", route: "plinko", name: "Plinko: Кредитная воронка", short: "Plinko", emoji: "🟡", tag: "≈97,1%", desc: "12 рядов гвоздей и шарик, который разбирается в финансах лучше вас." },
   { slug: "horse", route: "horse", name: "Скачки имени неправильных выводов", short: "Скачки", emoji: "🐎", tag: "95%", desc: "8 лошадей, честные веса, букмекерская маржа 5% — публично." },
+  { slug: "expedition", route: "expedition", name: "Командировка за свой счёт", short: "Экспедиция", emoji: "🧳", tag: "≤97%", desc: "Пять маршрутов, лавка Бусинки и один вопрос. А где чеки?" },
 ];

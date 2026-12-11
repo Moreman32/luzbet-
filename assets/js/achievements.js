@@ -70,12 +70,12 @@ export function achievementsCard() {
     const sort = h('select', { class: 'input', 'aria-label': 'Сортировка ачивок', onchange: () => draw() },
       h('option', { value: 'catalog' }, 'По каталогу'), h('option', { value: 'near' }, 'Ближе к выполнению'));
     const controls = h('div', { class: 'ach-controls', role: 'group', 'aria-label': 'Фильтр ачивок' });
-    const choices = [['all','Все'],['earned','Получены'],['progress','В процессе'],['hidden','Секретные']];
+    const choices = [['all','Все'],['earned','Получены'],['progress','В процессе'],['hidden','Секретные'],['trip','Командировка']];
     const buttons = choices.map(([id,label]) => h('button', { class: 'btn sm', type: 'button', onclick: () => { filter = id; draw(); } }, label));
     controls.append(...buttons, sort); body.before(controls);
     function draw() {
       buttons.forEach((b,i) => { b.classList.toggle('active', choices[i][0] === filter); b.setAttribute('aria-pressed', String(choices[i][0] === filter)); });
-      let items = r.list.filter((a) => filter === 'all' || (filter === 'earned' && a.earnedAt) ||
+      let items = r.list.filter((a) => filter === 'all' || (filter === 'trip' && a.id.startsWith('trip_')) || (filter === 'earned' && a.earnedAt) ||
         (filter === 'progress' && !a.earnedAt && !a.hidden) || (filter === 'hidden' && a.hidden));
       if (sort.value === 'near') items = [...items].sort((a,b) => Number(!!a.earnedAt)-Number(!!b.earnedAt) || pct(b)-pct(a));
       body.replaceChildren(...items.map((a) => h('div', { class: ['ach', a.earnedAt ? 'got' : ''] },

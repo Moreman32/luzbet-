@@ -15,6 +15,7 @@ if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(
 
 const VIEWS = {
   host: () => import("./views/host.js?v=2.9.1"),
+  expedition: () => import("./views/expedition.js?v=2.10.0"),
   lobby: () => import("./views/lobby.js?v=2.9.1"),
   roulette: () => import("./views/roulette.js?v=2.9.1"),
   blackjack: () => import("./views/blackjack.js?v=2.9.1"),
@@ -36,7 +37,7 @@ const VIEWS = {
   admin: () => import("./views/admin.js?v=2.9.1"),
 };
 const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", businka: "slots", businka_slots: "slots" };
-const GAME_ROUTES = new Set(["roulette", "blackjack", "slots", "crash", "dice", "mines", "higher_lower", "plinko", "horse"]);
+const GAME_ROUTES = new Set(["roulette", "blackjack", "slots", "crash", "dice", "mines", "higher_lower", "plinko", "horse", "expedition"]);
 const NAV = [["lobby", "Игры"], ["rating", "Рейтинг"], ["shop", "🛒 Магазин"], ["eggs", "🥚 Пасхалки"], ["office", "Контора"]];
 // Всегда в «Ещё ▾».
 const NAV_MORE = [["history", "История"], ["fairness", "Честность"]];
