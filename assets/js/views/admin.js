@@ -1,10 +1,10 @@
-import { rpc, admin } from "../api.js?v=2.9.0";
-import { h, clear, fmt, signed, dt, toast, modal, drawer, actionButton, newKey } from "../ui.js?v=2.9.0";
-import { mfaCard } from "./mfa.js?v=2.9.0";
-import { roundSummary } from "./history.js?v=2.9.0";
+import { rpc, admin } from "../api.js?v=2.9.1";
+import { h, clear, fmt, signed, dt, toast, modal, drawer, actionButton, newKey } from "../ui.js?v=2.9.1";
+import { mfaCard } from "./mfa.js?v=2.9.1";
+import { roundSummary } from "./history.js?v=2.9.1";
 
-import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.9.0";
-import { renderShopAdmin } from "./shop-admin.js?v=2.9.0";
+import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.9.1";
+import { renderShopAdmin } from "./shop-admin.js?v=2.9.1";
 
 const ROLE = { player: "Игрок", moderator: "Модератор", admin: "Админ", owner: "Владелец" };
 const TX = { opening: "Стартовый баланс", bet: "Ставка", payout: "Выплата", refund: "Возврат", bonus: "Бонус", cashback: "Кэшбэк", jackpot: "Джекпот", achievement: "Достижение", admin_adjustment: "Корректировка", shop: "Покупка в магазине" };
@@ -37,7 +37,7 @@ export async function mount(root, { app }) {
     clear(body, h("p", { class: "muted" }, "Загрузка…"));
     try {
       if (tab === "performance") {
-        const { renderPerformance } = await import("./performance.js?v=2.9.0");
+        const { renderPerformance } = await import("./performance.js?v=2.9.1");
         if (tab === "performance") renderPerformance(body);
         return;
       }

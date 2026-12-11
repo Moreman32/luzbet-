@@ -1,3 +1,4 @@
+set local lock_timeout='3s';
 -- Completed rounds are immutable. Queue IDs in the settlement transaction.
 -- Consume under the same wallet lock as rpc_achievements_check. No chronological watermark.
 create table private.perf_pending(uid uuid not null, rid uuid not null, primary key(uid,rid));

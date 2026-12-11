@@ -1,5 +1,5 @@
 // API layer. The browser is untrusted: it only sends intents; every number that matters comes back from the DB.
-import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=2.9.0";
+import { SUPABASE_URL, SUPABASE_KEY } from "./config.js?v=2.9.1";
 
 // Режим повтора для LuzBet TV (replay.html): страница игры проигрывает сохранённый раунд ведущего,
 // все обращения к серверу отвечает replay-tv.js из записи раунда — новых ставок не делается.
@@ -82,7 +82,7 @@ function codeFromMessage(msg = "") {
   return "unknown";
 }
 
-import { measureRpc } from "./perf.js?v=2.9.0";
+import { measureRpc } from "./perf.js?v=2.9.1";
 export async function rpc(name,args = {}) {
   const start = performance.now();
   let ok = false;

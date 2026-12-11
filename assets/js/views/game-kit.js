@@ -1,13 +1,13 @@
 // Shared building blocks for game views. Cosmetic + transport only: every number that matters comes from the server.
-import { rpc, sb, ApiError } from "../api.js?v=2.9.0";
-import { afterRound } from "../achievements.js?v=2.9.0";
-import { h, clear, fmt, signed, toast, store, newKey, sleep } from "../ui.js?v=2.9.0";
-import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.9.0";
-import { sfx } from "../sound.js?v=2.9.0";
-import { bigWin, maybeFunnyEvent } from "./shared.js?v=2.9.0";
-import { nyCelebrate, nyLine } from "../newyear.js?v=2.9.0";
+import { rpc, sb, ApiError } from "../api.js?v=2.9.1";
+import { afterRound } from "../achievements.js?v=2.9.1";
+import { h, clear, fmt, signed, toast, store, newKey, sleep } from "../ui.js?v=2.9.1";
+import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.9.1";
+import { sfx } from "../sound.js?v=2.9.1";
+import { bigWin, maybeFunnyEvent } from "./shared.js?v=2.9.1";
+import { nyCelebrate, nyLine } from "../newyear.js?v=2.9.1";
 
-import { GAMES } from "./games.js?v=2.9.0";
+import { GAMES } from "./games.js?v=2.9.1";
 export { GAMES };
 export const gameBySlug = (s) => GAMES.find((g) => g.slug === s);
 

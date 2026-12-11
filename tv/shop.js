@@ -1,4 +1,4 @@
-import { shopAsset, animOf, ANIM_BADGES } from "../assets/js/shop-logic.mjs?v=2.7.8";
+import { shopAsset, animOf, ANIM_BADGES } from "../assets/js/shop-logic.mjs?v=2.8.1";
 
 let avatars = {};
 export async function loadShopAvatars() {

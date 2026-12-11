@@ -1,9 +1,9 @@
-import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.9.0";
+import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.9.1";
 // Страница «Пасхалки»: все секреты конторы с подсказками, премиями и статусом находок.
 // Подсказка видна сразу; прямой рецепт — по кнопке «Сильная подсказка», чтобы искать было интересно.
-import { rpc } from "../api.js?v=2.9.0";
-import { h, fmt } from "../ui.js?v=2.9.0";
-import { requestEggMotion } from "../eggs.js?v=2.9.0";
+import { rpc } from "../api.js?v=2.9.1";
+import { h, fmt } from "../ui.js?v=2.9.1";
+import { requestEggMotion, submitTvCode } from "../eggs.js?v=2.9.1";
 
 const HINTS = {
   drop: ["Самый страшный сон DBA. Наберите его в любом текстовом поле сайта — сохранять не нужно.",
@@ -25,11 +25,13 @@ const HINTS = {
   night_backup: ["Контора занята, когда нормальные люди спят.", "Откройте сайт с 03:00 до 03:10 по времени Кипра."],
   devtools: ["Признания хранятся там, куда редко заглядывают обычные посетители.", "Откройте консоль разработчика и выполните luzbet.confess()."],
   tv_word: ["У телевизора есть свои секреты, а у архива — контрольная фраза.", "Ищите слово дня в бегущей строке LuzBet TV; введите найденное слово в профиле."],
-  archeologist: ["В этом архиве ни одна карточка не должна остаться пустой.", "Найдите все остальные 25 пасхалок и редких событий."],
+  archeologist: ["В этом архиве ни одна карточка не должна остаться пустой.", "Найдите все остальные позиции каталога: сайт, игры, эфир и полевой отчёт."],
   buh: ["Главбух — геймер старой школы. Его код помнит каждый, кто держал в руках приставку в 90-х.",
     "С клавиатуры компьютера (не в поле ввода) нажмите: ↑ ↑ ↓ ↓ ← → ← → B A. На телефоне не сработает."],
 };
 const RARE_GAME = {
+  rare_crash_two: ["Крэш", "crash"], rare_dice_edge: ["Кубик", "dice"], rare_roulette_repeat: ["Рулетка", "roulette"],
+  rare_slots_line: ["Слоты", "slots"], rare_hl_aces: ["Больше / Меньше", "higher_lower"],
   rare_roulette: ["Рулетка", "roulette"], rare_crash: ["Крэш", "crash"], rare_bj: ["Блэкджек", "blackjack"],
   rare_dice: ["Кубик", "dice"], rare_mines: ["Сапёр", "mines"], rare_slots: ["Бусинка", "slots"],
   rare_plinko: ["Плинко", "plinko"], rare_hl: ["Больше / Меньше", "higher_lower"], rare_horse: ["Скачки", "horse"],
@@ -60,7 +62,7 @@ function mandarinsCard(m) {
 const who = (x) => x.finders ? `Нашли: ${x.finders}` + (x.first ? ` · первым — ${x.first}` : "") : "Ещё никто не нашёл — будьте первым";
 
 function eggCard(x) {
-  const [soft, strong] = HINTS[x.id] || ["Подсказка появится позже.", null];
+  const [soft, strong] = (x.hint ? [x.hint, null] : HINTS[x.id]) || ["Подсказка появится позже.", null];
   const strongEl = h("p", { class: "hunt-strong", hidden: true }, strong || "");
   const btn = strong && !x.mine ? h("button", { class: "btn ghost sm", type: "button", onclick: () => { strongEl.hidden = false; btn.remove(); } }, "Сильная подсказка") : null;
   if (x.mine && strong) strongEl.hidden = false;
@@ -79,6 +81,7 @@ function rareCard(x) {
     h("div", { class: "hunt-top" },
       h("b", {}, (x.mine ? "✅ " : "✨ ") + x.title),
       h("span", { class: ["badge", x.mine ? "ok" : "gold"] }, (x.mine ? "+" : "") + fmt(x.reward) + " ЛК")),
+    x.hint ? h("p", { class: "hunt-hint" }, x.hint) : null,
     h("div", { class: "hunt-foot" }, h("a", { href: "#/" + route }, "Играть: " + game), h("span", { class: "muted" }, who(x))));
 }
 
@@ -94,7 +97,17 @@ export async function mount(root) {
     body.replaceChildren(h("p", { class: "muted" }, "Архив временно недоступен. Загляните позже."));
     return;
   }
-  const items = j.items || [], eggs = items.filter((x) => x.kind === "egg"), rare = items.filter((x) => x.kind === "rare");
+  const items = j.items || [], eggs = items.filter((x) => x.kind === "egg" && !["tv", "meta"].includes(x.section)), rare = items.filter((x) => x.kind === "rare");
+  const tv = items.filter((x) => x.section === 'tv'), metas = items.filter((x) => x.section === 'meta');
+  const code = h('input', { class: 'input', inputmode: 'numeric', maxlength: 4, autocomplete: 'off', 'aria-label': 'Код с телевизора', placeholder: 'Код с телевизора' });
+  const codeStatus = h('p', { class: 'muted', role: 'status' });
+  const codeButton = h('button', { class: 'btn', type: 'button', onclick: async () => {
+    codeButton.disabled = true;
+    try { const r = await submitTvCode(code.value); codeStatus.textContent = r?.fresh ? 'Инвентарный номер принят. Премия на счёте.' : r?.ok ? 'Номер уже зарегистрирован.' : 'Номер не принят или срок истёк.'; if (r?.fresh) { code.value = ''; await mountRefresh(); } }
+    catch (e) { codeStatus.textContent = e.code === 'invalid_code' ? 'Номер не принят или срок истёк.' : 'Архив не отвечает. Повторите позже.'; }
+    finally { codeButton.disabled = false; }
+  } }, 'Проверить код');
+  async function mountRefresh() { if (root.isConnected) { root.replaceChildren(); await mount(root); } }
   const pct = j.pool ? Math.round((j.earned / j.pool) * 100) : 0;
   body.replaceChildren(...[
     h("div", { class: "card hunt-progress" },
@@ -105,15 +118,19 @@ export async function mount(root) {
     h("section", { class: "card stack" },
       h("button", { class: "btn ghost sm", onclick: async () => {
         const allowed = await requestEggMotion();
-        const { toast } = await import("../ui.js?v=2.9.0");
+        const { toast } = await import("../ui.js?v=2.9.1");
         toast(allowed ? "Датчик движения доступен. Дальше — внимательность." : "Доступ к датчику движения не получен.", allowed ? "ok" : "error");
       } }, "📱 Разрешить датчик движения на телефоне"),
       h("div", { class: "row between" }, h("h3", {}, "Секреты сайта"), h("b", { class: "num" }, eggs.filter((x) => x.mine).length + " из " + eggs.length)),
       h("ul", { class: "hunt-list" }, eggs.map(eggCard))),
     h("section", { class: "card stack" },
       h("div", { class: "row between" }, h("h3", {}, "Редкости в играх"), h("b", { class: "num" }, rare.filter((x) => x.mine).length + " из " + rare.length)),
-      h("p", { class: "muted" }, "Случаются сами, примерно раз на 500 раундов, и решаются на сервере — подстроить нельзя. Ставка может быть любой. Секрет один: играйте во все девять игр."),
+      h("p", { class: "muted" }, "Часть редкостей выпадает примерно раз на 500 раундов. Другие отмечают особое сочетание уже выпавших результатов. Их проверяет сервер."),
       h("ul", { class: "hunt-list hunt-grid" }, rare.map(rareCard))),
+    h('section', { class: 'card stack' }, h('h3', {}, 'Эфир'),
+      h('p', { class: 'muted' }, 'Номер появляется на офисном телевизоре в рабочий день и принимается до конца дня по Никосии.'),
+      h('div', { class: 'row' }, code, codeButton), codeStatus, h('ul', { class: 'hunt-list' }, tv.map(eggCard))),
+    h('section', { class: 'card stack' }, h('h3', {}, 'Итоги раскопок'), h('ul', { class: 'hunt-list' }, metas.map(eggCard))),
     mandarinsCard(j.mandarins),
     (j.leaders || []).length ? h("section", { class: "card stack" },
       h("h3", {}, "Лучшие охотники"),

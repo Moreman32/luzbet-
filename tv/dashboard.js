@@ -1,4 +1,4 @@
-import { shopPerson } from "./shop.js?v=2";
+import { shopPerson } from "./shop.js?v=3";
 import {gameInfo} from './games.js?v=2';
 import {tvAuth,officeRequested,SUPABASE_URL,SUPABASE_KEY,deviceToken,forgetDevice} from './office-auth.js?v=6';
 import {fmt,money,signed,sign,esc,dateLabel,pageItems,screenPlan,validSnapshot,barChart,financialChart} from './dashboard-model.js?v=4';
@@ -25,10 +25,10 @@ function history(s){const p=snapshot[s.period],items=snapshot.games[s.period]||[
 function events(){const e=snapshot.editorial_events||[];return `<div class="db-event-hero"><span>МИНИСТЕРСТВО ФИНАНСОВОГО НЕДОУМЕНИЯ</span><h2>${snapshot.today.rounds?'Факты на столе.\nБухгалтерия спокойна.':'Бюро статистики объявило минуту тишины'}</h2><p>${snapshot.today.rounds?'Подтверждённые данные текущего календарного дня.':'За сегодня завершённых раундов пока нет.'}</p></div><div class="db-event-cards">${kpi('Раундов завершено сегодня',fmt(snapshot.today.rounds),'Серверная статистика')}${kpi('Подтверждено Event Engine',fmt(e.filter(x=>x.kind==='round_completed').reduce((a,x)=>a+Number(x.count),0)),'События завершения раундов')}${kpi('Сводок активности',fmt(e.filter(x=>x.kind==='activity_digest').reduce((a,x)=>a+Number(x.count),0)),'Проверенные сводки редакции')}</div><p class="db-caption">События редакции — отдельные подтверждённые сообщения, их количество может отличаться от числа раундов.</p>`}
 function archeologists(s) {
   const part=pageItems(eggBoard,s.page);
-  return '<div class="db-section-note">Найдено N из 26 · учёт по серверу <span>Страница '+(s.page+1)+' / '+Math.max(1,Math.ceil(eggBoard.length/5))+'</span></div>'+
+  return '<div class="db-section-note">Находки из каталога · учёт по серверу <span>Страница '+(s.page+1)+' / '+Math.max(1,Math.ceil(eggBoard.length/5))+'</span></div>'+
     panel('Отдел раскопок', !part.length?empty('Первые археологи ещё не прибыли'):
       '<div class="db-table db-people"><div class="db-row db-labels"><span>Участник</span><span>Находки</span><span>Звание</span><span>Награды, ЛК</span></div>'+
-      part.map((p,i)=>'<div class="db-row"><strong>'+(authorized && p.author ? shopPerson(p.author, { title: true }).outerHTML : esc(authorized?p.name:'Игрок '+(s.page*5+i+1)))+'</strong><b>'+fmt(p.found)+' из 26</b><span>'+esc(p.title)+'</span><b>'+fmt(p.earned)+'</b></div>').join('')+'</div>');
+      part.map((p,i)=>'<div class="db-row"><strong>'+(authorized && p.author ? shopPerson(p.author, { title: true }).outerHTML : esc(authorized?p.name:'Игрок '+(s.page*5+i+1)))+'</strong><b>'+fmt(p.found)+' из '+fmt(p.total)+'</b><span>'+esc(p.title)+'</span><b>'+fmt(p.earned)+'</b></div>').join('')+'</div>');
 }
 export function setEggBoard(items) {
   const next=Array.isArray(items)?items.filter(p=>p && Number.isFinite(Number(p.found))).slice(0,200):[];

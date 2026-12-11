@@ -62,9 +62,10 @@ export async function createDB(stopBefore = '99999999999999') {
  return db;
 }
 
-const db = await createDB('20261211120000');
+const release=(await readdir(migrations)).find(n=>n.endsWith('_performance.sql'));
+const db = await createDB(release.slice(0,14));
 try {
- if(process.env.EXTRA_ACH) await db.exec(await readFile(process.env.EXTRA_ACH,'utf8'));
+
  console.log("loaded");
  await db.exec('begin');
  await db.exec(await file('tests/perf/fixture.sql'));
@@ -90,7 +91,9 @@ try {
  await compare('before');
  const bench=async()=>{let t=performance.now();for(let i=0;i<5;i++)await one(state);return Math.round((performance.now()-t)/5)};
  console.log('before ms',await bench());
- await db.exec(await migration('20261211120000_performance.sql'));
+ const defs="select md5(pg_get_functiondef('private.ach_state(uuid)'::regprocedure)) a, md5(pg_get_functiondef('public.tv_office_replays(uuid)'::regprocedure)) t";
+ const original=await one(defs);
+ await db.exec(await migration(release));
  assert.deepEqual(await one(state),before);
  console.log('after ms',await bench());
  await compare('after');
@@ -104,6 +107,19 @@ try {
  assert.deepEqual(await one(state),await one(state.replace('ach_state','ach_state_pre_perf')));
 
  assert.deepEqual((await db.query(protectedFunctions)).rows,db.awardsProtectedAfter);
- console.log('OK');
+ const snapshot=`select (select count(*) from public.casino_rounds) rounds,
+ (select count(*) from public.wallet_transactions) tx,
+ (select jsonb_agg(w order by user_id) from public.wallets w) wallets`;
+ const saved=await one(snapshot), expected=await one(state);
+ await db.exec(await file('tests/perf/rollback.sql'));
+ assert.deepEqual(await one(defs),original);
+ assert.deepEqual(await one(snapshot),saved);
+ assert.deepEqual(await one(state),expected);
+ await db.exec('select pg_temp.rounds(1)');
+ await one(rpc);
+ assert.equal((await one(snapshot)).rounds,20104);
+ await db.exec(await migration(release));
+ assert.deepEqual(await one(state),await one(state.replace('ach_state','ach_state_pre_perf')));
+ console.log('OK rollback and reapply');
 } catch(e){console.error(e.message,e.where,e.detail,e.position);process.exitCode=1}
 finally { await db.exec('rollback');await db.close() }

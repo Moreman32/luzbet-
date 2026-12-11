@@ -1,9 +1,9 @@
 // Пасхалки конторы. Каждая засчитывается на сервере один раз (rpc_egg_found) и приносит ЛК;
 // находки видны в профиле и на LuzBet TV. Локальный журнал — только кэш.
 // 1) SQL в любом поле ввода; 2) семь кликов по логотипу → «Отдел жалоб»; 3) код Konami → «режим главбуха».
-import { h, fmt } from "./ui.js?v=2.9.0";
-import { rpc } from "./api.js?v=2.9.0";
-import { sudoNext, eggRank } from "./egg-logic.mjs?v=2.9.0";
+import { h, fmt } from "./ui.js?v=2.9.1";
+import { rpc } from "./api.js?v=2.9.1";
+import { sudoNext, eggRank } from "./egg-logic.mjs?v=2.9.1";
 
 const KEY = "lb-eggs";
 export const sudoStep = (buffer, key) => sudoNext(buffer, key);
@@ -99,6 +99,13 @@ export async function requestEggMotion() {
 export async function submitEggWord(word) {
   const r = await rpc("rpc_egg_word", { p_word: String(word).trim() });
   if (r?.fresh) toast(`🥚 Пасхалка «${r.title}» — ${r.found} из ${r.total} · +${fmt(r.reward)} ЛК`, "ok");
+  if (r?.balance != null) setBalance(r.balance);
+  return r;
+}
+
+export async function submitTvCode(code) {
+  const r = await rpc('rpc_egg_tv_code', { p_code: String(code).trim() });
+  if (r?.fresh) toast(`🥚 Пасхалка «${r.title}» — +${fmt(r.reward)} ЛК`, 'ok');
   if (r?.balance != null) setBalance(r.balance);
   return r;
 }
@@ -288,13 +295,13 @@ export function eggsCard() {
       : h("li", {}, h("b", {}, "❔ ???"), h("span", { class: "muted" }, (x.level || "секрет") + " · " + fmt(x.reward) + " ЛК"));
     card.replaceChildren(
       h("div", { class: "row between" }, h("h3", {}, "Журнал пасхалок"), h("b", { class: "num" }, eggs.filter((x) => x.title).length + " из " + eggs.length)),
-      h("p", { class: "muted" }, `Найдено ${j.found} из ${j.total} · ${eggTitle(j.found)}`),
+      h("p", { class: "muted" }, `Найдено ${j.found} из ${j.total} · ${eggTitle(j.found, j.total)}`),
       h("div", { class: "row" }, word, wordSubmit),
       h("p", { class: "muted egg-small" }, "Контора спрятала несколько секретов. За каждую находку — премия, а весь офис узнаёт о ней по телевизору."),
       h("a", { class: "btn sm block", href: "#/eggs" }, "🥚 Подсказки и все пасхалки"),
       h("ul", { class: "egg-list" }, eggs.map((x) => row(x, "🥚"))),
       h("div", { class: "row between egg-rare-head" }, h("h3", {}, "Журнал редкостей"), h("b", { class: "num" }, rare.filter((x) => x.title).length + " из " + rare.length)),
-      h("p", { class: "muted egg-small" }, "Событие случается примерно раз на 500 раундов и решается на сервере. Каждая первая редкость — премия 1 000 ЛК."),
+      h("p", { class: "muted egg-small" }, "Сервер отмечает случайные редкости и особые исходы завершённых раундов. Премия за каждую — один раз."),
       h("ul", { class: "egg-list" }, rare.map((x) => row(x, "✨"))),
       h("p", { class: "muted egg-small" }, "Всего премий: " + fmt(j.earned) + " ЛК."));
   }).catch(() => card.replaceChildren(h("h3", {}, "Журнал пасхалок"), h("p", { class: "muted" }, "Архив временно недоступен.")));

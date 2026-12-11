@@ -1,6 +1,6 @@
 // Fixed labels only. No account IDs, error text, arguments, URLs or browser fingerprints.
 const sampled = !globalThis.__lbReplay && Math.random() < 0.25;
-const version = "2.9.0";
+const version = "2.9.1";
 let page = "other", queue = [], timer, firstFlush, frame, send, loading = true, loadStart = 0;
 const device = () => matchMedia("(max-width: 720px)").matches ? "mobile" : "desktop";
 function record(m, l, value) {

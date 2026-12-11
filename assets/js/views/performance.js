@@ -1,5 +1,5 @@
-import { rpc } from "../api.js?v=2.9.0";
-import { h, clear, fmt } from "../ui.js?v=2.9.0";
+import { rpc } from "../api.js?v=2.9.1";
+import { h, clear, fmt } from "../ui.js?v=2.9.1";
 
 const metrics = {
   load:["До первого экрана","мс"], route:["Открытие раздела","мс"],
