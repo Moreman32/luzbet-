@@ -1,3 +1,4 @@
+import {percentile as die,paintDie,spinDie} from '../trip/dice.mjs?v=2.10.4';
 import {outcome,endings,symbols,tiers,encounters,flavour} from '../trip/stories.mjs?v=2.10.2';
 import {h,clear,fmt,toast,betInput,send,key,activeRound,settle,fairBadge,switcher} from './game-kit.js?v=2.9.1';
 import {drawer} from '../ui.js?v=2.9.1';
@@ -13,7 +14,7 @@ const describe=n=>n.deal!=null?encounters[Math.floor(n.deal/2)][1]+' · '+encoun
  n.item!=null?n.combo>=0?'Рецепт · '+recipes[n.combo]:'Использовано · '+items[n.item]:
  all[n.event][0]+' · '+(n.hit?'успех':'неудача')+(n.loot!=null?' · '+items[n.loot]:'')+(n.egg>=0?' · 🥚 '+relics[n.egg]:'');
 // The server compares a 0..9999 draw to chance * 100. Show the same draw as a high-roll check.
-const die=n=>100-Math.floor(n.roll/100);
+
 const check=n=>'Выпало '+die(n)+' · нужно '+(101-n.chance)+' или больше';
 const guide=[
  'Пройдите восемь развилок и убедите босса. После любого из первых семи шагов можно забрать добычу и уехать. На старте у вас 97% ставки.',
@@ -26,7 +27,7 @@ const guide=[
  'Выше шанс — меньше прибавка при успехе. Расчёт в долях 1/10 000 ЛК, выплата целыми вниз. Предел и округления снижают возврат. Прогресс коллекции сохраняется при любом завершении.'
 ];
 export async function mount(root,{app,initial}){
- if(!document.getElementById('trip-css'))document.head.append(h('link',{id:'trip-css',rel:'stylesheet',href:'assets/css/expedition.css?v=2.10.3'}));
+ if(!document.getElementById('trip-css'))document.head.append(h('link',{id:'trip-css',rel:'stylesheet',href:'assets/css/expedition.css?v=2.10.4'}));
  if(!initial)await app.refreshMe();
  let selected=0;
  let r=activeRound(app,'expedition'),z=r?.state.zone??0,busy=false,panel,disposed=false;
@@ -49,24 +50,39 @@ export async function mount(root,{app,initial}){
          sub(Array.isArray(v)?v[1]:k==='eggs'?'Секрет найден':effect(i,k==='combos'))):'● ● ●'))))));
    }catch(e){toast(e.message,'error')}
  }
+ let roll;
+ function lockMap(){
+   for(const node of page.querySelectorAll('.xp-map,.xp-status'))node.inert=true;
+ }
+ function rolling(move){
+   const {chance,id,mode}=odds(r.state,move);
+   const area=page.querySelector('.xp-fork');
+   const canvas=h('canvas',{width:400,height:400,'aria-hidden':'true'});
+   const skip=button('xp-skip',()=>{},'Пропустить вращение');
+   const stage=box('xp-stage',box('xp-label',all[id][mode+2]),
+     box('xp-target','Нужно '+(101-chance)+' или больше'),
+     box('xp-gem',canvas),box('xp-verdict','Бросок…'));
+   lockMap();
+   clear(area,stage,skip);
+   stage.scrollIntoView({block:'nearest',behavior:'instant'});
+   skip.focus({preventScroll:true});
+   const animation=spinDie(canvas,skip);
+   animation.ended.then(()=>{if(skip.isConnected)skip.textContent='Ждём результат…'});
+   return {...animation,canvas,stage};
+ }
  async function act(move){
    if(busy||disposed)return;
    closePopup();
-   busy=true;page.inert=true;page.setAttribute('aria-busy','true');
+   busy=true;
    const begin=move===undefined,prior=r;
+   if(move<6)roll=rolling(move);
+   else{page.inert=true;page.setAttribute('aria-busy','true')}
    let completed=false;
    try{
     const args=begin?{p_bet:bet.get(),p_zone:z}:{p_round_id:r.id,p_seq:r.state.log.length,p_move:move};
     const data=await send(begin?'rpc_trip_start':'rpc_trip_move',{...args,p_idempotency_key:key('trip')});
     if(disposed)return;
-    if(!begin&&move<6){
-      const canvas=page.querySelector('canvas');
-      if(prior.state.turn<8)await travel(canvas,z,prior.state.turn+1,Math.floor(move/3));
-      else if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&canvas.animate){
-        const hit=data.round.state.last.hit;
-        await canvas.animate([{transform:'none'},{transform:hit?'scale(1.05) translateX(-6px)':'translateX(6px)',filter:hit?'brightness(1.35)':'sepia(.75)'},{transform:'none'}],{duration:280}).finished.catch(()=>{});
-      }
-    }
+    if(roll)await roll.ended;
     if(disposed)return;
     r=data.round;
     if(begin||move<6)selected=0;
@@ -79,12 +95,15 @@ export async function mount(root,{app,initial}){
     toast(e.message,'error');
     try{await app.refreshMe();r=activeRound(app,'expedition');z=r?.state.zone??z}
     catch{clear(page,box('xp-box stack','Связь прервалась. Проверьте состояние поездки перед продолжением.',button('btn',()=>location.reload(),'Восстановить')));return}
-   }finally{busy=false;page.inert=false;page.removeAttribute('aria-busy')}
+   }finally{roll?.stop();busy=false;page.inert=false;page.removeAttribute('aria-busy')}
    if(!disposed){
-     draw();
-     if(begin||move<6||r?.status==='finished')page.scrollIntoView({block:'start'});
      if(completed)result(prior.state,r,move);
+     else{
+       draw();
+       if(begin)page.scrollIntoView({block:'start'});
+     }
    }
+   roll=null;
  }
  let popup;
  function closePopup(){popup?.close();popup?.remove();popup=null}
@@ -106,9 +125,6 @@ export async function mount(root,{app,initial}){
        b.disabled=!!reason;return b;
      })));
  }
- function badge(id,s){
-   return box('xp-treasure '+cls(id),box('xp-symbol',symbols[id]),box('',sub(tiers[Math.floor(id/12)]+' · в рюкзаке'),title(items[id]),sub(effect(id)),s.bag.some(a=>a!==id&&a%20===id%20)&&title("🧪 Доступен рецепт «"+recipes[id%20]+"»")));
- }
  function changes(a,b){
    const parts=[];
    for(const [label,old,val,sign] of [
@@ -126,9 +142,7 @@ export async function mount(root,{app,initial}){
    const s=round.state,n=s.last,done=round.status==='finished',step=move<6;
    let heading,icon,story,caption,choice,loot,extra;
    if(step){
-     const [picture]=endings[n.event];
-     icon=picture;heading=all[n.event][0];story=outcome(n);
-     caption=(before.turn>=8?'Босс':'Этап '+s.turn+' из 8')+'  /  '+heading;
+     story=outcome(n);
      choice='«'+all[n.event][n.mode+2]+'»';
      loot=n.loot;
      if(!n.hit&&before.shield)extra='Щит принял удар. Сердце осталось с вами.';
@@ -149,22 +163,50 @@ export async function mount(root,{app,initial}){
      icon=mix?'🧪':symbols[n.item];heading=mix?recipes[n.combo]:items[n.item];caption=mix?'Рецепт сработал':'Предмет использован';
      story=mix?items[before.bag[Math.floor((move-20)/4)]]+' + '+items[before.bag[move%4]]+' → '+heading:flavour[n.item%12];
    }
-   const next=done?{LOST:'Поездка прервана',WON:'Босс сдался',JACKPOT:'Максимальная выплата!',CASHED:'Вы дома'}[s.phase]:
-     s.turn>=8?'Терпение босса · '+s.boss+' / 100':'Пройдено '+s.turn+' из 8';
-   const art=h('canvas',{width:384,height:148,'aria-hidden':'true'});
-   render(art,z,before.turn,1,0,roadside(before),s.map[16]%2);
-
-   const go=button('btn primary xp-go',closePopup,done?'К итогам поездки':step&&s.turn<8?'К этапу '+(s.turn+1)+' →':step&&s.turn===8?'К боссу →':'Продолжить →');
-   go.autofocus=true;
-   show(box('xp-result',box('xp-postcard',art,step&&n.roll!=null?
-      box('xp-roll '+(n.hit?'won':'miss'),box('xp-die',title(die(n))),box('',title(n.hit?'Успех!':'Неудача'),sub('Нужно '+(101-n.chance)+' или больше'))):box('xp-token',icon)),
-    box('xp-stack xp-copy',box('xp-label '+(step&&!n.hit?'xp-bad':''),caption),h('h2',{id:'xp-heading'},choice||heading),
-     h('p',{},story),changes(before,s),extra&&sub(extra),
-     loot!=null&&(done?sub('В коллекцию · '+items[loot]):badge(loot,s)),
-     step&&n.egg>=0&&title('🥚 Тайный сувенир · '+relics[n.egg]),
-     box('xp-row',sub(next),title((done?'Выплата ':'Всего ')+money(done?round.payout:amount(s))))),
-     box('xp-popupfoot',go)));
-   popup.scrollTop=0;
+   const area=page.querySelector('.xp-fork');
+   lockMap();
+   const stage=step?roll.stage:box('xp-note',box('xp-label',caption),h('h2',{},icon+' '+heading));
+   if(step){
+     const score=die(n);
+     paintDie(roll.canvas,1,score,n.hit);
+     stage.classList.add(n.hit?'won':'miss');
+     const verdict=stage.querySelector('.xp-verdict');
+     verdict.textContent=n.hit?'Успех!':'Неудача';
+     stage.setAttribute('aria-label',choice+' · '+check(n)+' · '+verdict.textContent);
+     stage.setAttribute('role','img');
+   }
+   const go=button('btn primary xp-go',async()=>{
+     if(busy||disposed)return;
+     busy=true;go.disabled=true;
+     try{
+       if(step&&before.turn<8)await travel(page.querySelector('.xp-scene canvas'),z,before.turn+1,Math.floor(move/3));
+     }finally{
+       busy=false;
+       if(!disposed){
+         draw();
+         if(step||done)page.scrollIntoView({block:'start',behavior:'instant'});
+         const focus=page.querySelector('.xp-story h2,.xp-total,.xp-fork h2');
+         if(focus){focus.tabIndex=-1;focus.focus({preventScroll:true})}
+       }
+     }
+   },done?'К итогам поездки':step&&s.turn<8?'К этапу '+(s.turn+1)+' →':step&&s.turn===8?'К боссу →':'Продолжить →');
+   const narrative=box('xp-after',h('p',{},story),changes(before,s),extra&&sub(extra),
+     loot!=null&&box('xp-found',box('xp-symbol',symbols[loot]),box('',title(items[loot]),sub(done?'В коллекцию':effect(loot).replace('п.п. к остатку','п.п. к сохранению добычи').replace('п.п. к шансу','п.п. к шансу успеха')))),
+     step&&n.egg>=0&&title('✦ Сувенир · '+relics[n.egg]),go);
+   clear(area,stage,narrative);
+   area.setAttribute('aria-live','polite');
+   const map=page.querySelector('.xp-map');
+   map.querySelector('.xp-journey').replaceWith(journey(s,()=>{}));
+   map.querySelector('.xp-belt').replaceWith(inventory(s));
+   map.querySelector('.xp-stop')?.remove();
+   map.querySelector(':scope > small')?.remove();
+   map.querySelector('.xp-sign').textContent=places[z];
+   const status=page.querySelector('.xp-status');
+   clear(status,box('',sub(done?'Выплата':'Добыча'),title(money(done?round.payout:amount(s)))),
+     box('xp-life',title('♥'.repeat(s.hp)),s.shield?sub('🛡 '+s.shield):null),
+     s.safe?sub('🔒 '+fmt(s.safe)):null);
+   go.focus({preventScroll:true});
+   area.scrollIntoView({block:'nearest',behavior:'instant'});
  }
  function inspect(s,index){
    const a=s.bag[index],next=structuredClone(s);
@@ -239,7 +281,7 @@ export async function mount(root,{app,initial}){
        s.boss>1?'−'+Math.min(s.boss-1,8)+' боссу':'',(s.hp<5?'+1 ♥ и ':'')+'10 монет'][id%5];
      clear(area,box('xp-story',box('xp-row',box('xp-label',fight?'Финальная встреча':id>=100?'Тайная тропа':'Путь '+(lane+1)+' из 2'),route),
        h('h2',{},endings[id][0]+' '+name),h('p',{class:'xp-intro'},text)),
-       box('xp-row xp-prompt',title(fight?'Сведите терпение к нулю':'Бросить кость'),sub(fight?'★ Слабое место':gift?'Бонус · '+gift:'')),
+       box('xp-row xp-prompt',title(fight?'Сведите терпение к нулю':s.turn?'Выберите действие':'Нажмите для броска'),sub(fight?'★ Слабое место':gift?'Бонус · '+gift:'')),
        box('xp-road',moves.map((label,i)=>{
          const m=lane*3+i,{chance,win}=odds(s,m);
          const gain=s.safe+Math.floor(win/1e4)-amount(s);
@@ -317,5 +359,5 @@ export async function mount(root,{app,initial}){
     fork(s)));
  }
  draw();
- return ()=>{disposed=true;closePopup();panel?.close()};
+ return ()=>{disposed=true;roll?.stop();closePopup();panel?.close()};
 }
