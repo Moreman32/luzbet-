@@ -1,11 +1,14 @@
 {
   "devDependencies": {
     "@electric-sql/pglite": "0.3.14",
+    "esbuild": "0.28.1",
     "playwright": "1.56.1",
     "wrangler": "^4.104.0"
   },
   "scripts": {
-    "test": "node --test tests/shop/*.test.mjs tests/eggs/*.test.mjs tests/ai-lab/*.test.mjs tests/editorial/*.test.mjs tests/humor/core.test.mjs tests/tv/*.test.mjs tests/universe/*.test.mjs tests/broadcast/model.test.mjs",
+    "build:prod": "node scripts/production.mjs",
+    "test:perf": "node tests/perf/lobby.mjs",
+    "test": "node --test tests/perf/*.test.mjs tests/shop/*.test.mjs tests/eggs/*.test.mjs tests/ai-lab/*.test.mjs tests/editorial/*.test.mjs tests/humor/core.test.mjs tests/tv/*.test.mjs tests/universe/*.test.mjs tests/broadcast/model.test.mjs",
     "test:broadcast:db": "node --test tests/broadcast/database.test.mjs tests/broadcast/rollback.test.mjs",
     "test:broadcast:visual": "node tests/broadcast/visual.mjs",
     "test:broadcast:integration": "node tests/broadcast/integration.mjs",

@@ -1,8 +1,8 @@
 // Новогоднее оформление «Советский Новый год»: гирлянда, ёлочные игрушки, снег, открытка в лобби.
 // Включается само с 1 декабря по 14 января. Чисто декоративное: pointer-events:none, игры и вёрстку не трогает.
 // Принудительно: ?ny=1 / ?ny=0 в адресе (запоминается). Снег отключается кнопкой ❄ в шапке.
-import { h } from "./ui.js?v=2.8.1";
-import { rpc } from "./api.js?v=2.8.1";
+import { h } from "./ui.js?v=2.9.0";
+import { rpc } from "./api.js?v=2.9.0";
 
 const KEY = "lb-ny", SNOW_KEY = "lb-ny-snow";
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -175,7 +175,7 @@ export function showOrderOnce(modal) {
 
 // ---------- Мандарины: 12 штук по разделам. Учёт — на сервере (rpc_ny_mandarin), здесь только кэш ----------
 const MAND_KEY = "lb-ny-mandarins", MAND_WON_KEY = "lb-ny-mandarin-won";
-const MAND_ROUTES = ["lobby", "line", "rating", "history", "fairness", "office", "profile", "roulette", "blackjack", "slots", "crash", "dice"];
+const MAND_ROUTES = ["lobby", "mines", "rating", "history", "fairness", "office", "profile", "roulette", "blackjack", "slots", "crash", "dice"];
 const RANKS = [[1, "Стажёр по цитрусовым"], [3, "Младший инспектор мандаринов"], [6, "Старший кладовщик праздника"], [9, "Заведующий цитрусовым складом"], [12, "Главный мандариновый аудитор конторы"]];
 const FOUND_LINES = [
   "Мандарин изъят и оприходован.", "Склад благодарит за бдительность.", "Найден мандарин. Кожура сдаётся отдельно.",

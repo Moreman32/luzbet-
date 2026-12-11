@@ -1,23 +1,35 @@
 // Shared building blocks for game views. Cosmetic + transport only: every number that matters comes from the server.
-import { rpc, sb, ApiError } from "../api.js?v=2.8.1";
-import { afterRound } from "../achievements.js?v=2.8.1";
-import { h, clear, fmt, signed, toast, store, newKey, sleep } from "../ui.js?v=2.8.1";
-import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.8.1";
-import { sfx } from "../sound.js?v=2.8.1";
-import { bigWin, maybeFunnyEvent } from "./shared.js?v=2.8.1";
-import { nyCelebrate, nyLine } from "../newyear.js?v=2.8.1";
+import { rpc, sb, ApiError } from "../api.js?v=2.9.0";
+import { afterRound } from "../achievements.js?v=2.9.0";
+import { h, clear, fmt, signed, toast, store, newKey, sleep } from "../ui.js?v=2.9.0";
+import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.9.0";
+import { sfx } from "../sound.js?v=2.9.0";
+import { bigWin, maybeFunnyEvent } from "./shared.js?v=2.9.0";
+import { nyCelebrate, nyLine } from "../newyear.js?v=2.9.0";
 
-import { GAMES } from "./games.js?v=2.8.1";
+import { GAMES } from "./games.js?v=2.9.0";
 export { GAMES };
 export const gameBySlug = (s) => GAMES.find((g) => g.slug === s);
 
+// Only rule versions are cached. The server validates every bet.
 const ruleCache = new Map();
 export async function currentRules(slug, fallback = {}) {
-  if (ruleCache.has(slug)) return ruleCache.get(slug);
-  const { data } = await sb.from("game_rule_versions").select("id,rules").eq("game_slug", slug).eq("is_current", true).maybeSingle();
-  const r = { id: data?.id || null, ...(fallback || {}), ...(data?.rules || {}) };
-  ruleCache.set(slug, r);
-  return r;
+  const cached = ruleCache.get(slug);
+  if (cached && cached.until > Date.now()) return cached.promise;
+  const entry = { until: Date.now() + 60000 };
+  entry.promise = (async () => {
+    const { data, error } = await sb.from("game_rule_versions").select("id,rules").eq("game_slug", slug).eq("is_current", true).maybeSingle();
+    if (error || !data?.id) {
+      if (ruleCache.get(slug) === entry) ruleCache.delete(slug);
+      if (error) throw error;
+    }
+    return { ...fallback, ...data?.rules, id: data?.id || null };
+  })().catch(error => {
+    if (ruleCache.get(slug) === entry) ruleCache.delete(slug);
+    throw error;
+  });
+  ruleCache.set(slug,entry);
+  return entry.promise;
 }
 
 // Horizontal game switcher shown above every game.

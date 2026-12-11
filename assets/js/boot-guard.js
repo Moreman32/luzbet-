@@ -1,8 +1,6 @@
 // Classic (non-module) script: if the app has not rendered within 10 s — e.g. the browser mixed stale cached
 // modules with new ones — show a readable message and a one-click hard reload instead of an endless "Загрузка…".
 (function () {
-  var fonts = document.getElementById("fonts");
-  if (fonts) fonts.media = "all";
   var errors = [];
   window.addEventListener("error", function (e) { errors.push(String(e.message || e.error || "")); });
   window.addEventListener("unhandledrejection", function (e) { errors.push(String(e.reason && e.reason.message || e.reason || "")); });

@@ -1,12 +1,14 @@
-import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, activeRound, settle, resultTag, flash, errorToast, footnote, currentRules } from "./game-kit.js?v=2.8.1";
-import { store } from "../ui.js?v=2.8.1";
+import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, activeRound, settle, resultTag, flash, errorToast, footnote, currentRules } from "./game-kit.js?v=2.9.0";
+import { store } from "../ui.js?v=2.9.0";
 
 // Display-only multiplier table (the server computes the exact payout).
 const mult = (m, k) => { let x = 0.97; for (let i = 0; i < k; i++) x *= (25 - i) / (25 - m - i); return k ? x : 1; };
 
-export async function mount(root, { app }) {
-  try { await app.refreshMe(); } catch { /* cached */ }
-  const rules = await currentRules("mines", { minBet: 1, maxBet: 5000 });
+export async function mount(root, { app, initial }) {
+  const [rules] = await Promise.all([
+    currentRules("mines", { minBet: 1, maxBet: 5000 }),
+    initial ? null : app.refreshMe().catch(() => null),
+  ]);
   let round = activeRound(app, "mines");
   let mines = store.get("mines-count", 3);
   let busy = false;

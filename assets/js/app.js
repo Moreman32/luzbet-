@@ -1,43 +1,70 @@
-import { sb, rpc, login, logout, ApiError } from "./api.js?v=2.8.1";
-import { h, clear, icon, fmt, toast, modal, actionButton, store } from "./ui.js?v=2.8.1";
-import { meme, lines } from "./memes.js?v=2.8.1";
-import { supportButton } from "./support.js?v=2.8.1";
-import { avatarWithFrame } from "./cosmetics.js?v=2.8.1";
-import { initAchievements, checkNow } from "./achievements.js?v=2.8.1";
-import { installEggs, stopEggScan } from "./eggs.js?v=2.8.1";
-import { missingRoute } from "./egg-logic.mjs?v=2.8.1";
-import { installLive, stopLive } from "./live.js?v=2.8.1";
-import { decorateShell, nyActive, NY_TICKER, nyLoading, placeMandarin, showOrderOnce, syncMandarins } from "./newyear.js?v=2.8.1";
-import { sfx } from "./sound.js?v=2.8.1";
+import { monitor, screenReady } from "./perf.js?v=2.9.0";
+import { sb, rpc, login, logout, ApiError } from "./api.js?v=2.9.0";
+import { h, clear, icon, fmt, toast, modal, actionButton, store } from "./ui.js?v=2.9.0";
+import { meme, lines } from "./memes.js?v=2.9.0";
+import { supportButton } from "./support.js?v=2.9.0";
+import { avatarWithFrame } from "./cosmetics.js?v=2.9.0";
+import { initAchievements, checkNow } from "./achievements.js?v=2.9.0";
+import { installEggs, stopEggScan } from "./eggs.js?v=2.9.0";
+import { missingRoute } from "./egg-logic.mjs?v=2.9.0";
+import { installLive, stopLive } from "./live.js?v=2.9.0";
+import { decorateShell, nyActive, NY_TICKER, nyLoading, placeMandarin, showOrderOnce, syncMandarins } from "./newyear.js?v=2.9.0";
+import { sfx } from "./sound.js?v=2.9.0";
 if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash);
 
 const VIEWS = {
-  lobby: () => import("./views/lobby.js?v=2.8.1"),
-  roulette: () => import("./views/roulette.js?v=2.8.1"),
-  blackjack: () => import("./views/blackjack.js?v=2.8.1"),
-  slots: () => import("./views/slots.js?v=2.8.1"),
-  crash: () => import("./views/crash.js?v=2.8.1"),
-  dice: () => import("./views/dice.js?v=2.8.1"),
-  mines: () => import("./views/mines.js?v=2.8.1"),
-  higher_lower: () => import("./views/higher-lower.js?v=2.8.1"),
-  plinko: () => import("./views/plinko.js?v=2.8.1"),
-  horse: () => import("./views/horse.js?v=2.8.1"),
-  rating: () => import("./views/rating.js?v=2.8.1"),
-  line: () => import("./views/line.js?v=2.8.1"),
-  office: () => import("./views/office.js?v=2.8.1"),
-  history: () => import("./views/history.js?v=2.8.1"),
-  fairness: () => import("./views/fairness.js?v=2.8.1"),
-  profile: () => import("./views/profile.js?v=2.8.1"),
-  shop: () => import("./views/shop.js?v=2.8.1"),
-  eggs: () => import("./views/eggs.js?v=2.8.1"),
-  admin: () => import("./views/admin.js?v=2.8.1"),
+  lobby: () => import("./views/lobby.js?v=2.9.0"),
+  roulette: () => import("./views/roulette.js?v=2.9.0"),
+  blackjack: () => import("./views/blackjack.js?v=2.9.0"),
+  slots: () => import("./views/slots.js?v=2.9.0"),
+  crash: () => import("./views/crash.js?v=2.9.0"),
+  dice: () => import("./views/dice.js?v=2.9.0"),
+  mines: () => import("./views/mines.js?v=2.9.0"),
+  higher_lower: () => import("./views/higher-lower.js?v=2.9.0"),
+  plinko: () => import("./views/plinko.js?v=2.9.0"),
+  horse: () => import("./views/horse.js?v=2.9.0"),
+  rating: () => import("./views/rating.js?v=2.9.0"),
+  line: () => import("./views/line.js?v=2.9.0"),
+  office: () => import("./views/office.js?v=2.9.0"),
+  history: () => import("./views/history.js?v=2.9.0"),
+  fairness: () => import("./views/fairness.js?v=2.9.0"),
+  profile: () => import("./views/profile.js?v=2.9.0"),
+  shop: () => import("./views/shop.js?v=2.9.0"),
+  eggs: () => import("./views/eggs.js?v=2.9.0"),
+  admin: () => import("./views/admin.js?v=2.9.0"),
 };
 const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", businka: "slots", businka_slots: "slots" };
 const GAME_ROUTES = new Set(["roulette", "blackjack", "slots", "crash", "dice", "mines", "higher_lower", "plinko", "horse"]);
-const NAV = [["lobby", "Игры"], ["line", "Линия"], ["rating", "Рейтинг"], ["shop", "🛒 Магазин"], ["eggs", "🥚 Пасхалки"], ["office", "Контора"]];
+const NAV = [["lobby", "Игры"], ["rating", "Рейтинг"], ["shop", "🛒 Магазин"], ["eggs", "🥚 Пасхалки"], ["office", "Контора"]];
 // Всегда в «Ещё ▾».
 const NAV_MORE = [["history", "История"], ["fairness", "Честность"]];
 // Эти пункты никогда не уходят в «Ещё», даже на узком экране.
+// Only load the game module on intent. No mount, balance or bet RPC here.
+let intent, styles;
+function gameStyles() {
+  if (!styles) styles = new Promise((resolve,reject) => {
+    const link = document.createElement("link");
+    link.rel="stylesheet";
+    link.href="assets/css/games.css?v=2.9.0";
+    link.onload=()=>resolve();
+    link.onerror=()=>{ styles=null; link.remove(); reject(Error("Не загрузились стили игры")); };
+    document.head.append(link);
+  });
+  return styles;
+}
+function warmGame(event) {
+  const link = event.target.closest?.("a[href^='#/']");
+  const key = link?.hash.slice(2);
+  const net = navigator.connection;
+  if (!GAME_ROUTES.has(key) || net?.saveData || /(^|-)2g$/.test(net?.effectiveType)) return;
+  clearTimeout(intent);
+  const start = () => { if (!document.hidden) void Promise.all([VIEWS[key](),gameStyles()]).catch(() => {}); };
+  if (event.type === "pointerover") {
+    intent = setTimeout(start, 110);
+    link.addEventListener("pointerleave", () => clearTimeout(intent), {once:true});
+  } else start();
+}
+for (const type of ["pointerover","touchstart","focusin"]) document.addEventListener(type,warmGame,{passive:true});
 const NAV_KEEP = new Set(["eggs"]);
 
 export const app = {
@@ -132,7 +159,7 @@ function shell(active) {
     h("div", { class: "spacer" }),
     bal,
     h("a", { class: "avatar-btn", href: "#/profile", title: "Профиль", "aria-label": "Профиль" }, avatarWithFrame(app.me, "btn"))));
-  const tabs = [["lobby","Игры","grid"],["line","Линия","trophy"],["rating","Рейтинг","history"],["office","Контора","office"],["profile","Профиль","user"]].map(([k, label, ic]) =>
+  const tabs = [["lobby","Игры","grid"],["rating","Рейтинг","trophy"],["office","Контора","office"],["profile","Профиль","user"]].map(([k, label, ic]) =>
     h("a", { href: "#/" + k, class: cur === k ? "active" : null }, icon(ic), label));
   const main = h("main", { class: "page", id: "main" });
   const tick = [...(nyActive() ? NY_TICKER : []), ...lines("office.ticker")].sort(() => Math.random() - 0.5).slice(0, 12);   // cosmetic order only
@@ -158,12 +185,13 @@ async function route(initial = false) {
   const key = missingRoute(view,VIEWS) ? "missing" : view;
   if (key === "shop" && app.me.shopAllowed === false) return app.go("lobby");
   if (key === "admin" && !["admin", "owner"].includes(app.me.role)) return app.go("lobby");
+  const start = performance.now();
   const seq = ++routeSeq;
   if (app.cleanup) { try { app.cleanup(); } catch { /* ignore */ } app.cleanup = null; }
   const main = shell(key === "missing" ? "lobby" : key);
   if (key === "missing") {
     const index = h("button", { class: "btn ghost", onclick: async () => {
-      const { rpc } = await import("./api.js?v=2.8.1");
+      const { rpc } = await import("./api.js?v=2.9.0");
       const r = await rpc("rpc_egg_found", { p_egg: "not_found" });
       if (r?.fresh) toast(`🥚 Пасхалка «${r.title}» — ${r.found} из ${r.total} · +${fmt(r.reward)} ЛК`, "ok");
       if (r?.balance != null) app.setBalance(r.balance);
@@ -180,14 +208,16 @@ async function route(initial = false) {
     // Only the profile needs the collection count during mount.
     const [mod, kit] = await Promise.all([
       moduleReady,
-      GAME_ROUTES.has(key) ? import("./views/game-kit.js?v=2.8.1") : null,
+      GAME_ROUTES.has(key) ? import("./views/game-kit.js?v=2.9.0") : null,
       key === "profile" ? seasonalReady : null,
+      GAME_ROUTES.has(key) ? gameStyles() : null,
     ]);
     if (seq !== routeSeq) return;
     clear(main);
     const cleanup = await mod.mount(main, { app, sub, params, initial });
     if (seq !== routeSeq) { cleanup?.(); return; }
     app.cleanup = cleanup || null;
+    screenReady(key,start,!!kit);
     if (kit && !main.querySelector(".game-switch") && main.firstElementChild) {
       const { GAMES, howTo, switcher } = kit;
       const g = GAMES.find((x) => x.route === key), how = g ? howTo(g.slug) : null;
@@ -207,6 +237,7 @@ async function route(initial = false) {
 
 function renderLogin() {
   ++routeSeq;
+  monitor(null);
   stopLive();
   stopEggScan();
   if (app.cleanup) { try { app.cleanup(); } catch { /* ignore */ } app.cleanup = null; }
@@ -267,6 +298,7 @@ export function passwordChangeDialog({ forced = false } = {}) {
 }
 
 async function boot(fresh = false) {
+  const loadStart = fresh ? performance.now() : 0;
   const { data } = await sb.auth.getSession();
   if (!data.session) { app.me = null; return renderLogin(); }
   try {
@@ -281,6 +313,7 @@ async function boot(fresh = false) {
       h("p", { class: "muted" }, e.message), h("button", { class: "btn", onclick: () => boot() }, "Повторить"))));
     return;
   }
+  monitor(args => sb.rpc("rpc_perf_batch",args),loadStart);
   seasonalReady = syncMandarins();
   void route(true);
   try { installEggs(toast, modal, (b) => app.setBalance(b)); } catch { /* пасхалки не мешают кассе */ }

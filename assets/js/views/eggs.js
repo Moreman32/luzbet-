@@ -1,9 +1,9 @@
-import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.8.1";
+import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.9.0";
 // Страница «Пасхалки»: все секреты конторы с подсказками, премиями и статусом находок.
 // Подсказка видна сразу; прямой рецепт — по кнопке «Сильная подсказка», чтобы искать было интересно.
-import { rpc } from "../api.js?v=2.8.1";
-import { h, fmt } from "../ui.js?v=2.8.1";
-import { requestEggMotion } from "../eggs.js?v=2.8.1";
+import { rpc } from "../api.js?v=2.9.0";
+import { h, fmt } from "../ui.js?v=2.9.0";
+import { requestEggMotion } from "../eggs.js?v=2.9.0";
 
 const HINTS = {
   drop: ["Самый страшный сон DBA. Наберите его в любом текстовом поле сайта — сохранять не нужно.",
@@ -36,7 +36,7 @@ const RARE_GAME = {
 };
 
 // Мандарины: номер места = индекс страницы (как MAND_ROUTES в newyear.js).
-const MAND_PAGES = [["lobby", "Игры"], ["line", "Линия"], ["rating", "Рейтинг"], ["history", "История"], ["fairness", "Честность"], ["office", "Контора"],
+const MAND_PAGES = [["lobby", "Игры"], ["mines", "Минное поле бухгалтерии"], ["rating", "Рейтинг"], ["history", "История"], ["fairness", "Честность"], ["office", "Контора"],
   ["profile", "Профиль"], ["roulette", "Рулетка"], ["blackjack", "Блэкджек"], ["slots", "Бусинка"], ["crash", "Крэш"], ["dice", "Кубик"]];
 
 function mandarinsCard(m) {
@@ -105,7 +105,7 @@ export async function mount(root) {
     h("section", { class: "card stack" },
       h("button", { class: "btn ghost sm", onclick: async () => {
         const allowed = await requestEggMotion();
-        const { toast } = await import("../ui.js?v=2.8.1");
+        const { toast } = await import("../ui.js?v=2.9.0");
         toast(allowed ? "Датчик движения доступен. Дальше — внимательность." : "Доступ к датчику движения не получен.", allowed ? "ok" : "error");
       } }, "📱 Разрешить датчик движения на телефоне"),
       h("div", { class: "row between" }, h("h3", {}, "Секреты сайта"), h("b", { class: "num" }, eggs.filter((x) => x.mine).length + " из " + eggs.length)),

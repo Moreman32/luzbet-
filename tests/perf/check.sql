@@ -1,0 +1,31 @@
+do $$
+declare u uuid:=auth.uid(); a jsonb; b jsonb;
+begin
+ assert (public.rpc_year_certificate()->>'rounds')::int=4100;
+ assert not has_function_privilege('anon','public.rpc_perf_report(int)','execute');
+ assert not has_table_privilege('authenticated','private.perf_samples','select');
+ begin perform public.rpc_perf_report(1); raise exception 'admin guard'; exception when insufficient_privilege then null;end;
+ perform public.rpc_perf_batch('2.9.0','mobile','[{"m":"load","l":"lobby","v":330},{"m":"rpc","l":"rpc_me","v":12},{"m":"load","l":"secret","v":4}]');
+ perform public.rpc_perf_batch('2.9.0','mobile','[{"m":"load","l":"lobby","v":999}]');
+ assert (select count(*)=2 from private.perf_samples);
+ perform pg_temp.rounds(3);
+ assert (select count(*)=3 from private.perf_pending where uid=u);
+ assert private.ach_state(u)=private.ach_state_pre_perf(u);
+ assert (select count(*)=0 from private.perf_pending where uid=u);
+ delete from private.perf_progress where uid=u;
+ assert private.ach_state(u)=private.ach_state_pre_perf(u);
+ a:=public.rpc_achievements_check();
+ b:=public.rpc_achievements_check();
+ assert (a->>'ok')::boolean and (b->>'ok')::boolean and b->'new'='[]'::jsonb;
+ assert private.ach_state(u)=private.ach_state_pre_perf(u);
+ perform set_config('request.jwt.claims','{"sub":"00000000-0000-0000-0000-000000000002","aal":"aal2"}',true);
+ assert (public.rpc_year_certificate()->>'rounds')::int=0;
+ assert private.ach_state(auth.uid())=private.ach_state_pre_perf(auth.uid());
+ assert jsonb_array_length(public.rpc_perf_report(24)->'rows')=2;
+ assert public.tv_office_replays(auth.uid()) is null;
+ insert into public.tv_office_viewers(user_id) values(auth.uid()) on conflict(user_id) do update set enabled=true;
+ insert into public.tv_participant_consent(user_id) values(u) on conflict(user_id) do update set enabled=true;
+ assert jsonb_array_length(public.tv_office_replays(auth.uid()))=1;
+ update public.tv_participant_consent set enabled=false where user_id=u;
+ assert public.tv_office_replays(auth.uid())='[]'::jsonb;
+end $$;

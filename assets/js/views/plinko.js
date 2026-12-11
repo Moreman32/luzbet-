@@ -1,5 +1,5 @@
-import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, settle, flash, errorToast, footnote, currentRules, autoBet } from "./game-kit.js?v=2.8.1";
-import { store, reducedMotion, sleep, signed } from "../ui.js?v=2.8.1";
+import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, settle, flash, errorToast, footnote, currentRules, autoBet } from "./game-kit.js?v=2.9.0";
+import { store, reducedMotion, sleep, signed } from "../ui.js?v=2.9.0";
 
 const ROWS = 12;
 const RISK = { low: "Низкий", medium: "Средний", high: "Высокий" };
@@ -46,7 +46,7 @@ export async function mount(root, { app }) {
     const pts = [[W / 2, Y(0) - 11]];
     for (let r = 0; r < ROWS; r++) { k += path[r]; pts.push([X(r + 1, k), Y(r + 1) - 11]); }
     if (!reducedMotion()) {
-      for (const [x, y] of pts) { ball.setAttribute("cx", x); ball.setAttribute("cy", y); sfx.tick(); await sleep(95); }
+      for (const [x, y] of pts) { if (!ball.isConnected) break; ball.setAttribute("cx", x); ball.setAttribute("cy", y); sfx.tick(); await sleep(95); }
     } else { const [x, y] = pts[pts.length - 1]; ball.setAttribute("cx", x); ball.setAttribute("cy", y); }
     setTimeout(() => ball.remove(), 900);
   }
