@@ -68,9 +68,9 @@ for(const [id,qualify] of Object.entries(cases)) test(`${id}: unmet â†’ earned â
   assert.equal(await value(db,"select count(*) from public.wallet_transactions where user_id=$1 and metadata->>'id'=$2",[u,id]),1);
  } finally {await db.exec('rollback');}
 });
-test('40 new rows, 5 secret; old catalogue preserved',async()=>{
- assert.equal(Object.keys(cases).length,40);assert.equal(await value(db,'select count(*) from public.achievements'),65);
- assert.equal(await value(db,'select count(*) from public.achievements where hidden'),5);
+test('111 achievements including 46 expedition and 8 hidden',async()=>{
+ assert.equal(Object.keys(cases).length,40);assert.equal(await value(db,'select count(*) from public.achievements'),111);
+ assert.equal(await value(db,'select count(*) from public.achievements where hidden'),8);
 });
 test('sequences reset on intervening rounds and time windows use Nicosia',async()=>{
  await db.exec('begin');try {const u=await player(db);

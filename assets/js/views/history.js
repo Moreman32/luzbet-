@@ -4,7 +4,7 @@ import { h, clear, fmt, signed, dt, drawer } from "../ui.js?v=2.9.1";
 import { meme } from "../memes.js?v=2.9.1";
 import { cardLabel } from "./shared.js?v=2.9.1";
 
-const GAME = { roulette: "Рулетка", blackjack: "Блэкджек", dice: "Dice", higher_lower: "Больше / Меньше", mines: "Mines", crash: "Crash",
+const GAME = { expedition: "Командировка", roulette: "Рулетка", blackjack: "Блэкджек", dice: "Dice", higher_lower: "Больше / Меньше", mines: "Mines", crash: "Crash",
   plinko: "Plinko", horse: "Скачки", businka_slots: "Бусинка" };
 const HL_R = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
 const hlCard = (c) => c ? HL_R[(c.rank ?? 2) - 2] + ({ S: "♠", H: "♥", D: "♦", C: "♣" }[c.suit] || "") : "?";
@@ -19,6 +19,7 @@ export function roundSummary(r) {
   if (g === "mines") return `${st.mines ?? "?"} мин · ${(st.revealed || []).length} чистых` + (st.phase === "BOOM" ? " · 💥" : st.phase === "PLAYING" ? " · в игре" : "");
   if (g === "crash") return st.phase === "RUNNING" ? "в полёте" : `крах ×${Number(st.crash).toFixed(2)}` + (st.cashout ? ` · вывод ×${Number(st.cashout).toFixed(2)}` : "");
   if (g === "plinko") return `${({ low: "низкий", medium: "средний", high: "высокий" })[st.risk] || ""} риск · ×${st.multiplier}`;
+  if (g === "expedition") return ["Пафос","Афины","Франкфурт","Токио","Луна"][st.zone]+" · ходов "+st.turn;
   if (g === "horse" && st.order) return `1-й: ${HORSE[st.winner] || "#" + (st.winner + 1)}`;
   if (g === "businka_slots") return `×${Number(st.totalUnits || 0)}` + (st.freeSpins ? ` · фриспинов ${st.freeSpins}` : "");
   if (g === "higher_lower" && st.history) return (st.history || []).slice(-6).map(hlCard).join(" ") + (st.phase === "PLAYING" ? " · в игре" : "");
