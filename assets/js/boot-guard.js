@@ -4,7 +4,14 @@
   var errors = [];
   window.addEventListener("error", function (e) { errors.push(String(e.message || e.error || "")); });
   window.addEventListener("unhandledrejection", function (e) { errors.push(String(e.reason && e.reason.message || e.reason || "")); });
-  setTimeout(function () {
+  function arm() {
+    if (document.hidden) return;
+    document.removeEventListener("visibilitychange", arm);
+    setTimeout(check, 10000);
+  }
+  document.addEventListener("visibilitychange", arm);
+  arm();
+  function check() {
     var app = document.getElementById("app");
     if (!app || !/Загрузка…/.test(app.textContent || "") || app.querySelector(".hdr, form")) return;
     var box = document.createElement("div");
@@ -24,5 +31,5 @@
     if (errors.length) { var s = document.createElement("small"); s.className = "muted mono"; s.textContent = errors[0].slice(0, 300); card.appendChild(s); }
     box.appendChild(card);
     app.replaceChildren(box);
-  }, 10000);
+  }
 })();

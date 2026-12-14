@@ -93,6 +93,15 @@ try {
     assert.equal(await page.locator('.perf-bars>div').count(),12);
     assert.ok(await page.locator('.perf-bars').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     if(process.env.PERF_SCREEN) await page.screenshot({path:process.env.PERF_SCREEN+width+'.png',fullPage:true});
+    // A background open must not start profile or decoration requests.
+    await page.addInitScript(() => Object.defineProperty(document,'hidden',{value:true,configurable:true}));
+    await page.goto('http://localhost/?ny=1&background=1#/lobby');
+    await page.waitForLoadState('networkidle');
+    assert.deepEqual(await page.evaluate(()=>calls),[]);
+    await visibility(false);
+    await page.waitForSelector('.lobby',{timeout:3500});
+    await page.waitForSelector('.kpis .loss',{timeout:1500});
+    assert.equal(await page.evaluate(()=>calls.filter(n=>n==='rpc_me').length),1);
     assert.deepEqual(errors,[]);
     await page.close();
   }

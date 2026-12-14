@@ -27,9 +27,21 @@ const result=await build({
   }}]
 });
 const main=Object.keys(result.metafile.outputs).find(p=>p.includes("/app-"));
+// Start only static dependencies early. Dynamic game and admin chunks stay lazy.
+const preload = new Set();
+function collectStatic(path) {
+  if (preload.has(path)) return;
+  preload.add(path);
+  for (const dep of result.metafile.outputs[path].imports) {
+    if (dep.kind === "import-statement" && !dep.external) collectStatic(dep.path);
+  }
+}
+collectStatic(main);
+const links = [...preload].map(path => '  <link rel="modulepreload" href="assets/build/'+path.split("/").pop()+'">').join("\n");
 for(const name of ["index.html","replay.html"]) {
   const html=(await readFile(name,"utf8"))
     .replace(/  <link rel="modulepreload".*\n/g,"")
+    .replace("</head>", name === "index.html" ? links+"\n</head>" : "</head>")
     .replace(/assets\/css\/([\w-]+)\.css\?v=[\d.]+/g,(_,key)=>css[key])
     .replace(/assets\/js\/boot-guard\.js\?v=[\d.]+/,guard)
     .replace(/assets\/js\/app\.js\?v=[\d.]+/,"assets/build/"+main.split("/").pop());

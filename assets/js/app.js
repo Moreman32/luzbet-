@@ -308,6 +308,8 @@ async function boot(fresh = false) {
   const { data } = await sb.auth.getSession();
   if (!data.session) { app.me = null; return renderLogin(); }
   try {
+    // Fetch only the lobby module while the session profile is in flight.
+    if (!document.hidden && parseHash().view === "lobby") void VIEWS.lobby().catch(() => {});
     await app.refreshMe();
   } catch (e) {
     if (e instanceof ApiError && ["not_authenticated", "account_disabled", "no_profile"].includes(e.code)) {
@@ -334,5 +336,11 @@ async function boot(fresh = false) {
 sb.auth.onAuthStateChange((event) => {
   if (event === "SIGNED_OUT") { app.me = null; renderLogin(); }
 });
-window.addEventListener("hashchange", () => route());
-boot();
+function startWhenVisible() {
+  if (document.hidden) return;
+  document.removeEventListener("visibilitychange", startWhenVisible);
+  window.addEventListener("hashchange", () => route());
+  void boot();
+}
+document.addEventListener("visibilitychange", startWhenVisible);
+startWhenVisible();
