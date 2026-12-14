@@ -30,7 +30,7 @@ const VIEWS = {
   office: () => import("./views/office.js?v=2.9.1"),
   history: () => import("./views/history.js?v=2.9.1"),
   fairness: () => import("./views/fairness.js?v=2.9.1"),
-  profile: () => import("./views/profile.js?v=2.9.1"),
+  profile: () => import("./views/profile.js?v=2.9.2"),
   shop: () => import("./views/shop.js?v=2.9.1"),
   eggs: () => import("./views/eggs.js?v=2.9.1"),
   admin: () => import("./views/admin.js?v=2.9.1"),
