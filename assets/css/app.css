@@ -1054,3 +1054,27 @@ body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-sp
 .ach-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ach-controls .active{border-color:var(--gold,#d8b568);color:var(--gold,#d8b568)}
 .ach-rarity{font-size:11px;color:var(--muted,#aaa)}.egg-console{min-width:min(460px,75vw)}.egg-console-output{white-space:pre-wrap;color:#b5edac;background:#0d1412;padding:16px;border-radius:8px;font-size:13px}.egg-console label{flex:1}.egg-console input{font-family:monospace}
 .ny-garland .ny-bulb{pointer-events:auto;cursor:pointer;border:0;padding:0}.ny-bulb:focus-visible{outline:2px solid #fff;outline-offset:3px}.ny-bulb.egg-lit{filter:brightness(1.7)}
+
+/* One dismissible update per player and release, outside the route mount. */
+.games-update { margin-top:16px; }
+.games-update + main.page { padding-top:16px; }
+.games-update-sheet {
+  position:relative; display:flex; align-items:center; gap:16px;
+  padding:16px 54px 16px 20px; border:1px solid #6f5637; border-left:4px solid #e6b16b;
+  background:linear-gradient(110deg,#29251f,#142237 75%); border-radius:8px;
+}
+.games-update h2 { font-size:20px; color:#ffda9d; }
+.games-update p { font:400 14px/1.45 var(--f-ui); margin-top:6px; color:#e4e6ed; }
+.games-update-links { display:flex; flex-wrap:wrap; gap:8px; flex-shrink:0; }
+.games-update-links a { font-size:14px; padding:9px 11px; color:#ffe2ae; border:1px solid #806645; text-decoration:none; border-radius:6px; }
+.games-update-links a:hover,.games-update-close:hover { background:#43331f; }
+.games-update-close {
+  position:absolute; right:4px; top:4px; width:44px; height:44px; color:#ffe2ae; border:0;
+  background:transparent; font:24px/1 var(--f-ui); cursor:pointer; border-radius:6px;
+}
+@media (max-width:900px) {
+  .games-update-sheet { display:block; padding:14px; }
+  .games-update h2 { padding-right:34px; font-size:18px; }
+  .games-update-links { margin-top:12px; gap:6px; }
+  .games-update-links a { font-size:13px; padding:10px 8px; }
+}

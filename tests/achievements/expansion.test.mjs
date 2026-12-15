@@ -17,7 +17,6 @@ const cases={
  roulette_17: (u)=>times(3,()=>round(db,u,{game:'roulette',payout:360,state:{number:17,lines:[{t:'straight',n:[17],win:360}]}})),
  bj_five: (u)=>round(db,u,{game:'blackjack',payout:20,state:{hands:[{cards:[1,2,3,4,0],result:'win',doubled:false}]}}),
  bj_three: (u)=>times(3,()=>round(db,u,{game:'blackjack',payout:25,state:{hands:[{cards:[0,12],result:'blackjack',doubled:false}]}})),
- slots_x100: (u)=>round(db,u,{game:'businka_slots',payout:1000,state:{spins:[]}}),
  horse_all: (u)=>times(8,(i)=>round(db,u,{game:'horse',payout:100,state:{winner:i,lines:[{h:i,win:100}]}})),
  horse_double: (u)=>round(db,u,{game:'horse',payout:100,state:{winner:0,lines:[{h:0,win:100},{h:1,win:0},{h:2,win:0},{h:3,win:0}]}}),
  streak_win_5: (u)=>times(5,()=>round(db,u,{payout:20})),
@@ -68,8 +67,8 @@ for(const [id,qualify] of Object.entries(cases)) test(`${id}: unmet → earned �
   assert.equal(await value(db,"select count(*) from public.wallet_transactions where user_id=$1 and metadata->>'id'=$2",[u,id]),1);
  } finally {await db.exec('rollback');}
 });
-test('40 new rows, 5 secret; old catalogue preserved',async()=>{
- assert.equal(Object.keys(cases).length,40);assert.equal(await value(db,'select count(*) from public.achievements'),65);
+test('remaining expansion, 5 secret',async()=>{
+ assert.equal(Object.keys(cases).length,39);assert.equal(await value(db,'select count(*) from public.achievements'),63);
  assert.equal(await value(db,'select count(*) from public.achievements where hidden'),5);
 });
 test('sequences reset on intervening rounds and time windows use Nicosia',async()=>{
@@ -99,4 +98,32 @@ test('secret achievement reaches office feed with title and no condition; top co
  assert.ok(event);assert.equal(event.title,'Обнулился');assert.equal(event.description,undefined);
  const top=await value(db,'select public.rpc_achievements_top()');assert.equal(top.players.find(p=>p.id===u).secrets,1);
  }finally{await db.exec('rollback');}
+});
+
+test('retirement refunds net losses once and excludes slots from awards and TV',async()=>{
+ await db.exec('begin');
+ try {
+  const {readFile}=await import('node:fs/promises');
+  const sql=await readFile('supabase/migrations/20261215124731_retire_businka.sql','utf8');
+  const loser=await player(db),winner=await player(db);
+  for(const payout of [0,14]) await round(db,loser,{game:'businka_slots',bet:10,payout,state:{spins:[]}});
+  await round(db,winner,{game:'businka_slots',bet:10,payout:25,state:{spins:[]}});
+  await db.exec(sql);
+  await db.exec(sql);
+  assert.equal(await value(db,"select balance from wallets where user_id=$1",[loser]),10000);
+  assert.equal(await value(db,"select balance from wallets where user_id=$1",[winner]),10015);
+  assert.equal(await value(db,"select count(*) from wallet_transactions where idempotency_key like 'retire-businka:%'"),1);
+  assert.equal(await value(db,"select count(*) from public.egg_catalog where id like 'rare_slots%'"),0);
+  assert.equal(await value(db,"select count(*) from public.achievements where id like 'slots_%'"),0);
+  assert.equal(await value(db,"select has_function_privilege('authenticated','public.rpc_slots_spin(bigint,text)','execute')"),false);
+  assert.equal(await value(db,"select status from game_definitions where slug='businka_slots'"),'disabled');
+  const ctx=await value(db,'select public.svc_tv_breaking_context()');
+  assert.ok(!JSON.stringify(ctx).includes('businka_slots'));
+  await q(db,'insert into public.tv_office_viewers(user_id,enabled) values($1,true) on conflict(user_id) do update set enabled=true',[winner]);
+  await q(db,'insert into public.tv_participant_consent(user_id,enabled) values($1,true) on conflict(user_id) do update set enabled=true',[winner]);
+  await round(db,winner,{game:'dice'});
+  const feed=JSON.stringify(await value(db,'select public.tv_office_replays($1)',[winner]));
+  assert.ok(feed.includes('dice')&&!feed.includes('businka_slots'),feed);
+  assert.equal((await value(db,'select private.ach_state($1)',[winner])).progress.all_games,1);
+ } finally {await db.exec('rollback');}
 });

@@ -51,7 +51,7 @@ async def main():
 
         # ---------------- lobby
         await page.goto(BASE + "/#/lobby"); await page.wait_for_selector(".lb-tile")
-        check("lobby: 9 game tiles", await page.locator(".lb-tile").count() == 9)
+        check("lobby: 8 game tiles", await page.locator(".lb-tile").count() == 8)
         check("ticker present (jokes only)", await page.locator(".ticker-track span").count() >= 10)
 
         # ---------------- mines
@@ -124,18 +124,6 @@ async def main():
         check("horse: finishing order shown (8 places)", await page.locator(".hr-result li").count() == 8)
         await page.screenshot(path=f"{SHOTS}/g_horse.png", full_page=True)
 
-        # ---------------- slots
-        await page.goto(BASE + "/#/slots"); await page.wait_for_selector(".sl-reels")
-        await page.fill(".gk-bet-input", "10"); await page.press(".gk-bet-input", "Tab")
-        for _ in range(3):
-            await page.click(".sl-spin")
-            await page.wait_for_selector(".sl-spin:not([disabled])", timeout=60000)
-        r = last_round("businka_slots")
-        cells = await page.locator(".sl-cell").all_inner_texts()
-        check("slots: 3 spins, UI balance == DB", await ui_balance(page) == bal())
-        check("slots: final window on screen matches server", len(cells) == 15 and len(r[4]["spins"][-1]["window"]) == 15)
-        await page.screenshot(path=f"{SHOTS}/g_slots.png", full_page=True)
-
         # ---------------- higher / lower
         await page.goto(BASE + "/#/higher_lower"); await page.wait_for_selector(".hl-start")
         await page.fill(".gk-bet-input", "10"); await page.press(".gk-bet-input", "Tab")
@@ -188,7 +176,7 @@ async def main():
         # ---------------- reveal seed + verify every game in the browser
         await page.goto(BASE + "/#/fairness"); await page.click("text=Раскрыть сид и начать новый")
         await page.wait_for_selector(".toast.ok", timeout=8000)
-        for g in ["mines", "crash", "plinko", "horse", "businka_slots", "higher_lower", "dice"]:
+        for g in ["mines", "crash", "plinko", "horse", "higher_lower", "dice"]:
             r = last_round(g)
             await page.goto(f"{BASE}/#/fairness/verify?round={r[0]}")
             await page.click("button:has-text('Проверить')")
@@ -230,7 +218,7 @@ async def main():
         # ---------------- mobile pass: no horizontal scroll anywhere
         m = await browser.new_context(viewport={"width": 390, "height": 844}, storage_state=await ctx.storage_state())
         mp = await m.new_page()
-        for v in ["line", "lobby", "mines", "crash", "plinko", "horse", "slots", "higher_lower", "dice", "office", "office/withdraw", "office/rules", "rating", "history", "profile", "fairness", "roulette", "blackjack"]:
+        for v in ["line", "lobby", "mines", "crash", "plinko", "horse", "higher_lower", "dice", "office", "office/withdraw", "office/rules", "rating", "history", "profile", "fairness", "roulette", "blackjack"]:
             await mp.goto(f"{BASE}/#/{v}"); await mp.wait_for_timeout(900)
             sw = await mp.evaluate("document.documentElement.scrollWidth")
             check(f"mobile 390px no horizontal scroll: {v}", sw <= 392, sw)

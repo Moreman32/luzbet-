@@ -31,15 +31,15 @@ const HINTS = {
 };
 const RARE_GAME = {
   rare_crash_two: ["Крэш", "crash"], rare_dice_edge: ["Кубик", "dice"], rare_roulette_repeat: ["Рулетка", "roulette"],
-  rare_slots_line: ["Слоты", "slots"], rare_hl_aces: ["Больше / Меньше", "higher_lower"],
+  rare_hl_aces: ["Больше / Меньше", "higher_lower"],
   rare_roulette: ["Рулетка", "roulette"], rare_crash: ["Крэш", "crash"], rare_bj: ["Блэкджек", "blackjack"],
-  rare_dice: ["Кубик", "dice"], rare_mines: ["Сапёр", "mines"], rare_slots: ["Бусинка", "slots"],
+  rare_dice: ["Кубик", "dice"], rare_mines: ["Сапёр", "mines"],
   rare_plinko: ["Плинко", "plinko"], rare_hl: ["Больше / Меньше", "higher_lower"], rare_horse: ["Скачки", "horse"],
 };
 
 // Мандарины: номер места = индекс страницы (как MAND_ROUTES в newyear.js).
 const MAND_PAGES = [["lobby", "Игры"], ["mines", "Минное поле бухгалтерии"], ["rating", "Рейтинг"], ["history", "История"], ["fairness", "Честность"], ["office", "Контора"],
-  ["profile", "Профиль"], ["roulette", "Рулетка"], ["blackjack", "Блэкджек"], ["slots", "Бусинка"], ["crash", "Крэш"], ["dice", "Кубик"]];
+  ["profile", "Профиль"], ["roulette", "Рулетка"], ["blackjack", "Блэкджек"], ["crash", "Крэш"], ["dice", "Кубик"]];
 
 function mandarinsCard(m) {
   if (!m) return null;

@@ -48,6 +48,13 @@ try {
     assert.equal(await page.locator('.tabbar a').count(),4);
     assert.equal(await page.evaluate(()=>calls.includes('rpc_line_list')),false);
     await page.locator('.ny-order button').click({timeout:3000});
+    const news=page.locator('.games-update');
+    await news.waitFor({timeout:3000});
+    assert.match(await news.innerText(),/Бусинк/);
+    assert.equal(await news.locator('a').count(),0);
+    assert.ok(await news.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    await news.getByRole('button',{name:'Закрыть новость об играх'}).click();
+    assert.equal(await news.count(),0);
     assert.ok(!resources.some(path=>/\/(game-kit|shared|rare|line)\.js$/.test(path)));
     assert.equal(result.pending,true);
     const liveCount = () => page.evaluate(()=>calls.filter(n=>n==='rpc_tv_live').length);
@@ -72,11 +79,14 @@ try {
     await page.locator('form').evaluate(form=>form.requestSubmit());
     await page.waitForSelector('.lobby',{timeout:3000});
     assert.equal(await liveCount(),3);
+    assert.equal(await news.count(),0);
+    assert.equal(await page.locator('.lb-tile').count(),8);
+    assert.equal(await page.locator('a[href="#/slots"]').count(),0);
     await page.evaluate(()=>{location.hash='#/roulette'});
     if (!staging) await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('game-kit.js')),null,{timeout:3000});
     await page.waitForSelector('.game-switch',{timeout:3000});
     await page.getByText('Следующий nonce:',{exact:false}).first().waitFor({timeout:3000});
-    for(const game of ['mines','crash','dice','higher_lower','blackjack','slots','horse','plinko']){
+    for(const game of ['mines','crash','dice','higher_lower','blackjack','horse','plinko']){
       await page.evaluate(key=>{location.hash='#/'+key},game);
       await page.waitForSelector('.game-switch a.on[href="#/'+game+'"]',{timeout:3500});
     }

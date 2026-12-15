@@ -1,7 +1,6 @@
 export const GAMES = [
   { slug: "roulette", route: "roulette", name: "Рулетка", short: "Рулетка", emoji: "🎡", tag: "97,3%", desc: "Один ноль, 37 чисел и бесконечная вера в красное." },
   { slug: "blackjack", route: "blackjack", name: "Блэкджек", short: "21", emoji: "🃏", tag: "≈99,4%", desc: "Дилер стоит на 17. Вы — на своём, даже при 16 против туза." },
-  { slug: "businka_slots", route: "slots", name: "Бусинка: Кошачья фортуна", short: "Бусинка", emoji: "🐈", tag: "96,2%", desc: "Слот 5×3, 10 линий, фриспины ×2. Кот не гарантирует ничего." },
   { slug: "crash", route: "crash", name: "Crash: Курс ЛК", short: "Crash", emoji: "📈", tag: "97%", desc: "График растёт, пока не перестанет. Заберите раньше, чем рынок вспомнит о гравитации." },
   { slug: "dice", route: "dice", name: "Dice", short: "Dice", emoji: "🎲", tag: "97%", desc: "Вы задаёте шанс, комитет по случайным числам — число." },
   { slug: "mines", route: "mines", name: "Минное поле бухгалтерии", short: "Mines", emoji: "💣", tag: "97%", desc: "25 клеток, от 1 до 24 мин. «Ещё одну» — самые дорогие слова." },
