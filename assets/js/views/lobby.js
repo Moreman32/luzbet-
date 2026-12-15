@@ -1,8 +1,9 @@
+import { directorEpisode } from "../../../tv/director-week.mjs";
 import { rpc } from "../api.js?v=2.9.1";
 import { h, clear, fmt, signed, toast, actionButton, dt } from "../ui.js?v=2.9.1";
 import { meme, pick } from "../memes.js?v=2.9.1";
 import { sfx } from "../sound.js?v=2.9.1";
-import { GAMES } from "./games.js?v=2.9.1";
+import { GAMES } from "./games.js?v=2.9.3";
 import { lobbyPostcard } from "../newyear.js?v=2.9.1";
 
 const ART = {
@@ -48,6 +49,8 @@ export async function mount(root, { app, initial }) {
   }
   renderWallet();
 
+  const day = new Intl.DateTimeFormat("sv-SE", { timeZone:"Asia/Nicosia" }).format(new Date()).replaceAll("-", "");
+  const episode = directorEpisode(day);
   const [hello, tail] = greeting(me.displayName || me.username);
   const [promoT, promoF] = pick("office.promo") || ["", ""];
   const rounds = h("span", { class: "v num" }, "…");
@@ -65,7 +68,10 @@ export async function mount(root, { app, initial }) {
       h("div", { class: "card gilded stack lb-welcome" },
         h("div", { class: "eyebrow" }, hello),
         h("h1", { class: "hero-title" }, "Контора, которая ", h("em", {}, "не подкручивает"), "."),
-        h("p", { class: "muted" }, tail + " Каждый исход фиксируется хешем до ставки и проверяется после. Смеяться над вашими решениями — можем. Подкручивать — нет."),
+        episode ? h("details", { class:"stack" },
+          h("summary", { class:"gold", style:{cursor:"pointer"} }, "🎙 "+episode.title),
+          ...episode.lines.map(line=>h("p",{},line)),
+          h("p", { class:"muted" }, episode.ticker)) : h("p", { class: "muted" }, tail + " Каждый исход фиксируется хешем до ставки и проверяется после. Смеяться над вашими решениями — можем. Подкручивать — нет."),
         h("div", { class: "row wrap" },
           h("a", { class: "btn primary lg", href: "#/" + (GAMES.find((g) => active.has(g.slug))?.route || "roulette") }, active.size ? "Вернуться к игре" : "Играть"),
           h("a", { class: "btn ghost", href: "#/fairness" }, "Как проверить"),

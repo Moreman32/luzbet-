@@ -4,7 +4,7 @@ import { h, clear, fmt, signed, dt, drawer } from "../ui.js?v=2.9.1";
 import { meme } from "../memes.js?v=2.9.1";
 import { cardLabel } from "./shared.js?v=2.9.1";
 
-const GAME = { roulette: "Рулетка", blackjack: "Блэкджек", dice: "Dice", higher_lower: "Больше / Меньше", mines: "Mines", crash: "Crash",
+const GAME = { keno: "Кено", coins: "Совет директоров", roulette: "Рулетка", blackjack: "Блэкджек", dice: "Dice", higher_lower: "Больше / Меньше", mines: "Mines", crash: "Crash",
   plinko: "Plinko", horse: "Скачки", businka_slots: "Бусинка" };
 const HL_R = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
 const hlCard = (c) => c ? HL_R[(c.rank ?? 2) - 2] + ({ S: "♠", H: "♥", D: "♦", C: "♣" }[c.suit] || "") : "?";
@@ -15,6 +15,8 @@ export function roundSummary(r) {
   const st = r.state || {};
   if (r.game_slug === "roulette" || r.game === "roulette") return st.number !== undefined ? `Выпало ${st.number}` : "—";
   const g = r.game_slug || r.game;
+  if (g === "keno") return "Билет " + st.picks.join(" · ") + " → " + st.draws.join(" · ");
+  if (g === "coins") return "Прогноз " + st.picks[0] + " → " + st.draws.map(n=>n?"О":"Р").join(" · ");
   if (g === "dice" && st.roll !== undefined) return `${(st.roll / 100).toFixed(2)} ${st.direction === "under" ? "<" : "≥"} ${st.direction === "under" ? st.chance : 100 - st.chance}`;
   if (g === "mines") return `${st.mines ?? "?"} мин · ${(st.revealed || []).length} чистых` + (st.phase === "BOOM" ? " · 💥" : st.phase === "PLAYING" ? " · в игре" : "");
   if (g === "crash") return st.phase === "RUNNING" ? "в полёте" : `крах ×${Number(st.crash).toFixed(2)}` + (st.cashout ? ` · вывод ×${Number(st.cashout).toFixed(2)}` : "");

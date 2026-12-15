@@ -14,29 +14,31 @@ import { sfx } from "./sound.js?v=2.9.1";
 if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash);
 
 const VIEWS = {
+  keno: () => import("./views/studio.js?v=2.9.3").then(m=>m.table("keno")),
+  coins: () => import("./views/studio.js?v=2.9.3").then(m=>m.table("coins")),
   host: () => import("./views/host.js?v=2.9.1"),
-  lobby: () => import("./views/lobby.js?v=2.9.1"),
-  roulette: () => import("./views/roulette.js?v=2.9.1"),
-  blackjack: () => import("./views/blackjack.js?v=2.9.1"),
-  slots: () => import("./views/slots.js?v=2.9.1"),
-  crash: () => import("./views/crash.js?v=2.9.1"),
-  dice: () => import("./views/dice.js?v=2.9.1"),
-  mines: () => import("./views/mines.js?v=2.9.1"),
-  higher_lower: () => import("./views/higher-lower.js?v=2.9.1"),
-  plinko: () => import("./views/plinko.js?v=2.9.1"),
-  horse: () => import("./views/horse.js?v=2.9.1"),
+  lobby: () => import("./views/lobby.js?v=2.9.3"),
+  roulette: () => import("./views/roulette.js?v=2.9.3"),
+  blackjack: () => import("./views/blackjack.js?v=2.9.3"),
+  slots: () => import("./views/slots.js?v=2.9.3"),
+  crash: () => import("./views/crash.js?v=2.9.3"),
+  dice: () => import("./views/dice.js?v=2.9.3"),
+  mines: () => import("./views/mines.js?v=2.9.3"),
+  higher_lower: () => import("./views/higher-lower.js?v=2.9.3"),
+  plinko: () => import("./views/plinko.js?v=2.9.3"),
+  horse: () => import("./views/horse.js?v=2.9.3"),
   rating: () => import("./views/rating.js?v=2.9.1"),
   line: () => import("./views/line.js?v=2.9.1"),
-  office: () => import("./views/office.js?v=2.9.1"),
-  history: () => import("./views/history.js?v=2.9.1"),
-  fairness: () => import("./views/fairness.js?v=2.9.1"),
-  profile: () => import("./views/profile.js?v=2.9.2"),
+  office: () => import("./views/office.js?v=2.9.3"),
+  history: () => import("./views/history.js?v=2.9.3"),
+  fairness: () => import("./views/fairness.js?v=2.9.3"),
+  profile: () => import("./views/profile.js?v=2.9.3"),
   shop: () => import("./views/shop.js?v=2.9.1"),
   eggs: () => import("./views/eggs.js?v=2.9.1"),
   admin: () => import("./views/admin.js?v=2.9.1"),
 };
 const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", businka: "slots", businka_slots: "slots" };
-const GAME_ROUTES = new Set(["roulette", "blackjack", "slots", "crash", "dice", "mines", "higher_lower", "plinko", "horse"]);
+const GAME_ROUTES = new Set(["roulette", "blackjack", "slots", "crash", "dice", "mines", "higher_lower", "plinko", "horse", "keno", "coins"]);
 const NAV = [["lobby", "Игры"], ["rating", "Рейтинг"], ["shop", "🛒 Магазин"], ["eggs", "🥚 Пасхалки"], ["office", "Контора"]];
 // Всегда в «Ещё ▾».
 const NAV_MORE = [["history", "История"], ["fairness", "Честность"]];
@@ -47,7 +49,7 @@ function gameStyles() {
   if (!styles) styles = new Promise((resolve,reject) => {
     const link = document.createElement("link");
     link.rel="stylesheet";
-    link.href="assets/css/games.css?v=2.9.1";
+    link.href="assets/css/games.css?v=2.9.3";
     link.onload=()=>resolve();
     link.onerror=()=>{ styles=null; link.remove(); reject(Error("Не загрузились стили игры")); };
     document.head.append(link);
@@ -213,7 +215,7 @@ async function route(initial = false) {
     // Only the profile needs the collection count during mount.
     const [mod, kit] = await Promise.all([
       moduleReady,
-      GAME_ROUTES.has(key) ? import("./views/game-kit.js?v=2.9.1") : null,
+      GAME_ROUTES.has(key) ? import("./views/game-kit.js?v=2.9.3") : null,
       key === "profile" ? seasonalReady : null,
       GAME_ROUTES.has(key) ? gameStyles() : null,
     ]);

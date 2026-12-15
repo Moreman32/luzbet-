@@ -226,3 +226,10 @@
 .sl-cell.dim { opacity: .35; filter: grayscale(.6); }
 .pl-last { margin-top: 10px; font-weight: 600; font-size: 14px; color: var(--text-2); text-align: center; }
 .pl-last.win { color: var(--win); } .pl-last.loss { color: var(--loss); }
+
+.studio-stage {background:radial-gradient(ellipse at top,#23474b,transparent 80%),#0c1820;justify-content:center;display:flex;flex-direction:column}
+.studio-draw {display:flex;gap:4%;justify-content:center;padding:2rem 0}
+.studio-token {display:grid;place-items:center;width:min(28%,110px);aspect-ratio:1;border-radius:50%;border:3px double #cda86a;background:radial-gradient(circle at 35% 20%,#485b69,#121c2c);box-shadow:0 10px 20px #0005;font-size:clamp(14px,3vw,24px);color:white}
+.studio-token.hit {background:radial-gradient(circle at 35% 20%,#fff5b4,#db932d);color:#322009;box-shadow:0 0 25px #ffbd5055}
+.studio-picks {display:grid;gap:6px}
+.studio-picks .btn {padding:10px 2px;min-width:0}

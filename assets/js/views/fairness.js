@@ -1,7 +1,7 @@
 import { sb, rpc } from "../api.js?v=2.9.1";
 import { h, clear, fmt, dt, toast, actionButton, sleep, reducedMotion } from "../ui.js?v=2.9.1";
 import { meme } from "../memes.js?v=2.9.1";
-import { sha256hex, rouletteNumber, shuffle, blackjackReplay, roulettePayout, colorOf,
+import { fairInts, sha256hex, rouletteNumber, shuffle, blackjackReplay, roulettePayout, colorOf,
   diceReplay, minesPositions, minesPayout, crashPoint, plinkoReplay, horseReplay, slotsReplay, hlReplay } from "../fair.js?v=2.9.1";
 import { checkEgg } from "../eggs.js?v=2.9.1";
 import { cardLabel } from "./shared.js?v=2.9.1";
@@ -204,7 +204,16 @@ export async function checkRound(r, serverSeed, actions, rules) {
 async function gameChecks(r, S, actions, rules) {
   const C = r.client_seed, N = r.nonce, st = r.state || {}, req = r.request || {}, bet = Number(r.bet_total), pay = Number(r.payout);
   const out = [];
-  if (r.game_slug === "dice") {
+  if (["keno","coins"].includes(r.game_slug)) {
+    const keno = r.game_slug === "keno";
+    const pool = Array.from({length:10},(_,i)=>i+1);
+    const draws = (await fairInts(S,C,N,keno?[10,9,8]:[2,2,2])).map(i=>keno?pool.splice(i,1)[0]:i);
+    const hits = keno ? draws.filter(n=>req.picks.includes(n)).length : draws.reduce((a,b)=>a+b);
+    const rate = keno ? [0,40,300,2820][hits] : hits===req.picks[0] ? [776,258,258,776][hits] : 0;
+    const payout = Math.floor(bet*rate/100);
+    out.push(["Розыгрыш из сидов · "+draws.join(" · "), JSON.stringify(draws)===JSON.stringify(st.draws) && hits===st.hits]);
+    out.push(["Выплата "+fmt(payout)+" ЛК", payout===pay]);
+  } else if (r.game_slug === "dice") {
     const x = await diceReplay(S, C, N, { bet, chance: Number(req.chance), direction: req.direction });
     out.push([`Число из сидов: ${(x.roll / 100).toFixed(2)}`, x.roll === Number(st.roll)]);
     out.push([`Выплата: ${fmt(x.payout)} ЛК`, x.payout === pay]);

@@ -67,9 +67,9 @@ export async function mount(root, { app, initial }) {
 
 
 // ---------- Справка по форме НГ-1: итоги года (только свои раунды, считаются в браузере) ----------
-const NAMES = { roulette: "Рулетка", blackjack: "Блэкджек", businka_slots: "Слоты", crash: "Крэш", dice: "Кости", mines: "Мины", higher_lower: "Больше/Меньше", plinko: "Плинко", horse: "Скачки" };
+const NAMES = { keno: "Кено", coins: "Совет директоров", roulette: "Рулетка", blackjack: "Блэкджек", businka_slots: "Слоты", crash: "Крэш", dice: "Кости", mines: "Мины", higher_lower: "Больше/Меньше", plinko: "Плинко", horse: "Скачки" };
 const FAV = { roulette: "Верный солдат зеро", blackjack: "Человек, который берёт на 16", businka_slots: "Близкий друг автомата", crash: "Космонавт-любитель",
-  dice: "Кубиковед-практик", mines: "Сапёр без лицензии", higher_lower: "Знаток карточной интуиции", plinko: "Повелитель шарика", horse: "Конезаводчик-теоретик" };
+  keno: "Смотритель барабана", coins: "Председатель совета", dice: "Кубиковед-практик", mines: "Сапёр без лицензии", higher_lower: "Знаток карточной интуиции", plinko: "Повелитель шарика", horse: "Конезаводчик-теоретик" };
 function verdictTitle(n, net) {
   if (!n) return "Сотрудник-призрак: ни одной ставки, ни одного компромата";
   if (net >= 3000) return "Гроза кассы. Бухгалтерия просит не приходить в 2027-м";

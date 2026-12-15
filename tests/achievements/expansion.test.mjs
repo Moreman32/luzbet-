@@ -69,7 +69,7 @@ for(const [id,qualify] of Object.entries(cases)) test(`${id}: unmet â†’ earned â
  } finally {await db.exec('rollback');}
 });
 test('40 new rows, 5 secret; old catalogue preserved',async()=>{
- assert.equal(Object.keys(cases).length,40);assert.equal(await value(db,'select count(*) from public.achievements'),65);
+ assert.equal(Object.keys(cases).length,40);assert.equal(await value(db,'select count(*) from public.achievements'),71);
  assert.equal(await value(db,'select count(*) from public.achievements where hidden'),5);
 });
 test('sequences reset on intervening rounds and time windows use Nicosia',async()=>{

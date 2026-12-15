@@ -1,4 +1,4 @@
-import { h, clear, fmt, toast, sfx, meme, head, send, key, settle, resultTag, flash, errorToast, footnote, currentRules, autoBet } from "./game-kit.js?v=2.9.1";
+import { h, clear, fmt, toast, sfx, meme, head, send, key, settle, resultTag, flash, errorToast, footnote, currentRules, autoBet } from "./game-kit.js?v=2.9.3";
 import { store, reducedMotion, signed } from "../ui.js?v=2.9.1";
 import { HORSES } from "../memes-office.js?v=2.9.1";
 

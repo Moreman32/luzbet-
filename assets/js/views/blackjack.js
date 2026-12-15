@@ -4,7 +4,7 @@ import { h, clear, fmt, signed, toast, store, newKey } from "../ui.js?v=2.9.1";
 import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.9.1";
 import { sfx } from "../sound.js?v=2.9.1";
 import { cardEl, bigWin, maybeFunnyEvent } from "./shared.js?v=2.9.1";
-import { currentRules, fairBadge } from "./game-kit.js?v=2.9.1";
+import { currentRules, fairBadge } from "./game-kit.js?v=2.9.3";
 import { nyCelebrate } from "../newyear.js?v=2.9.1";
 
 const CHIPS = [1, 5, 25, 100, 500, 1000];

@@ -1,3 +1,4 @@
+import { directorEpisode } from "./director-week.mjs";
 // LuzBet TV — простой эфир: заставка шоу, печатная машинка, затухание, паузы, Breaking + повтор, гэги ведущего.
 // Время задаёт сервер (started_at/ends_at кадра); клиент только рисует.
 import { drawReplay } from "./show-replay.js?v=3";
@@ -206,6 +207,8 @@ export function tickerFor(f, settings, nowMs) {
   const ch = settings?.challenge;
   const chLine = ch?.title ? (ch.won ? "🏆 Челлендж часа «" + ch.title + "» выполнен" + (office && ch.winner ? ": " + String(ch.winner).slice(0, 40) : "") : "🎯 Челлендж часа: " + ch.title + " — +" + money(ch.reward) + " ЛК первому" + (ch.min_bet > 1 ? " (ставка от " + money(ch.min_bet) + " ЛК)" : "")) : null;
   const lines = (f?.show ? ["В эфире: " + f.show.title, ...TICKER_LINES.slice(0, 3)] : [next, ...TICKER_LINES]);
+  const episode = directorEpisode(nicosia(nowMs || Date.now()).day);
+  if (episode) lines.splice(1,0,episode.title+" — "+episode.ticker);
   if (chLine) lines.splice(1, 0, chLine);
   lines.splice(1, 0, ...shopTickerLines(settings?.ticker_custom, office));
   const income = shopIncomeLine(settings?.host);
@@ -498,7 +501,11 @@ function step() {
     chip(tl.len - tl.t);
     if (gapGagDone !== tl.index && tl.t > 8) {
       gapGagDone = tl.index;
-      startGag("gap", now);
+      const episode = directorEpisode(nicosia(now).day);
+      if (episode && !gag && tl.len-tl.t >= episode.seconds && weeklyDay !== nicosia(now).day) {
+        weeklyDay = nicosia(now).day;
+        startGag("gap", now, null, null, episode);
+      } else if (!gag) startGag("gap", now);
     }
     gagOrIdle(null, now);
     return;
@@ -561,11 +568,23 @@ const INTROS = ["finance", "luzbet-tv", "news", "times", "evening", "night", "aw
 export const pickIntro = () => lruPick("intro", INTROS, (x) => x);
 // order — гэг по заказу из магазина ({ id, payload: id гэга, started_at, author }): показывается именно он,
 // с плашкой «По заказу: Имя», и идёт от started_at, чтобы все экраны были синхронны.
-export function startGag(context, now, forcedId, order) {
+let weeklyDay = "";
+export function startGag(context, now, forcedId, order, episode) {
   if (reduced && !order) return false;
   const list = gagCandidates(gags, context, now, order ? order.payload : forcedId);
   if (!list.length || (order && list[0].id !== order.payload)) return false;
-  const g = order ? list[0] : lruPick("gag", list, (x) => x.id);
+  const g = episode || (order ? list[0] : lruPick("gag", list, (x) => x.id));
+  $("directorCaption")?.remove();
+  if (episode) {
+    const box = document.createElement("aside");
+    box.id = "directorCaption";
+    box.style.cssText = "position:absolute;bottom:13%;left:5%;width:48%;background:#091523ed;border-left:.35cqw solid #efbd65;padding:1.4cqw;font-size:2cqw;line-height:1.24;z-index:12";
+    const title = document.createElement("div");
+    title.style.cssText = "font-size:1.2cqw;color:#efbd65;margin-bottom:.6cqw";
+    title.textContent = episode.title;
+    box.append(title,document.createTextNode(episode.lines[0]));
+    $("screen").append(box);
+  }
   gag = { g, start: order ? Date.parse(order.started_at) : now, order: order?.id };
   if (order) {
     $("shopGagCredit")?.remove();
@@ -611,12 +630,14 @@ function playGag(now) {
     hideGag(true);
     return;
   }
+  if (g.lines && t>=5 && $("directorCaption")) $("directorCaption").lastChild.textContent = g.lines[1];
   if (!reduced && g.frames.length > 1) {
     const i = Math.floor(t * (g.fps || 8)) % g.frames.length;
     setSrc($("gag"), g.loop === false ? g.frames[Math.min(g.frames.length - 1, Math.floor(t * (g.fps || 8)))] : g.frames[i]);
   }
 }
 function hideGag(fade) {
+  $("directorCaption")?.remove();
   $("shopGagCredit")?.remove();
   const el = $("gag");
   $("host")?.classList.remove("under");
