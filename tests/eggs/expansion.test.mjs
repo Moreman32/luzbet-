@@ -109,7 +109,7 @@ test('metas use catalogue N, ceil(N/2), final only on last other item; expansion
  }
  assert.equal((await value(db,"select private.egg_award($1,'archeologist')",[u])).fresh,false);
  const hunt=await value(db,'select public.rpc_egg_hunt()');assert.equal(hunt.found,hunt.total);
- assert.equal(hunt.pool,hunt.earned);assert.equal(hunt.total,64);
+ assert.equal(hunt.pool,hunt.earned);assert.equal(hunt.total,75);
  }finally{await db.exec('rollback');}
 });
 test('disabled and host: no awards, no top/rarity/feed entries; private functions inaccessible',async()=>{
@@ -134,12 +134,12 @@ test('disabled and host: no awards, no top/rarity/feed entries; private function
  }finally{await db.exec('rollback');}
 });
 
-test('nominal 63-item catalogue: half requires ceil(63/2)=32, no circular meta',async()=>{
+test('nominal 74-item catalogue: half requires ceil(74/2)=37, no circular meta',async()=>{
  await db.exec('begin');try {const u=await player(db);const ids=await q(db,"select id from public.egg_catalog where id not in ('archeologist','archeologist_half') order by sort");
- assert.equal(ids.length,61);
- for(const row of ids.slice(0,31))await q(db,'select private.egg_award($1,$2)',[u,row.id]);
+ assert.equal(ids.length,72);
+ for(const row of ids.slice(0,36))await q(db,'select private.egg_award($1,$2)',[u,row.id]);
  assert.equal(await value(db,"select count(*) from public.egg_finds where user_id=$1 and egg_id='archeologist_half'",[u]),0);
- await q(db,'select private.egg_award($1,$2)',[u,ids[31].id]);
+ await q(db,'select private.egg_award($1,$2)',[u,ids[36].id]);
  assert.equal(await value(db,"select count(*) from public.egg_finds where user_id=$1 and egg_id='archeologist_half'",[u]),1);
  assert.equal((await value(db,"select private.egg_award($1,'archeologist')",[u])).ok,false);
  }finally{await db.exec('rollback');}
@@ -181,4 +181,32 @@ test('ten site vaults check the page, ticket, answer and one-time bonus without 
  }
  assert.equal(await value(db,'select balance from wallets where user_id=$1',[u]),12000);
  assert.equal(await value(db,'select count(*) from casino_rounds where user_id=$1',[u]),0);
+});
+test('Night Shift needs all ten clues before final, fragments survive route changes and are private',async()=>{
+ const u=await player(db);
+ const solve=(ticket,id,code)=>value(db,'select public.rpc_night_shift($1,$2,$3)',[ticket,id,code]);
+ const start=await visit('eggs');
+ assert.ok((await solve(start,'air','ТАЙНЫЙЭФИР')).locked);
+ const parts={};
+ for(const [route,id,answer] of [
+  ['rating','horse','18349276'],['history','train','4231'],['lobby','power','110101001'],
+  ['profile','bits','7316'],['fairness','grid','СЛЕД'],['office','safe','5072'],
+  ['office','maze','RDDRURDD'],['history','tower','13123213212313'],['lobby','fax','0111010001101011000101110'],['profile','clock','0240']]){
+  const t=await visit(route);
+  assert.equal((await solve(start,id,answer)).ok,false);
+  assert.equal((await solve(t,id,'-')).solved,false);
+  const r=await solve(t,id,answer);
+  assert.ok(r.fresh);
+  parts['night_'+id]=r.letter;
+  assert.equal((await solve(t,id,answer)).fresh,false);
+ }
+ const t=await visit('eggs');
+ assert.deepEqual((await solve(t,'notes','')).notes,parts);
+ const word=Object.values(parts).join('');
+ assert.equal(word,'ТАЙНЫЙЭФИР');
+ assert.ok((await solve(t,'air',word)).fresh);
+ assert.equal((await solve(t,'air',word)).fresh,false);
+ assert.equal(await value(db,'select balance from wallets where user_id=$1',[u]),14000);
+ await player(db);
+ assert.deepEqual((await solve(await visit('eggs'),'notes','')).notes,{});
 });

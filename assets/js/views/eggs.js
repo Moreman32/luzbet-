@@ -1,3 +1,4 @@
+import { isNightCase } from "../night-shift.js";
 import { clues, decoder } from "../studio-secrets.js";
 import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.9.1";
 // Страница «Пасхалки»: все секреты конторы с подсказками, премиями и статусом находок.
@@ -102,7 +103,8 @@ export async function mount(root, {app} = {}) {
   const items = j.items || [];
   const archiveIds = new Set(Object.keys(clues).map(k=>"studio_"+k));
   const site = items.filter((x) => x.kind === "egg" && !archiveIds.has(x.id) && !["tv", "meta"].includes(x.section)), rare = items.filter((x) => x.kind === "rare");
-  const eggs=site.filter(x=>!x.id.startsWith("vault_"));
+  const night=site.filter(x=>isNightCase(x.id));
+  const eggs=site.filter(x=>!x.id.startsWith("vault_")&&!isNightCase(x.id));
   const vaults=site.filter(x=>x.id.startsWith("vault_"));
   const archive = items.filter(x=>archiveIds.has(x.id));
   const tv = items.filter((x) => x.section === 'tv'), metas = items.filter((x) => x.section === 'meta');
@@ -122,6 +124,12 @@ export async function mount(root, {app} = {}) {
       h("div", {}, h("div", { class: "eyebrow" }, "Заработано"), h("b", { class: "num hunt-big" }, fmt(j.earned) + " из " + fmt(j.pool) + " ЛК")),
       h("div", { class: "hunt-bar", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-label": "Прогресс по премиям" },
         h("i", { style: { width: pct + "%" } }))),
+    ...(night.length ? [h("section",{class:"card stack night-log"},
+      h("div",{class:"eyebrow"},"Без ставок · "+night.filter(x=>x.mine).length+" из "+night.length),
+      h("h3",{},"Ночная смена"),
+      h("p",{},"В 06:00 ведущий обнаружил, что микрофон был выключен всю ночь. Найдите десять обрывков эфира и восстановите пароль студии. Искать можно в любое время."),
+      h("button",{class:"btn",id:"night-journal"},"Журнал фрагментов · открыть студию"),
+      h("details",{},h("summary",{},"Где искать записи"),h("ul",{class:"hunt-list"},night.map(eggCard))))] : []),
     ...(vaults.length ? [h("section",{class:"card stack"},
       h("div",{class:"eyebrow"},"Без ставок · "+vaults.filter(x=>x.mine).length+" из "+vaults.length),
       h("h3",{},"Тайники конторы"),h("p",{class:"muted"},"На сайте появились тайные кнопки. Ищите их по подсказкам, даже обычная надпись может открыть замок."),
