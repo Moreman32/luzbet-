@@ -5,14 +5,14 @@ import {createDB} from './local-db.mjs';
 import {player,value,round,q} from './fixtures.mjs';
 
 test('hourly rotation, retired game and single settlement',async t=>{
- const db=await createDB('20261216160000');
+ const db=await createDB('20261216131535');
  t.after(()=>db.close());
  const u=await player(db);
  const start=id=>q(db,`insert into tv_challenges(template_id,hour_start,ends_at,title,game_slug,min_mult,min_net,min_bet,reward)
  select id,date_trunc('hour',now()),date_trunc('hour',now())+interval '1 hour',title,game_slug,min_mult,min_net,min_bet,reward
  from tv_challenge_templates where id=$1`,[id]);
  await start('slots15');
- await db.exec(await readFile('supabase/migrations/20261216160000_hourly_refresh.sql','utf8'));
+ await db.exec(await readFile('supabase/migrations/20261216131535_hourly_refresh.sql','utf8'));
  assert.equal(await value(db,'select count(*) from tv_challenges'),0);
  assert.equal(await value(db,'select count(*) from tv_challenge_templates where enabled'),41);
  await db.exec(`update system_settings set value='true' where key='tv_challenge';
