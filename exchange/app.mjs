@@ -867,7 +867,7 @@ try{
   }else addEventListener('hashchange',route)
   route()
   timer=setInterval(async()=>{
-    if(busy||document.hidden||$('#message')?.value||$('details[open]')||pinch||$('#dialog').open||$('#ipo')||$('#kind')?.value==='limit'||$('#kind')?.value==='stop'||['INPUT','SELECT'].includes(root.activeElement.tagName))return
+    if(busy||document.hidden||$('#message')?.value||$('details[open]')||pinch||$('#dialog').open||$('#ipo')||$('#kind')?.value==='limit'||$('#kind')?.value==='stop'||['INPUT','SELECT'].includes(root.activeElement?.tagName))return
     try{if(await request()||tab()==='tv')render()}catch{notice('Нет связи с биржей')}
   },5000)
 }catch(e){if(localClub&&!s)$('#main').textContent=e.message;notice(e.message)}

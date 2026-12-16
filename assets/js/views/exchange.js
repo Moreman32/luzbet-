@@ -14,7 +14,7 @@ export async function mount(main,{app}) {
     <main class="wrap" id="main">Загружаем котировки…</main>
     <dialog id="dialog"></dialog><div role="status" id="notice"></div></div>`;
   const controller=new AbortController();
-  const marketModule='/exchange/app.mjs';
+  const marketModule='/exchange/app.mjs?v=2.9.9';
   const {mountMarket}=await import(marketModule);
   if(!host.isConnected)return;
   const stop=await mountMarket(root,{
