@@ -14,10 +14,10 @@ import { sfx } from "./sound.js?v=2.9.1";
 if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash);
 
 const VIEWS = {
-  keno: () => import("./views/studio.js?v=2.9.3").then(m=>m.table("keno")),
-  coins: () => import("./views/studio.js?v=2.9.3").then(m=>m.table("coins")),
+  keno: () => import("./views/studio.js?v=2.9.4").then(m=>m.table("keno")),
+  coins: () => import("./views/studio.js?v=2.9.4").then(m=>m.table("coins")),
   host: () => import("./views/host.js?v=2.9.1"),
-  lobby: () => import("./views/lobby.js?v=2.9.3"),
+  lobby: () => import("./views/lobby.js?v=2.9.4"),
   roulette: () => import("./views/roulette.js?v=2.9.3"),
   blackjack: () => import("./views/blackjack.js?v=2.9.3"),
   crash: () => import("./views/crash.js?v=2.9.3"),
@@ -31,9 +31,9 @@ const VIEWS = {
   office: () => import("./views/office.js?v=2.9.3"),
   history: () => import("./views/history.js?v=2.9.3"),
   fairness: () => import("./views/fairness.js?v=2.9.3"),
-  profile: () => import("./views/profile.js?v=2.9.3"),
+  profile: () => import("./views/profile.js?v=2.9.4"),
   shop: () => import("./views/shop.js?v=2.9.1"),
-  eggs: () => import("./views/eggs.js?v=2.9.1"),
+  eggs: () => import("./views/eggs.js?v=2.9.4"),
   admin: () => import("./views/admin.js?v=2.9.1"),
 };
 const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", slots: "lobby", businka: "lobby", businka_slots: "lobby" };

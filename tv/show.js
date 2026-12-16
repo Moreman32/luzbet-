@@ -1,4 +1,4 @@
-import { directorEpisode } from "./director-week.mjs";
+import { directorEpisode } from "./director-week.mjs?v=2";
 // LuzBet TV — простой эфир: заставка шоу, печатная машинка, затухание, паузы, Breaking + повтор, гэги ведущего.
 // Время задаёт сервер (started_at/ends_at кадра); клиент только рисует.
 import { drawReplay } from "./show-replay.js?v=3";
@@ -207,7 +207,8 @@ export function tickerFor(f, settings, nowMs) {
   const ch = settings?.challenge;
   const chLine = ch?.title ? (ch.won ? "🏆 Челлендж часа «" + ch.title + "» выполнен" + (office && ch.winner ? ": " + String(ch.winner).slice(0, 40) : "") : "🎯 Челлендж часа: " + ch.title + " — +" + money(ch.reward) + " ЛК первому" + (ch.min_bet > 1 ? " (ставка от " + money(ch.min_bet) + " ЛК)" : "")) : null;
   const lines = (f?.show ? ["В эфире: " + f.show.title, ...TICKER_LINES.slice(0, 3)] : [next, ...TICKER_LINES]);
-  const episode = directorEpisode(nicosia(nowMs || Date.now()).day);
+  const localTime = nicosia(nowMs || Date.now());
+  const episode = directorEpisode(localTime.day,localTime.hour);
   if (episode) lines.splice(1,0,episode.title+" — "+episode.ticker);
   if (chLine) lines.splice(1, 0, chLine);
   lines.splice(1, 0, ...shopTickerLines(settings?.ticker_custom, office));
@@ -501,10 +502,10 @@ function step() {
     chip(tl.len - tl.t);
     if (gapGagDone !== tl.index && tl.t > 8) {
       gapGagDone = tl.index;
-      const episode = directorEpisode(nicosia(now).day);
-      if (episode && !gag && tl.len-tl.t >= episode.seconds && weeklyDay !== nicosia(now).day) {
-        weeklyDay = nicosia(now).day;
-        startGag("gap", now, null, null, episode);
+      const localTime = nicosia(now);
+      const episode = directorEpisode(localTime.day,localTime.hour);
+      if (episode && !gag && tl.len-tl.t >= episode.seconds && lastEpisode !== episode.key) {
+        if (startGag("gap", now, null, null, episode)) lastEpisode = episode.key;
       } else if (!gag) startGag("gap", now);
     }
     gagOrIdle(null, now);
@@ -568,7 +569,7 @@ const INTROS = ["finance", "luzbet-tv", "news", "times", "evening", "night", "aw
 export const pickIntro = () => lruPick("intro", INTROS, (x) => x);
 // order — гэг по заказу из магазина ({ id, payload: id гэга, started_at, author }): показывается именно он,
 // с плашкой «По заказу: Имя», и идёт от started_at, чтобы все экраны были синхронны.
-let weeklyDay = "";
+let lastEpisode = "";
 export function startGag(context, now, forcedId, order, episode) {
   if (reduced && !order) return false;
   const list = gagCandidates(gags, context, now, order ? order.payload : forcedId);

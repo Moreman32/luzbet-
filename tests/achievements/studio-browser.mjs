@@ -7,8 +7,8 @@ try {
  await page.route('**/*',async route=>{
    const path=new URL(route.request().url()).pathname;
    if(path==='/') return route.fulfill({contentType:'text/html',body:'<!doctype html><link rel="stylesheet" href="/assets/css/app.css"><link rel="stylesheet" href="/assets/css/games.css"><main></main>'});
-   if(!path.startsWith('/assets/'))return route.abort();
-   await route.fulfill({body:await readFile('.'+path),contentType:path.endsWith('css')?'text/css':path.endsWith('.svg')?'image/svg+xml':'text/javascript'});
+   if(!path.startsWith('/assets/')&&!path.startsWith('/tv/assets/'))return route.abort();
+   await route.fulfill({body:await readFile('.'+path),contentType:path.endsWith('css')?'text/css':path.endsWith('.webp')?'image/webp':path.endsWith('.svg')?'image/svg+xml':'text/javascript'});
  });
  for(const width of [375,1280]) for(const game of ['keno','coins']){
    await page.setViewportSize({width,height:850});
@@ -26,6 +26,26 @@ try {
    assert.equal(await page.evaluate(()=>window.played.p_game),game);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),game+' '+width);
    if(process.env.STUDIO_SHOTS) await page.locator('.studio-stage').screenshot({path:'/tmp/studio-'+game+width+'.png'});
+   await page.locator('.studio-voice img').evaluate(img=>img.decode());
+   await page.evaluate(async()=>{
+     const {clues}=await import('/assets/js/studio-secrets.js');
+     const {mount}=await import('/assets/js/views/eggs.js');
+     window.requests=[];
+     window.__lbReplay.rpc=async name=>{
+       window.requests.push(name);
+       return {items:Object.keys(clues).map(k=>({id:'studio_'+k,title:k,hint:'Подсказка',reward:200,kind:'egg'})),found:0,total:10,pool:2000,earned:0};
+     };
+     const main=document.querySelector('main');
+     main.replaceChildren();
+     await mount(main);
+   });
+   const archive=page.locator('.studio-decoder');
+   if(game==='coins') await archive.getByRole('button',{name:'Совет',exact:true}).click();
+   for(const i of game==='keno'?[3,0,2]:[1]) await archive.locator('.decoder-keys button').nth(i).click();
+   await archive.getByText('Проверить версию').click();
+   assert.match(await archive.locator('[role=status]').innerText(),game==='keno'?/· pi\./:/· echo\./);
+   assert.deepEqual(await page.evaluate(()=>window.requests),['rpc_egg_hunt']);
+   assert.ok(await archive.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
    console.log(game,width,'OK');
  }
 } finally {await browser.close()}

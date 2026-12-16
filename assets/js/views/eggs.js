@@ -1,3 +1,4 @@
+import { clues, decoder } from "../studio-secrets.js";
 import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.9.1";
 // Страница «Пасхалки»: все секреты конторы с подсказками, премиями и статусом находок.
 // Подсказка видна сразу; прямой рецепт — по кнопке «Сильная подсказка», чтобы искать было интересно.
@@ -97,7 +98,10 @@ export async function mount(root) {
     body.replaceChildren(h("p", { class: "muted" }, "Архив временно недоступен. Загляните позже."));
     return;
   }
-  const items = j.items || [], eggs = items.filter((x) => x.kind === "egg" && !["tv", "meta"].includes(x.section)), rare = items.filter((x) => x.kind === "rare");
+  const items = j.items || [];
+  const archiveIds = new Set(Object.keys(clues).map(k=>"studio_"+k));
+  const eggs = items.filter((x) => x.kind === "egg" && !archiveIds.has(x.id) && !["tv", "meta"].includes(x.section)), rare = items.filter((x) => x.kind === "rare");
+  const archive = items.filter(x=>archiveIds.has(x.id));
   const tv = items.filter((x) => x.section === 'tv'), metas = items.filter((x) => x.section === 'meta');
   const code = h('input', { class: 'input', inputmode: 'numeric', maxlength: 4, autocomplete: 'off', 'aria-label': 'Код с телевизора', placeholder: 'Код с телевизора' });
   const codeStatus = h('p', { class: 'muted', role: 'status' });
@@ -115,6 +119,7 @@ export async function mount(root) {
       h("div", {}, h("div", { class: "eyebrow" }, "Заработано"), h("b", { class: "num hunt-big" }, fmt(j.earned) + " из " + fmt(j.pool) + " ЛК")),
       h("div", { class: "hunt-bar", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-label": "Прогресс по премиям" },
         h("i", { style: { width: pct + "%" } }))),
+    ...(archive.length ? [decoder(archive)] : []),
     h("section", { class: "card stack" },
       h("button", { class: "btn ghost sm", onclick: async () => {
         const allowed = await requestEggMotion();

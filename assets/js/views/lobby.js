@@ -1,4 +1,4 @@
-import { directorEpisode } from "../../../tv/director-week.mjs";
+import { directorEpisode } from "../../../tv/director-week.mjs?v=2";
 import { rpc } from "../api.js?v=2.9.1";
 import { h, clear, fmt, signed, toast, actionButton, dt } from "../ui.js?v=2.9.1";
 import { meme, pick } from "../memes.js?v=2.9.1";
@@ -49,8 +49,9 @@ export async function mount(root, { app, initial }) {
   }
   renderWallet();
 
-  const day = new Intl.DateTimeFormat("sv-SE", { timeZone:"Asia/Nicosia" }).format(new Date()).replaceAll("-", "");
-  const episode = directorEpisode(day);
+  const clock = new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Nicosia",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"});
+  const {year,month,day,hour} = Object.fromEntries(clock.formatToParts(new Date()).map(x=>[x.type,x.value]));
+  const episode = directorEpisode(year+month+day,Number(hour));
   const [hello, tail] = greeting(me.displayName || me.username);
   const [promoT, promoF] = pick("office.promo") || ["", ""];
   const rounds = h("span", { class: "v num" }, "…");
