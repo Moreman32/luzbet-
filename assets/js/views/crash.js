@@ -1,4 +1,4 @@
-import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, activeRound, settle, resultTag, flash, errorToast, footnote, currentRules, autoBet } from "./game-kit.js?v=2.9.3";
+import { h, clear, fmt, toast, sfx, meme, head, betInput, send, key, activeRound, settle, resultTag, flash, errorToast, footnote, currentRules, autoBet } from "./game-kit.js?v=2.9.11";
 import { rpc, sb } from "../api.js?v=2.9.1";
 import { store, reducedMotion } from "../ui.js?v=2.9.1";
 

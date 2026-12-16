@@ -1,10 +1,10 @@
 import { rpc, logout } from "../api.js?v=2.9.1";
 import { h, clear, fmt, toast, actionButton } from "../ui.js?v=2.9.1";
 import { soundSettings, sfx } from "../sound.js?v=2.9.1";
-import { passwordChangeDialog } from "../app.js?v=2.9.10";
+import { passwordChangeDialog } from "../app.js?v=2.9.11";
 import { mfaCard, mfaStatus } from "./mfa.js?v=2.9.1";
 import { sessionAwards } from "../memes.js?v=2.9.1";
-import { achievementsCard } from "../achievements.js?v=2.9.1";
+import { achievementsCard } from "../achievements.js?v=2.9.11";
 import { eggsCard } from "../eggs.js?v=2.9.1";
 import { nyActive, mandarins, mandarinRank, mandarinPrize } from "../newyear.js?v=2.9.1";
 
@@ -12,7 +12,7 @@ import { profileCosmetics } from "../cosmetics.js?v=2.9.1";
 
 const ROLE = { player: "Игрок", moderator: "Модератор", admin: "Администратор", owner: "Владелец" };
 
-export async function mount(root, { app, initial }) {
+export async function mount(root, { app, initial, sub }) {
   const [,st] = await Promise.all([initial ? null : app.refreshMe(),mfaStatus().catch(() => null)]);
   const me = app.me;
   const nameIn = h("input", { class: "input", value: me.displayName, maxlength: 32 });
@@ -38,7 +38,7 @@ export async function mount(root, { app, initial }) {
     profileCosmetics(me),
     me.shopAllowed !== false && h("a", { class: "btn", href: "#/shop" }, "🛒 Магазин"),
     nyActive() ? yearCertificate(me) : null,
-    achievementsCard(),
+    achievementsCard(sub === "exchange" ? "exchange" : "all"),
     eggsCard(),
     h("div", { class: "grid", style: { gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))" } },
       h("div", { class: "card stack" },

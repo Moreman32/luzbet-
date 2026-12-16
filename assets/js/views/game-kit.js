@@ -1,6 +1,6 @@
 // Shared building blocks for game views. Cosmetic + transport only: every number that matters comes from the server.
 import { rpc, sb, ApiError } from "../api.js?v=2.9.1";
-import { afterRound } from "../achievements.js?v=2.9.1";
+import { afterRound } from "../achievements.js?v=2.9.11";
 import { h, clear, fmt, signed, toast, store, newKey, sleep } from "../ui.js?v=2.9.1";
 import { meme, outcomeContext, sessionMeme } from "../memes.js?v=2.9.1";
 import { sfx } from "../sound.js?v=2.9.1";

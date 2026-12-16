@@ -1119,3 +1119,6 @@ main [aria-haspopup="dialog"] {scroll-margin-top:calc(var(--header-h) + 22px)}
 .market-table { width:min(1200px,98vw); height:94dvh; max-width:100vw; padding:6px; background:var(--bg-2); border:1px solid var(--line); }
 .market-table iframe { display:block; width:100%; height:calc(100% - 54px); border:0; }
 .market-table::backdrop { background:#000b; }
+
+.ach-card { scroll-margin-top: calc(var(--header-h) + 60px); }
+.ach-text .badge { align-self: flex-start; }

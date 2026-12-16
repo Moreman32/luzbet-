@@ -689,7 +689,7 @@ function render(){
   $('#balance').textContent=lk(who().cash)
   if(localClub){$('#lab').hidden=true;$('#person').disabled=true}
   $('#person').innerHTML=s.users.map(u=>'<option value="'+u.id+'" '+(u.id===id?'selected':'')+'>'+u.name+'</option>').join('')
-  $('#nav').innerHTML=Object.entries(pages).map(([k,[v]])=>'<a href="#'+k+'" '+(k===view?'aria-current="page"':'')+'>'+v+'</a>').join('')
+  $('#nav').innerHTML=Object.entries(pages).map(([k,[v]])=>'<a href="#'+(bridge&&k==='achievements'?'/profile/exchange':k)+'" '+(k===view?'aria-current="page"':'')+'>'+v+'</a>').join('')
   ;(bridge?root.host:document.body).classList.toggle('paper',localStorage.paper==='1')
   $('#main').innerHTML=toolbar()+(Object.hasOwn(pages,view)?pages[view][1]:market)()
   preview()

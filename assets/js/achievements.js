@@ -54,38 +54,43 @@ export function afterRound() { if (app) schedule(); }
 export function checkNow() { if (app) return run(); }
 
 const pct = (a) => a.goal ? Math.min(100, Math.round((Number(a.progress) || 0) / Number(a.goal) * 100)) : 0;
-export function achievementsCard() {
+export function achievementsCard(initialFilter = "all") {
   const body = h("div", { class: "ach-grid" }, h("p", { class: "muted" }, "Отдел кадров поднимает личное дело…"));
   const count = h("b", { class: "num" }, "…");
   const card = h("div", { class: "card stack ach-card" },
     h("div", { class: "row between" }, h("div", {}, h("div", { class: "eyebrow" }, "Отдел наград и взысканий"), h("h3", {}, "Ачивки")), count),
-    h("p", { class: "muted egg-small" }, "Выполнение проверяет база по вашим раундам — подделать нельзя. За каждую ачивку — ЛК на счёт, один раз."),
+    h("p", { class: "muted egg-small" }, "Здесь собраны достижения в играх и на бирже. Денежная награда начисляется один раз. За часть достижений выдаётся только значок."),
     body);
   (async () => {
     try { await run(); } catch { /* ниже покажем, что есть */ }
     const r = last;
     if (!r) { body.replaceChildren(h("p", { class: "muted" }, "Отдел кадров сейчас на обеде. Загляните позже.")); return; }
     count.textContent = r.earned + " из " + r.total;
-    let filter = 'all';
+    let filter = initialFilter;
+    const market = a => a.id?.startsWith('exchange_');
+    const hint = h('p',{class:'muted egg-small'},'Для достижений инвестора держите акции от 30 минут. Для достижений владельца компании нужны сутки с открытия.');
     const sort = h('select', { class: 'input', 'aria-label': 'Сортировка ачивок', onchange: () => draw() },
       h('option', { value: 'catalog' }, 'По каталогу'), h('option', { value: 'near' }, 'Ближе к выполнению'));
     const controls = h('div', { class: 'ach-controls', role: 'group', 'aria-label': 'Фильтр ачивок' });
-    const choices = [['all','Все'],['earned','Получены'],['progress','В процессе'],['hidden','Секретные']];
+    const choices = [['all','Все'],['exchange','Биржа'],['earned','Получены'],['progress','В процессе'],['hidden','Секретные']];
     const buttons = choices.map(([id,label]) => h('button', { class: 'btn sm', type: 'button', onclick: () => { filter = id; draw(); } }, label));
-    controls.append(...buttons, sort); body.before(controls);
+    controls.append(...buttons, sort); body.before(controls,hint);
     function draw() {
+      hint.hidden = filter !== 'exchange';
+      const collection = filter === 'exchange' ? r.list.filter(market) : r.list;
+      count.textContent = filter === 'exchange' ? collection.filter(a=>a.earnedAt).length+' из '+collection.length : r.earned+' из '+r.total;
       buttons.forEach((b,i) => { b.classList.toggle('active', choices[i][0] === filter); b.setAttribute('aria-pressed', String(choices[i][0] === filter)); });
-      let items = r.list.filter((a) => filter === 'all' || (filter === 'earned' && a.earnedAt) ||
+      let items = collection.filter((a) => filter === 'all' || filter === 'exchange' || (filter === 'earned' && a.earnedAt) ||
         (filter === 'progress' && !a.earnedAt && !a.hidden) || (filter === 'hidden' && a.hidden));
       if (sort.value === 'near') items = [...items].sort((a,b) => Number(!!a.earnedAt)-Number(!!b.earnedAt) || pct(b)-pct(a));
       body.replaceChildren(...items.map((a) => h('div', { class: ['ach', a.earnedAt ? 'got' : ''] },
         h('div', { class: 'ach-icon' }, a.icon), h('div', { class: 'ach-text' },
-          h('b', {}, a.title), a.hidden ? h('small', { class: 'badge' }, 'секретная') : null,
+          h('b', {}, a.title), market(a) ? h('small', {class:'badge gold'}, 'Биржа') : null, a.hidden ? h('small', { class: 'badge' }, 'секретная') : null,
           h('span', { class: 'muted' }, a.description),
           h('small', { class: 'ach-rarity' }, `Есть у ${a.owners || 0} из ${a.players || 0} игроков`),
           a.earnedAt ? h('small', { class: 'ach-date' }, 'Выдана ' + new Date(a.earnedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }))
           : a.goal && a.goal > 1 ? h('div', { class: 'ach-bar', title: fmt(a.progress || 0) + ' из ' + fmt(a.goal) }, h('i', { style: { width: pct(a) + '%' } })) : null),
-        h('div', { class: 'ach-reward num' }, '+' + fmt(a.reward)))));
+        a.reward > 0 ? h('div', { class: 'ach-reward num' }, '+' + fmt(a.reward)) : h('small',{class:'muted'},'Значок'))));
       if (!items.length) body.append(h('p', { class: 'muted' }, 'В этом разделе пока нет записей.'));
     }
     draw();

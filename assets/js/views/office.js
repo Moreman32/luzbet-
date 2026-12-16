@@ -1,7 +1,7 @@
 // «Контора» — bookmaker parody. Nothing on these pages moves money or pretends to: every joke says what is real.
 import { h, clear, fmt, toast, store } from "../ui.js?v=2.9.1";
 import { meme, lines, pick } from "../memes.js?v=2.9.1";
-import { GAMES, switcher } from "./game-kit.js?v=2.9.3";
+import { GAMES, switcher } from "./game-kit.js?v=2.9.11";
 import { openSupport } from "../support.js?v=2.9.1";
 import { sfx } from "../sound.js?v=2.9.1";
 

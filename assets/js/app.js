@@ -5,7 +5,7 @@ import { h, clear, icon, fmt, toast, modal, actionButton, store } from "./ui.js?
 import { meme, lines } from "./memes.js?v=2.9.1";
 import { supportButton } from "./support.js?v=2.9.1";
 import { avatarWithFrame } from "./cosmetics.js?v=2.9.1";
-import { initAchievements, checkNow } from "./achievements.js?v=2.9.1";
+import { initAchievements, checkNow } from "./achievements.js?v=2.9.11";
 import { installEggs, stopEggScan } from "./eggs.js?v=2.9.1";
 import { missingRoute } from "./egg-logic.mjs?v=2.9.1";
 import { installLive, stopLive } from "./live.js?v=2.9.1";
@@ -14,30 +14,30 @@ import { sfx } from "./sound.js?v=2.9.1";
 if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash);
 
 const VIEWS = {
-  keno: () => import("./views/studio.js?v=2.9.6").then(m=>m.table("keno")),
-  coins: () => import("./views/studio.js?v=2.9.6").then(m=>m.table("coins")),
+  keno: () => import("./views/studio.js?v=2.9.11").then(m=>m.table("keno")),
+  coins: () => import("./views/studio.js?v=2.9.11").then(m=>m.table("coins")),
   host: () => import("./views/host.js?v=2.9.1"),
   lobby: () => import("./views/lobby.js?v=2.9.4"),
-  roulette: () => import("./views/roulette.js?v=2.9.3"),
-  blackjack: () => import("./views/blackjack.js?v=2.9.3"),
-  crash: () => import("./views/crash.js?v=2.9.3"),
-  dice: () => import("./views/dice.js?v=2.9.3"),
-  mines: () => import("./views/mines.js?v=2.9.3"),
-  higher_lower: () => import("./views/higher-lower.js?v=2.9.3"),
-  plinko: () => import("./views/plinko.js?v=2.9.3"),
-  horse: () => import("./views/horse.js?v=2.9.3"),
-  rating: () => import("./views/rating.js?v=2.9.1"),
+  roulette: () => import("./views/roulette.js?v=2.9.11"),
+  blackjack: () => import("./views/blackjack.js?v=2.9.11"),
+  crash: () => import("./views/crash.js?v=2.9.11"),
+  dice: () => import("./views/dice.js?v=2.9.11"),
+  mines: () => import("./views/mines.js?v=2.9.11"),
+  higher_lower: () => import("./views/higher-lower.js?v=2.9.11"),
+  plinko: () => import("./views/plinko.js?v=2.9.11"),
+  horse: () => import("./views/horse.js?v=2.9.11"),
+  rating: () => import("./views/rating.js?v=2.9.11"),
   line: () => import("./views/line.js?v=2.9.1"),
-  office: () => import("./views/office.js?v=2.9.3"),
+  office: () => import("./views/office.js?v=2.9.11"),
   history: () => import("./views/history.js?v=2.9.3"),
   fairness: () => import("./views/fairness.js?v=2.9.3"),
-  profile: () => import("./views/profile.js?v=2.9.10"),
+  profile: () => import("./views/profile.js?v=2.9.11"),
   shop: () => import("./views/shop.js?v=2.9.1"),
   eggs: () => import("./views/eggs.js?v=2.9.6"),
   admin: () => import("./views/admin.js?v=2.9.1"),
 };
 const exchange = true;
-if(exchange) VIEWS.exchange = () => import("./views/exchange.js?v=2.9.10");
+if(exchange) VIEWS.exchange = () => import("./views/exchange.js?v=2.9.11");
 const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", slots: "lobby", businka: "lobby", businka_slots: "lobby" };
 const GAME_ROUTES = new Set(["roulette", "blackjack", "crash", "dice", "mines", "higher_lower", "plinko", "horse", "keno", "coins"]);
 const NAV = [["lobby", "Игры"], ["rating", "Рейтинг"], ["shop", "🛒 Магазин"], ["eggs", "🥚 Пасхалки"], ["office", "Контора"]];
@@ -237,7 +237,7 @@ async function route(initial = false) {
     // Only the profile needs the collection count during mount.
     const [mod, kit] = await Promise.all([
       moduleReady,
-      GAME_ROUTES.has(key) ? import("./views/game-kit.js?v=2.9.3") : null,
+      GAME_ROUTES.has(key) ? import("./views/game-kit.js?v=2.9.11") : null,
       key === "profile" ? seasonalReady : null,
       GAME_ROUTES.has(key) ? gameStyles() : null,
     ]);
@@ -254,7 +254,8 @@ async function route(initial = false) {
       main.firstElementChild.prepend(switcher(key));
       if (how) main.firstElementChild.querySelector(".game-head")?.after(how);
     }
-    window.scrollTo(0, 0);
+    if (key === "profile" && sub === "exchange") main.querySelector(".ach-card")?.scrollIntoView({block:"start"});
+    else window.scrollTo(0, 0);
     void seasonalReady.then(() => {
       if (seq === routeSeq && main.isConnected) placeMandarin(key, main, toast, app);
     }).catch(() => {});
