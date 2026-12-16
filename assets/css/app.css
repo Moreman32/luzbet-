@@ -1087,3 +1087,9 @@ body.egg-buh *{border-radius:0!important;font-family:inherit!important;letter-sp
 .studio-voice {display:flex;align-items:center;gap:12px;border-top:1px solid #ffffff24;padding-top:12px;font-size:15px;line-height:1.4;color:#fff4db}
 .studio-voice img {width:64px;height:64px;object-fit:cover;background:#ffffff14;border-radius:50%;border:1px solid #c99754;flex:none}
 .studio-voice small {display:block;color:#ffce86;font-size:11px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.vault-display {padding:14px;border:1px solid #438174;background:#081e21;color:#afffe8;font:700 16px/1.5 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px}
+.vault-buttons {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:8px}
+.vault-buttons .btn {padding:11px 6px;min-width:0;white-space:normal}
+.site-vault .muted {min-height:1em}
+main [aria-haspopup="dialog"][role="button"] {cursor:pointer}
+main [aria-haspopup="dialog"][role="button"]:focus-visible {outline:2px solid #ffdc8a;outline-offset:3px}

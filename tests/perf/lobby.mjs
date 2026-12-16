@@ -103,6 +103,33 @@ try {
     assert.equal(await page.locator('.perf-bars>div').count(),12);
     assert.ok(await page.locator('.perf-bars').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     if(process.env.PERF_SCREEN) await page.screenshot({path:process.env.PERF_SCREEN+width+'.png',fullPage:true});
+    if (process.env.CHECK_VAULTS) {
+      await page.evaluate(()=>{
+        window.noStats=false; const api=window.__lbReplay, previous=api.rpc;
+        api.sb.from=()=>({select(){return this},eq(){return this},order(){return this},range(){return this},limit(){return this},data:[]});
+        api.rpc=async(name,args)=>{
+          if(name==='rpc_egg_extra') return {ticket:'ticket'};
+          if(name==='rpc_site_vault') {window.solution=args;return {solved:true,fresh:true,title:'Найдено',reward:200};}
+          return previous(name,args);
+        };
+      });
+      page.setDefaultTimeout(4000);
+      for(const [route,selector,id,keys,answer] of [
+        ['lobby','.hero-title em','dial','112','LLR'],['lobby','.lb-welcome > .eyebrow','pager','43556','43556'],
+        ['office','.office-stamp','stamp','312','312'],['office','.office-hero > .eyebrow','legal','231','231'],
+        ['rating','.meme-sticker','podium','231','231'],['profile','.game-head > .badge.gold','badge','3214','3214'],
+        ['history','.meme-sticker','tape','213','213'],['fairness','.game-head .eyebrow','mirror','7604','7604'],
+        ['eggs','.hunt .game-head .eyebrow','nest','3142','3142'],['eggs','.hunt-progress .eyebrow','signal','111222111','...---...']
+      ]){
+        await page.evaluate(r=>{location.hash='#/'+r},route);
+        await page.locator(selector+'[aria-haspopup="dialog"]').first().click();
+        for(const k of keys) await page.locator('.vault-buttons button').nth((Number(k)||10)-1).click();
+        await page.locator('.vault-display').filter({hasText:'Найдено'}).waitFor();
+        assert.deepEqual(await page.evaluate(()=>window.solution),{p_ticket:'ticket',p_lock:id,p_answer:answer});
+        await page.locator('.site-vault').getByText('Закрыть').click();
+        console.log(width,id);
+      }
+    }
     // A background open must not start profile or decoration requests.
     await page.addInitScript(() => Object.defineProperty(document,'hidden',{value:true,configurable:true}));
     await page.goto('http://localhost/?ny=1&background=1#/lobby');

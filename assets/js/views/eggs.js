@@ -86,7 +86,8 @@ function rareCard(x) {
     h("div", { class: "hunt-foot" }, h("a", { href: "#/" + route }, "Играть: " + game), h("span", { class: "muted" }, who(x))));
 }
 
-export async function mount(root) {
+export async function mount(root, {app} = {}) {
+  if(app) root.addEventListener("vault-found",()=>app.route(),{once:true});
   const body = h("div", { class: "stack" }, h("p", { class: "muted" }, "Сверяемся с архивом…"));
   root.append(h("div", { class: "container stack hunt" },
     h("div", { class: "game-head" }, h("div", {},
@@ -100,7 +101,9 @@ export async function mount(root) {
   }
   const items = j.items || [];
   const archiveIds = new Set(Object.keys(clues).map(k=>"studio_"+k));
-  const eggs = items.filter((x) => x.kind === "egg" && !archiveIds.has(x.id) && !["tv", "meta"].includes(x.section)), rare = items.filter((x) => x.kind === "rare");
+  const site = items.filter((x) => x.kind === "egg" && !archiveIds.has(x.id) && !["tv", "meta"].includes(x.section)), rare = items.filter((x) => x.kind === "rare");
+  const eggs=site.filter(x=>!x.id.startsWith("vault_"));
+  const vaults=site.filter(x=>x.id.startsWith("vault_"));
   const archive = items.filter(x=>archiveIds.has(x.id));
   const tv = items.filter((x) => x.section === 'tv'), metas = items.filter((x) => x.section === 'meta');
   const code = h('input', { class: 'input', inputmode: 'numeric', maxlength: 4, autocomplete: 'off', 'aria-label': 'Код с телевизора', placeholder: 'Код с телевизора' });
@@ -111,7 +114,7 @@ export async function mount(root) {
     catch (e) { codeStatus.textContent = e.code === 'invalid_code' ? 'Номер не принят или срок истёк.' : 'Архив не отвечает. Повторите позже.'; }
     finally { codeButton.disabled = false; }
   } }, 'Проверить код');
-  async function mountRefresh() { if (root.isConnected) { root.replaceChildren(); await mount(root); } }
+  async function mountRefresh() { if (root.isConnected) { if(app) return app.route(); root.replaceChildren(); await mount(root); } }
   const pct = j.pool ? Math.round((j.earned / j.pool) * 100) : 0;
   body.replaceChildren(...[
     h("div", { class: "card hunt-progress" },
@@ -119,6 +122,10 @@ export async function mount(root) {
       h("div", {}, h("div", { class: "eyebrow" }, "Заработано"), h("b", { class: "num hunt-big" }, fmt(j.earned) + " из " + fmt(j.pool) + " ЛК")),
       h("div", { class: "hunt-bar", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-label": "Прогресс по премиям" },
         h("i", { style: { width: pct + "%" } }))),
+    ...(vaults.length ? [h("section",{class:"card stack"},
+      h("div",{class:"eyebrow"},"Без ставок · "+vaults.filter(x=>x.mine).length+" из "+vaults.length),
+      h("h3",{},"Тайники конторы"),h("p",{class:"muted"},"На сайте появились тайные кнопки. Ищите их по подсказкам, даже обычная надпись может открыть замок."),
+      h("ul",{class:"hunt-list"},vaults.map(eggCard)))] : []),
     ...(archive.length ? [decoder(archive)] : []),
     h("section", { class: "card stack" },
       h("button", { class: "btn ghost sm", onclick: async () => {

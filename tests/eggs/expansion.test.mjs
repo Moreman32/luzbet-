@@ -109,7 +109,7 @@ test('metas use catalogue N, ceil(N/2), final only on last other item; expansion
  }
  assert.equal((await value(db,"select private.egg_award($1,'archeologist')",[u])).fresh,false);
  const hunt=await value(db,'select public.rpc_egg_hunt()');assert.equal(hunt.found,hunt.total);
- assert.equal(hunt.pool,hunt.earned);assert.equal(hunt.total,54);
+ assert.equal(hunt.pool,hunt.earned);assert.equal(hunt.total,64);
  }finally{await db.exec('rollback');}
 });
 test('disabled and host: no awards, no top/rarity/feed entries; private functions inaccessible',async()=>{
@@ -134,12 +134,12 @@ test('disabled and host: no awards, no top/rarity/feed entries; private function
  }finally{await db.exec('rollback');}
 });
 
-test('nominal 53-item catalogue: half requires ceil(53/2)=27, no circular meta',async()=>{
+test('nominal 63-item catalogue: half requires ceil(63/2)=32, no circular meta',async()=>{
  await db.exec('begin');try {const u=await player(db);const ids=await q(db,"select id from public.egg_catalog where id not in ('archeologist','archeologist_half') order by sort");
- assert.equal(ids.length,51);
- for(const row of ids.slice(0,26))await q(db,'select private.egg_award($1,$2)',[u,row.id]);
+ assert.equal(ids.length,61);
+ for(const row of ids.slice(0,31))await q(db,'select private.egg_award($1,$2)',[u,row.id]);
  assert.equal(await value(db,"select count(*) from public.egg_finds where user_id=$1 and egg_id='archeologist_half'",[u]),0);
- await q(db,'select private.egg_award($1,$2)',[u,ids[26].id]);
+ await q(db,'select private.egg_award($1,$2)',[u,ids[31].id]);
  assert.equal(await value(db,"select count(*) from public.egg_finds where user_id=$1 and egg_id='archeologist_half'",[u]),1);
  assert.equal((await value(db,"select private.egg_award($1,'archeologist')",[u])).ok,false);
  }finally{await db.exec('rollback');}
@@ -163,4 +163,22 @@ test('latest brief: three aces qualify, two do not',async()=>{
  assert.equal(await value(db,"select count(*) from public.egg_finds where user_id=$1 and egg_id='rare_hl_aces'",[u]),1);
  assert.equal(await value(db,"select title from public.egg_catalog where id='rare_hl_aces'"),'Три туза');
  }finally{await db.exec('rollback');}
+});
+test('ten site vaults check the page, ticket, answer and one-time bonus without playing',async()=>{
+ const u=await player(db);
+ const solve=(ticket,id,code)=>value(db,'select public.rpc_site_vault($1,$2,$3)',[ticket,id,code]);
+ for(const [route,id,answer] of [
+ ['lobby','dial','LLR'],['lobby','pager','43556'],['office','stamp','312'],['office','legal','231'],
+ ['rating','podium','231'],['profile','badge','3214'],['history','tape','213'],['fairness','mirror','7604'],
+ ['eggs','nest','3142'],['eggs','signal','...---...']]){
+  const old=await visit('host');
+  assert.equal((await solve(old,id,answer)).ok,false);
+  const ticket=await visit(route);
+  assert.equal((await solve(old,id,answer)).ok,false);
+  assert.equal((await solve(ticket,id,'?')).solved,false);
+  assert.equal((await solve(ticket,id,answer)).fresh,true);
+  assert.equal((await solve(ticket,id,answer)).fresh,false);
+ }
+ assert.equal(await value(db,'select balance from wallets where user_id=$1',[u]),12000);
+ assert.equal(await value(db,'select count(*) from casino_rounds where user_id=$1',[u]),0);
 });

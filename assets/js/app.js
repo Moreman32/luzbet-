@@ -1,5 +1,5 @@
 import { monitor, screenReady } from "./perf.js?v=2.9.1";
-import { mountExtraEggs } from './eggs-extra.js?v=2.9.1';
+import { mountExtraEggs } from './eggs-extra.js?v=2.9.5';
 import { sb, rpc, login, logout, ApiError } from "./api.js?v=2.9.1";
 import { h, clear, icon, fmt, toast, modal, actionButton, store } from "./ui.js?v=2.9.1";
 import { meme, lines } from "./memes.js?v=2.9.1";
@@ -31,9 +31,9 @@ const VIEWS = {
   office: () => import("./views/office.js?v=2.9.3"),
   history: () => import("./views/history.js?v=2.9.3"),
   fairness: () => import("./views/fairness.js?v=2.9.3"),
-  profile: () => import("./views/profile.js?v=2.9.4"),
+  profile: () => import("./views/profile.js?v=2.9.5"),
   shop: () => import("./views/shop.js?v=2.9.1"),
-  eggs: () => import("./views/eggs.js?v=2.9.4"),
+  eggs: () => import("./views/eggs.js?v=2.9.5"),
   admin: () => import("./views/admin.js?v=2.9.1"),
 };
 const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", slots: "lobby", businka: "lobby", businka_slots: "lobby" };
@@ -242,6 +242,7 @@ async function route(initial = false) {
     const cleanup = await mod.mount(main, { app, sub, params, initial });
     if (seq !== routeSeq) { cleanup?.(); return; }
     app.cleanup = cleanup || null;
+    extraCleanup?.attach(main);
     screenReady(key,start,!!kit);
     if (kit && !main.querySelector(".game-switch") && main.firstElementChild) {
       const { GAMES, howTo, switcher } = kit;

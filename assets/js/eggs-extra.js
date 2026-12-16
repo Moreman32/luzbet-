@@ -1,3 +1,4 @@
+import { attachVaults } from "./site-vaults.js";
 // Observations only. Solutions, counters, route tickets and elapsed-time checks live in Postgres.
 import { rpc } from './api.js?v=2.9.1';
 import { h, fmt } from './ui.js?v=2.9.1';
@@ -12,9 +13,11 @@ export function mountExtraEggs(route, { toast, modal, setBalance }) {
     const task = chain.then(async () => {
       if (!live || !ticket || document.hidden) return null;
       try {
-        const r = await rpc('rpc_egg_extra', { p_event: event, p_data: { ...data, ticket } });
+        const r = event==='vault'
+          ? await rpc('rpc_site_vault',{p_ticket:ticket,p_lock:data.id,p_answer:data.answer})
+          : await rpc('rpc_egg_extra', { p_event: event, p_data: { ...data, ticket } });
         if (!live) return null;
-        if (r?.fresh) {
+        if (r?.fresh && event !== "vault") {
           awarded.add(r.id);
           toast(`🥚 Пасхалка «${r.title}» — ${r.found} из ${r.total} · +${fmt(r.reward)} ЛК`, 'ok');
         }
@@ -97,8 +100,10 @@ export function mountExtraEggs(route, { toast, modal, setBalance }) {
     listen(document, 'pointerout', (e) => { if (playButton(e.target)) leave(); });
     listen(document, 'input', (e) => { if (e.target.matches('.dice-range')) leave(); });
   }
-  return () => {
+  const cleanup = () => {
     live = false; controller.abort(); for (const t of timers) clearTimeout(t);
     clearTimeout(hoverTimer); clearTimeout(idleTimer); consoleBox?.close();
   };
+  cleanup.attach = root => attachVaults(root,route,modal,(id,answer)=>observe('vault',{id,answer}),signal);
+  return cleanup;
 }
