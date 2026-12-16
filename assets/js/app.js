@@ -1,7 +1,7 @@
 import { monitor, screenReady } from "./perf.js?v=2.9.1";
 import { mountExtraEggs } from './eggs-extra.js?v=2.9.6';
 import { sb, rpc, login, logout, ApiError } from "./api.js?v=2.9.1";
-import { h, clear, icon, fmt, toast, modal, actionButton, store } from "./ui.js?v=2.9.1";
+import { h, clear, icon, fmt, toast, modal, actionButton, store } from "./ui.js?v=2.9.8";
 import { meme, lines } from "./memes.js?v=2.9.1";
 import { supportButton } from "./support.js?v=2.9.1";
 import { avatarWithFrame } from "./cosmetics.js?v=2.9.1";
@@ -31,11 +31,13 @@ const VIEWS = {
   office: () => import("./views/office.js?v=2.9.3"),
   history: () => import("./views/history.js?v=2.9.3"),
   fairness: () => import("./views/fairness.js?v=2.9.3"),
-  profile: () => import("./views/profile.js?v=2.9.6"),
+  profile: () => import("./views/profile.js?v=2.9.8"),
   shop: () => import("./views/shop.js?v=2.9.1"),
   eggs: () => import("./views/eggs.js?v=2.9.6"),
   admin: () => import("./views/admin.js?v=2.9.1"),
 };
+const exchange = true;
+if(exchange) VIEWS.exchange = () => import("./views/exchange.js");
 const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", slots: "lobby", businka: "lobby", businka_slots: "lobby" };
 const GAME_ROUTES = new Set(["roulette", "blackjack", "crash", "dice", "mines", "higher_lower", "plinko", "horse", "keno", "coins"]);
 const NAV = [["lobby", "Игры"], ["rating", "Рейтинг"], ["shop", "🛒 Магазин"], ["eggs", "🥚 Пасхалки"], ["office", "Контора"]];
@@ -174,6 +176,7 @@ function shell(active) {
   const link = ([k, label], extra = {}) => h("a", { href: "#/" + k, class: cur === k ? "active" : null, ...extra }, label);
   const nav = NAV.filter(([k]) => k !== "shop" || app.me.shopAllowed !== false)
     .map((item) => link(item, NAV_KEEP.has(item[0]) ? { "data-keep": "1" } : {}));
+  if (exchange) nav.splice(1,0,h("a",{href:"#/exchange",class:cur==="exchange"?"active":null,"data-keep":"1"},"Биржа"));
   const pinnedMore = NAV_MORE.map((item) => link(item, { "data-pinned": "1" }));
   if (["admin", "owner"].includes(app.me.role)) pinnedMore.push(link(["admin", "Бэк-офис"], { "data-pinned": "1" }));
   const header = h("header", { class: "hdr" }, h("div", { class: "container" },
@@ -184,6 +187,7 @@ function shell(active) {
     h("a", { class: "avatar-btn", href: "#/profile", title: "Профиль", "aria-label": "Профиль" }, avatarWithFrame(app.me, "btn"))));
   const tabs = [["lobby","Игры","grid"],["rating","Рейтинг","trophy"],["office","Контора","office"],["profile","Профиль","user"]].map(([k, label, ic]) =>
     h("a", { href: "#/" + k, class: cur === k ? "active" : null }, icon(ic), label));
+  if (exchange) tabs.splice(1,0,h("a",{href:"#/exchange",class:cur==="exchange"?"active":null},icon("exchange"),"Биржа"));
   const main = h("main", { class: "page", id: "main" });
   const tick = [...(nyActive() ? NY_TICKER : []), ...lines("office.ticker")].sort(() => Math.random() - 0.5).slice(0, 12);   // cosmetic order only
   const ticker = h("div", { class: "ticker", "aria-hidden": "true" }, h("div", { class: "ticker-track" }, [...tick, ...tick].map((t) => h("span", {}, t))));

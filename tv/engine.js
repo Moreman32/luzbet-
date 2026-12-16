@@ -105,7 +105,20 @@ function ticker(message) {
 }
 
 // Обе копии текста лежат в одной дорожке и едут вместе — разъехаться и наложиться не могут.
+let exchangeLine = "";
+{
+  const refreshQuotes=async()=>{
+    try{
+      const response=await fetch("https://kdsowktuirtkxnmtyoaz.supabase.co/functions/v1/exchange/quotes",{headers:{Authorization:"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtkc293a3R1aXJ0a3hubXR5b2F6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwNzIyODcsImV4cCI6MjA5NjY0ODI4N30.iabbLp2sGXmMdE6SvlsoDCqukRy92jrj9x2gpHGxoZY"},signal:AbortSignal.timeout(4000)});
+      const {quotes}=await response.json();
+      exchangeLine=quotes.length?"   •   БИРЖА   "+quotes.join("   •   "):"";
+    }catch{ exchangeLine=""; }
+  };
+  refreshQuotes();
+  setInterval(refreshQuotes,60000);
+}
 function writeTicker(line, force) {
+  line+=exchangeLine;
   const a = $("ticker"), b = $("tickerCopy"), track = $("tickerTrack");
   if (!a || (!force && a.textContent === line && b?.textContent === line)) return;
   a.textContent = line;
