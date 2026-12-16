@@ -8,7 +8,7 @@ try {
    const path=new URL(route.request().url()).pathname;
    if(path==='/') return route.fulfill({contentType:'text/html',body:'<!doctype html><link rel="stylesheet" href="/assets/css/app.css"><link rel="stylesheet" href="/assets/css/games.css"><main></main>'});
    if(!path.startsWith('/assets/'))return route.abort();
-   await route.fulfill({body:await readFile('.'+path),contentType:path.endsWith('css')?'text/css':'text/javascript'});
+   await route.fulfill({body:await readFile('.'+path),contentType:path.endsWith('css')?'text/css':path.endsWith('.svg')?'image/svg+xml':'text/javascript'});
  });
  for(const width of [375,1280]) for(const game of ['keno','coins']){
    await page.setViewportSize({width,height:850});
@@ -25,6 +25,7 @@ try {
    await page.locator('.gk-result').waitFor({timeout:3000});
    assert.equal(await page.evaluate(()=>window.played.p_game),game);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),game+' '+width);
+   if(process.env.STUDIO_SHOTS) await page.locator('.studio-stage').screenshot({path:'/tmp/studio-'+game+width+'.png'});
    console.log(game,width,'OK');
  }
 } finally {await browser.close()}

@@ -43,7 +43,6 @@ const rares={
  rare_crash_two:{game:'crash',state:{crash:2,phase:'CRASHED'}},
  rare_dice_edge:{game:'dice',state:{roll:9999,chance:50,won:false}},
  rare_roulette_repeat:{game:'roulette',state:{number:17,lines:[]}},
- rare_slots_line:{game:'businka_slots',state:{spins:[{window:Array(15).fill(3),lines:[[0,3,5,1000]]}]}},
  rare_hl_aces:{game:'higher_lower',state:{history:['S','H','D'].map(suit=>({rank:14,suit}))}},
 };
 for(const [id,fixture] of Object.entries(rares))test(`${id}: finished-state observer, no repeat award`,async()=>{
@@ -110,7 +109,7 @@ test('metas use catalogue N, ceil(N/2), final only on last other item; expansion
  }
  assert.equal((await value(db,"select private.egg_award($1,'archeologist')",[u])).fresh,false);
  const hunt=await value(db,'select public.rpc_egg_hunt()');assert.equal(hunt.found,hunt.total);
- assert.equal(hunt.pool,hunt.earned);assert.equal(hunt.total,56);
+ assert.equal(hunt.pool,hunt.earned);assert.equal(hunt.total,54);
  }finally{await db.exec('rollback');}
 });
 test('disabled and host: no awards, no top/rarity/feed entries; private functions inaccessible',async()=>{
@@ -135,17 +134,17 @@ test('disabled and host: no awards, no top/rarity/feed entries; private function
  }finally{await db.exec('rollback');}
 });
 
-test('nominal 55-item catalogue: half requires ceil(55/2)=28, no circular meta',async()=>{
+test('nominal 53-item catalogue: half requires ceil(53/2)=27, no circular meta',async()=>{
  await db.exec('begin');try {const u=await player(db);const ids=await q(db,"select id from public.egg_catalog where id not in ('archeologist','archeologist_half') order by sort");
- assert.equal(ids.length,53);
- for(const row of ids.slice(0,27))await q(db,'select private.egg_award($1,$2)',[u,row.id]);
+ assert.equal(ids.length,51);
+ for(const row of ids.slice(0,26))await q(db,'select private.egg_award($1,$2)',[u,row.id]);
  assert.equal(await value(db,"select count(*) from public.egg_finds where user_id=$1 and egg_id='archeologist_half'",[u]),0);
- await q(db,'select private.egg_award($1,$2)',[u,ids[27].id]);
+ await q(db,'select private.egg_award($1,$2)',[u,ids[26].id]);
  assert.equal(await value(db,"select count(*) from public.egg_finds where user_id=$1 and egg_id='archeologist_half'",[u]),1);
  assert.equal((await value(db,"select private.egg_award($1,'archeologist')",[u])).ok,false);
  }finally{await db.exec('rollback');}
 });
-test('all 18 new egg IDs and both metas reject host and disabled profiles centrally',async()=>{
+test('all remaining new egg IDs and both metas reject host and disabled profiles centrally',async()=>{
  await db.exec('begin');try{const u=await player(db);const ids=[...Object.keys(cases),...Object.keys(rares),'archeologist','archeologist_half'];
  for(const status of ['host','disabled']){
   if(status==='host')await q(db,'insert into public.tv_host_state(id,user_id) values(true,$1) on conflict(id) do update set user_id=excluded.user_id',[u]);

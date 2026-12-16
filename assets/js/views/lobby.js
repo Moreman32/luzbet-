@@ -7,7 +7,7 @@ import { GAMES } from "./games.js?v=2.9.3";
 import { lobbyPostcard } from "../newyear.js?v=2.9.1";
 
 const ART = {
-  roulette: "🎡", blackjack: "🂡", businka_slots: "🐈", crash: "📈", dice: "🎲", mines: "💣", higher_lower: "⇅", plinko: "🔻", horse: "🐎",
+  roulette: "🎡", blackjack: "🂡", crash: "📈", dice: "🎲", mines: "💣", higher_lower: "⇅", plinko: "🔻", horse: "🐎",
 };
 
 function greeting(name) {

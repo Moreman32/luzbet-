@@ -149,7 +149,7 @@ def test_crash():
     check("Crash: same key, different auto -> conflict", rpc(u2, "rpc_crash_start", 10, Decimal("3.0"), k1).get("error") == "idempotency_conflict")
 
 
-# ------------------------------------------------------------------ Plinko / Horse / Slots / Dice (one-shot games)
+# ------------------------------------------------------------------ Plinko / Horse / Dice (one-shot games)
 def test_oneshots():
     u = new_player(); fund(u, 5_000_000)
     rng = random.Random(5)
@@ -157,10 +157,9 @@ def test_oneshots():
         rpc(u, "rpc_plinko_drop", rng.choice([1, 10, 100]), rng.choice(["low", "medium", "high"]), key())
         bets = [{"h": h, "a": rng.randint(1, 50)} for h in rng.sample(range(8), rng.randint(1, 4))]
         assert rpc(u, "rpc_horse_bet", json.dumps(bets), key())["ok"]
-        rpc(u, "rpc_slots_spin", rng.choice([10, 20, 100]), key())
         rpc(u, "rpc_dice_roll", rng.choice([3, 10, 7, 33]), rng.randint(2, 95), rng.choice(["under", "over"]), key())
     seed = reveal(u)
-    bad = {"plinko": [], "horse": [], "slots": [], "dice": []}; feats = 0
+    bad = {"plinko": [], "horse": [], "dice": []}
     for (game, nonce, cs, bet, payout, state, req) in sql("select game_slug, nonce, client_seed, bet_total, payout, state, request from public.casino_rounds where user_id=%s", u):
         if game == "plinko":
             path = G.plinko_path(seed, cs, nonce)
@@ -168,11 +167,6 @@ def test_oneshots():
         elif game == "horse":
             order = G.horse_order(seed, cs, nonce)
             if order != state["order"] or payout != G.horse_payout(req, order[0]): bad[game].append((order, state["order"], payout))
-        elif game == "businka_slots":
-            p, spins = G.slot_round(seed, cs, nonce, bet)
-            same = [s["stops"] for s in spins] == [s["stops"] for s in state["spins"]]
-            if p != payout or not same: bad["slots"].append((p, payout, len(spins), len(state["spins"])))
-            feats += len(spins) > 1
         elif game == "dice":
             roll = T.ref.fair_ints(seed, cs, nonce, [10000])[0]
             won = roll < req["chance"] * 100 if req["direction"] == "under" else roll >= (100 - req["chance"]) * 100
@@ -180,7 +174,6 @@ def test_oneshots():
             if roll != state["roll"] or payout != exp: bad[game].append((roll, state["roll"], payout, exp))
     for g, b in bad.items():
         check(f"{g}: 300 rounds replay exactly from revealed seed", not b, b[:2])
-    check(f"slots: free-spin features seen in sample ({feats})", feats >= 0)
 
     # validation
     for bets in ([], [{"h": 8, "a": 1}], [{"h": 0, "a": 0}], [{"h": 0, "a": 5001}], [{"h": 1, "a": 5}, {"h": 1, "a": 5}],
@@ -188,11 +181,9 @@ def test_oneshots():
         check(f"horse rejects {json.dumps(bets)[:50]}", rpc(u, "rpc_horse_bet", json.dumps(bets), key()).get("ok") is False)
     check("plinko rejects risk 'extreme'", rpc(u, "rpc_plinko_drop", 10, "extreme", key()).get("ok") is False)
     check("plinko rejects bet 0", rpc(u, "rpc_plinko_drop", 0, "low", key()).get("ok") is False)
-    check("slots rejects bet 5 (< min 10)", rpc(u, "rpc_slots_spin", 5, key()).get("ok") is False)
-    check("slots rejects bet 5001", rpc(u, "rpc_slots_spin", 5001, key()).get("ok") is False)
     check("dice rejects chance 99", rpc(u, "rpc_dice_roll", 10, 99, "under", key()).get("ok") is False)
     # concurrency on one-shots
-    for fn, args in (("rpc_slots_spin", (50,)), ("rpc_plinko_drop", (50, "high")), ("rpc_horse_bet", (json.dumps([{"h": 0, "a": 50}]),))):
+    for fn, args in (("rpc_plinko_drop", (50, "high")), ("rpc_horse_bet", (json.dumps([{"h": 0, "a": 50}]),))):
         v = new_player(opening=1000)
         par(60, lambda i: rpc(v, fn, *args, key()))
         led = sql("select coalesce(sum(amount),0) from public.wallet_transactions where user_id=%s", v)[0][0]

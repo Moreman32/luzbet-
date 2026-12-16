@@ -10,6 +10,8 @@ const SYM = [
 const GLITCH = ["🐸", "👽", "🍕", "🎃", "🦄", "🛸", "🤡", "🦖", "🍩"];
 
 export async function mount(root, { app }) {
+  // Only historical TV recordings may mount this renderer. Real spins are retired.
+  if (!globalThis.__lbReplay) return app.go("lobby");
   const rules = await currentRules("businka_slots", { minBet: 10, maxBet: 5000 });
   const strips = rules.strips || [[7, 6, 5], [7, 6, 5], [7, 6, 5], [7, 6, 5], [7, 6, 5]];
   const lines = rules.paylines || [];

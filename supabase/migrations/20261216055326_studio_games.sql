@@ -22,7 +22,7 @@ language sql stable security definer set search_path='' as $$
  from public.casino_rounds where user_id=p_user and status='finished' and game_slug in ('keno','coins')
  ), data as (select private.ach_state_before_studio(p_user) st,
  jsonb_build_object('keno_start',k,'keno_three',k,'keno_pair',pairs,'coins_start',c,'coins_three',c,'coins_win',wins) p from counts)
- select jsonb_build_object('progress',(st->'progress')||p,'done',(st->'done')||
+ select jsonb_build_object('progress',(st->'progress')||p,'done',(st->'done')||jsonb_build_object('all_games',coalesce((st->'progress'->>'all_games')::int,0)>=10)||
  (select jsonb_object_agg(id,(p->>id)::int>=goal) from public.achievements where p ? id)) from data
 $$;
 revoke all on function private.ach_state(uuid) from public,anon,authenticated,service_role;
@@ -76,3 +76,7 @@ begin
 end $$;
 revoke all on function public.rpc_studio_play(text,bigint,int[],text) from public,anon,service_role;
 grant execute on function public.rpc_studio_play(text,bigint,int[],text) to authenticated;
+
+-- Previously earned badges remain in user_achievements.
+update public.achievements set goal=10,description='Сыграть во все 10 игр казино.' where id='all_games';
+notify pgrst,'reload schema';

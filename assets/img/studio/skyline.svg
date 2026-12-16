@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240">
+<defs>
+ <pattern id="office" width="36" height="26" patternUnits="userSpaceOnUse"><rect width="36" height="26" fill="#101321"/><path d="M2 5h4m4 0h4m4 0h4M10 14h4m4 0h4m9 0h3" stroke="#916444" stroke-width="4"/><path d="M25 5h4M2 14h4" stroke="#ffcd83" stroke-width="4"/></pattern>
+ <linearGradient id="fade" x2="0" y2="1"><stop stop-color="#1b1529" stop-opacity="0"/><stop offset="1" stop-color="#0d0e19"/></linearGradient>
+</defs>
+<path fill="url(#office)" d="M0 50h60v70h18V88h24V34h8V18h6v16h8v54h31v61h47V72h40v44h43v55h51v-28h63v-40h62v13h19v49h47V83h55v39h49V66h18V45h26v21h20v73h26V85h50V53h39v187H0Z"/>
+<rect width="800" height="240" fill="url(#fade)"/>
+<path stroke="#0a0a13" stroke-width="7" d="M165 0v240M635 0v240M0 187h800"/>
+</svg>

@@ -14,15 +14,22 @@ async function mount(root, app, game) {
   const line = h("p", {class:"muted"});
   const play = h("button", {class:"btn primary", onclick: run});
   const balls = Array.from({length:3}, () => h("b", {class:"studio-token"}, "?"));
+  const stage = h("div", {class:"studio-draw"},balls);
+  const stateLabel = h("div", {class:"studio-label"}, keno?"Барабан · 3 из 10":"Зал заседаний · 3 голоса");
   let busy = false;
+  function reset() {
+    clear(result); line.textContent="";
+    balls.forEach(el=>{el.textContent="?";el.className="studio-token";});
+    choices.forEach(el=>el.classList.remove("match","drawn"));
+    stage.classList.remove("rolling");
+  }
   const choices = Array.from({length:keno ? 10 : 4}, (_,i) => {
     const n = keno ? i+1 : i;
     return h("button", {class:"btn", onclick:()=>{
       if (busy) return;
       if (!keno) picks.clear();
       if (picks.has(n)) picks.delete(n); else picks.add(n);
-      clear(result); line.textContent="";
-      balls.forEach(el=>{el.textContent="?";el.classList.remove("hit");});
+      reset();
       sync();
     }}, keno ? n : ["0 орлов","1 орёл","2 орла","3 орла"][n]);
   });
@@ -44,8 +51,8 @@ async function mount(root, app, game) {
     if (busy || play.disabled) return;
     const amount=bet.get();
     if (amount>app.me.balance) return toast("Недостаточно ЛК","error");
-    busy=true; bet.disable(true); sync(); clear(result); line.textContent="";
-    balls.forEach(el=>{el.textContent="…";el.classList.remove("hit");});
+    busy=true; bet.disable(true); reset(); sync();
+    stage.classList.add("rolling");
     try {
       const {round:r,egg}=await send("rpc_studio_play",{p_game:game,p_bet:amount,p_picks:[...picks],p_idempotency_key:key(game)});
       settle(app,r,{memeEl:line});
@@ -54,21 +61,24 @@ async function mount(root, app, game) {
         toast("🥚 "+egg.title+" · +"+fmt(egg.reward)+" ЛК","ok");
       }
       for (const [i,n] of r.state.draws.entries()) {
-        if (!reducedMotion()) await sleep(260);
+        if (!reducedMotion()) await sleep(i===0?480:320);
+        balls[i].classList.add("revealed",keno?"ball":n?"eagle":"tails");
+        if (keno) choices[n-1].classList.add(picks.has(n)?"match":"drawn");
         balls[i].textContent=keno?n:n?"Орёл":"Решка";
         balls[i].classList.toggle("hit",keno?picks.has(n):r.payout>0);
       }
+      if (!keno) choices[r.state.hits].classList.add(r.payout?"match":"drawn");
       clear(result,resultTag(r,(keno?"Совпадений":"Орлов")+" — "+r.state.hits+" · ×"+r.state.multiplier));
-    } catch(e) { errorToast(e); }
-    finally { busy=false; bet.disable(false); sync(); }
+    } catch(e) { reset(); errorToast(e); }
+    finally { stage.classList.remove("rolling"); busy=false; bet.disable(false); sync(); }
   }
   root.append(h("div",{class:"container stack"},
     ...head({route:game,eyebrow:"Студия · Прямой эфир",title:keno?"Кено · Тройка":"Совет директоров",
       sub:keno?"Отметьте три числа. Барабан выдаст три разных шара. Порядок не важен.":"Три директора подбрасывают по монете. Сколько выпадет орлов?",
       badge:keno?"RTP 97%":"RTP 96,75–97%"}),
     h("section",{class:"dice-layout"},
-      h("div",{class:"card gilded stack studio-stage"},
-        h("div",{class:"studio-draw"},balls),
+      h("div",{class:"card stack studio-stage studio-"+game},
+        stateLabel,stage,
         h("div",{class:"studio-picks",style:{gridTemplateColumns:"repeat("+(keno?5:2)+",1fr)"}},choices),
         result,line),
       h("div",{class:"card stack"},bet.el,h("b",{},keno?"Выплата за билет":"Выплата при точном прогнозе"),ticket,play,

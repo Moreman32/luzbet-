@@ -20,7 +20,6 @@ const VIEWS = {
   lobby: () => import("./views/lobby.js?v=2.9.3"),
   roulette: () => import("./views/roulette.js?v=2.9.3"),
   blackjack: () => import("./views/blackjack.js?v=2.9.3"),
-  slots: () => import("./views/slots.js?v=2.9.3"),
   crash: () => import("./views/crash.js?v=2.9.3"),
   dice: () => import("./views/dice.js?v=2.9.3"),
   mines: () => import("./views/mines.js?v=2.9.3"),
@@ -37,8 +36,8 @@ const VIEWS = {
   eggs: () => import("./views/eggs.js?v=2.9.1"),
   admin: () => import("./views/admin.js?v=2.9.1"),
 };
-const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", businka: "slots", businka_slots: "slots" };
-const GAME_ROUTES = new Set(["roulette", "blackjack", "slots", "crash", "dice", "mines", "higher_lower", "plinko", "horse", "keno", "coins"]);
+const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", slots: "lobby", businka: "lobby", businka_slots: "lobby" };
+const GAME_ROUTES = new Set(["roulette", "blackjack", "crash", "dice", "mines", "higher_lower", "plinko", "horse", "keno", "coins"]);
 const NAV = [["lobby", "Игры"], ["rating", "Рейтинг"], ["shop", "🛒 Магазин"], ["eggs", "🥚 Пасхалки"], ["office", "Контора"]];
 // Всегда в «Ещё ▾».
 const NAV_MORE = [["history", "История"], ["fairness", "Честность"]];
@@ -149,6 +148,25 @@ let fitTimer = 0;
 window.addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => fitNav(document.querySelector(".hdr .nav")), 120); });
 document.addEventListener("click", () => document.querySelector(".nav-more.open")?.classList.remove("open"));
 
+const dismissedUpdates = new Set();
+function gamesUpdate(player) {
+  const key = "studio-launch-v1:" + player.id;
+  if (dismissedUpdates.has(key) || store.get(key, false)) return null;
+  const banner = h("aside", { class: "container games-update", "aria-label": "Новости казино" },
+    h("div", { class: "games-update-sheet" },
+      h("div", {},
+        h("h2", {}, "Две премьеры в казино"),
+        h("p", {}, "Соберите тройку в Кено или предскажите голоса трёх монет. За столами спрятаны 10 пасхалок и 6 достижений."),
+        h("details", {}, h("summary", {style:{cursor:"pointer",marginTop:"8px"}}, "Что с «Бусинкой»?"),
+          h("p", {}, "Стол закрыт. Чистый проигрыш вернули в ЛК, заработанные награды остались на счетах."))),
+      h("div", { class: "games-update-links" },
+        h("a", { href:"#/keno" }, "Кено · Тройка ↗"),
+        h("a", { href:"#/coins" }, "Совет директоров ↗")),
+      h("button", { class:"games-update-close", type:"button", "aria-label":"Закрыть новость об играх",
+        onclick:()=>{ dismissedUpdates.add(key); store.set(key,true); banner.remove(); } }, "×")));
+  return banner;
+}
+
 function shell(active) {
   const bal = h("div", { class: "balance-pill", title: "Баланс" }, h("span", { class: "v num" }, fmt(app.me.balance)), h("span", { class: "c" }, "ЛК"));
   app.balanceEl = bal;
@@ -175,7 +193,7 @@ function shell(active) {
     if (r?.balance != null) app.setBalance(r.balance);
   }, style: { background: "transparent", border: 0, color: "inherit", padding: 0, cursor: "default", font: "inherit" } }, ".");
   const footer = h("footer", { class: "container muted", style: { textAlign: "center", fontSize: "11px", padding: "20px" } }, "Все операции протоколируются", dot);
-  clear(app.root, header, ticker, main, footer, h("nav", { class: "tabbar", "aria-label": "Меню" }, tabs), supportButton(app));
+  clear(app.root, header, ticker, gamesUpdate(app.me), main, footer, h("nav", { class: "tabbar", "aria-label": "Меню" }, tabs), supportButton(app));
   requestAnimationFrame(() => fitNav(header.querySelector(".nav")));
   try { decorateShell(header); } catch (e) { console.warn("ny", e); }
   return main;
