@@ -441,8 +441,9 @@ function orders(){
       o.status?(o.total?lk(o.total):''):btn('cancel','Отменить','outline',o.key))).join('')||note('В форме сделки выберите исполнение по заданной цене.'))+
     block('Исполненные сделки',s.trades.filter(x=>x.id===id).slice(-50).reverse().map(x=>row('<small>'+date(x.t)+(x.orderId?' · автоматически':'')+'</small>'+x.code+' · '+(x.side==='buy'?'Куплено':x.side==='close'?'Выкуплено':'Продано')+' '+x.n+' шт.',lk(x.net),x.profit?delta(x.profit,sign(x.profit)+' ЛК'):'')).join('')||note('Сделок пока нет.'))
 }
+const capitalPrice=whole=>lk(whole*100)
 function tierTable(){
-  return '<div class="tiers">'+tiers.map((t,i)=>'<label class="level"><input type="radio" name="level" value="'+i+'" '+(i===0?'checked':'')+'><b>'+t.name+'</b><strong>'+funds(t.capital)+' ЛК</strong><small>'+t.float+' акций · до ×'+t.ceiling/10+'</small><small>Владельцу '+funds(t.owner)+'% оборота</small></label>').join('')+'</div>'
+  return '<div class="tiers">'+tiers.map((t,i)=>'<label class="level"><input type="radio" name="level" value="'+i+'" '+(i===0?'checked':'')+'><b>'+t.name+'</b><strong>'+capitalPrice(t.capital)+'</strong><small>'+t.float+' акций · до ×'+t.ceiling/10+'</small><small>Владельцу '+funds(t.owner)+'% оборота</small></label>').join('')+'</div>'
 }
 function board(c){
   const stats=s.users.filter(u=>u.id!==c.owner&&!u.private).map(u=>{
@@ -484,7 +485,7 @@ function companyPage(){
     row('От прогнозов за всё время',lk(c.forecastFees||0))+row('Доля прибыли в резерв за всё время',lk(c.participation||0))+
     row('В обращении',count+' из '+t.float)+row('Выплачено дивидендов',lk(c.paid))+row('Комиссия владельца',funds(t.owner)+'%')+
     '<div class="actions">'+btn('claim','Получить доход','primary')+btn('reinvest','Реинвестировать','outline')+'</div>','<a href="#market/'+c.code+'">График ↗</a>')+
-    board(c)+block('Капитал',next?btn('upgrade','Перейти на '+next.name+' за '+funds(next.capital-t.capital)+' ЛК','primary')+note('В обращение можно выпустить до '+next.float+' акций. Новый потолок — '+next.ceiling+' ЛК. Цена уже выпущенных акций сохранится. Новый потолок действует со следующего события.') :note('Достигнут максимальный уровень.'))+
+    board(c)+block('Капитал',next?btn('upgrade','Перейти на '+next.name+' за '+capitalPrice(next.capital-t.capital),'primary')+note('В обращение можно выпустить до '+next.float+' акций. Новый потолок — '+next.ceiling+' ЛК. Цена уже выпущенных акций сохранится. Новый потолок действует со следующего события.') :note('Достигнут максимальный уровень.'))+
     block('Управление резервом','<label>Взнос, целые ЛК<input id="deposit" type="number" min="1" value="500"></label>'+btn('fund','Пополнить резерв','outline')+
       note('Прогноз возврата при закрытии · '+lk(refund)+'. Сначала рассчитываемся с акционерами.')+btn('close','Закрыть компанию','danger'))
 }
@@ -718,8 +719,8 @@ $('#person').onchange=e=>{id=Number(e.target.value);sessionStorage.setItem(role,
 root.addEventListener('input',e=>{if(['qty','kind','limit'].includes(e.target.id))preview()})
 root.addEventListener('submit',e=>{
   e.preventDefault()
-  const a=Object.fromEntries(new FormData(e.target));a.level=Number(a.level);a.type='open'
-  confirmAction('Выпустить '+esc(a.code.toUpperCase())+'?',esc(a.name)+' · в резерв перейдёт '+funds(tiers[a.level].capital)+' ЛК.',a,()=>{selected=a.code.toUpperCase();justOpened=selected;setTimeout(()=>justOpened='',2000);navigate('market/'+selected)})
+  const a=Object.fromEntries(new FormData(e.target));a.level=Number(a.level);a.type='open';a.confirmedLK=tiers[a.level].capital
+  confirmAction('Выпустить '+esc(a.code.toUpperCase())+'?',esc(a.name)+' · в резерв перейдёт '+capitalPrice(a.confirmedLK)+'.',a,()=>{selected=a.code.toUpperCase();justOpened=selected;setTimeout(()=>justOpened='',2000);navigate('market/'+selected)})
 })
 root.addEventListener('pointerover',e=>{
   const g=e.target.closest('[data-hint]')
@@ -823,7 +824,12 @@ root.addEventListener('click',e=>{
     case 'confirm':send(pending.a,'Готово',pending.after);break
     case 'claim':case 'reinvest':send({type,code:mine.code},'Комиссия распределена');break
     case 'support':confirmAction('Поддержать '+c.code+'?',esc($('#support').value)+' ЛК · возможна потеря всего взноса.',{type,code:c.code,value:Number($('#support').value)});break
-    case 'upgrade':case 'fund':confirmAction('Подтвердите взнос',button.textContent+(type==='fund'?' · '+esc($('#deposit').value)+' ЛК':''),{type,code:mine.code,value:Number($('#deposit').value)});break
+    case 'upgrade':{
+      const confirmedLK=tiers[mine.level+1].capital-tier(mine).capital
+      confirmAction('Повысить уровень компании?',button.textContent,{type,code:mine.code,confirmedLK})
+      break
+    }
+    case 'fund':confirmAction('Подтвердите взнос',button.textContent+(type==='fund'?' · '+esc($('#deposit').value)+' ЛК':''),{type,code:mine.code,value:Number($('#deposit').value)});break
     case 'close':modal('Закрыть '+mine.code+'?',note('Пакеты инвесторов будут выкуплены, заявки отменены. Вернуть компанию нельзя. Введите тикер для подтверждения.')+'<input id="confirmCode" aria-label="Тикер">'+btn('terminate','Закрыть компанию','danger'));break
     case 'terminate':send({type:'close',code:mine.code,confirm:$('#confirmCode').value},'Компания закрыта');break
     case 'event':send({type,code:$('#target').value,kind:key,roundId:$('#roundId').value.trim()||undefined,value:Number($('#profit').value)},'Событие учтено · курс пересчитан');break
