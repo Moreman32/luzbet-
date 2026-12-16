@@ -1,3 +1,4 @@
+import { attachNight } from "./night-shift.js";
 import { attachVaults } from "./site-vaults.js";
 // Observations only. Solutions, counters, route tickets and elapsed-time checks live in Postgres.
 import { rpc } from './api.js?v=2.9.1';
@@ -13,7 +14,9 @@ export function mountExtraEggs(route, { toast, modal, setBalance }) {
     const task = chain.then(async () => {
       if (!live || !ticket || document.hidden) return null;
       try {
-        const r = event==='vault'
+        const r = event==='night'
+          ? await rpc('rpc_night_shift',{p_ticket:ticket,p_lock:data.id,p_answer:data.answer})
+          : event==='vault'
           ? await rpc('rpc_site_vault',{p_ticket:ticket,p_lock:data.id,p_answer:data.answer})
           : await rpc('rpc_egg_extra', { p_event: event, p_data: { ...data, ticket } });
         if (!live) return null;
@@ -104,6 +107,9 @@ export function mountExtraEggs(route, { toast, modal, setBalance }) {
     live = false; controller.abort(); for (const t of timers) clearTimeout(t);
     clearTimeout(hoverTimer); clearTimeout(idleTimer); consoleBox?.close();
   };
-  cleanup.attach = root => attachVaults(root,route,modal,(id,answer)=>observe('vault',{id,answer}),signal);
+  cleanup.attach = root => {
+    attachVaults(root,route,modal,(id,answer)=>observe('vault',{id,answer}),signal);
+    attachNight(root,route,modal,(id,answer)=>observe('night',{id,answer}),signal);
+  };
   return cleanup;
 }

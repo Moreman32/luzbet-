@@ -109,6 +109,11 @@ try {
         api.sb.from=()=>({select(){return this},eq(){return this},order(){return this},range(){return this},limit(){return this},data:[]});
         api.rpc=async(name,args)=>{
           if(name==='rpc_egg_extra') return {ticket:'ticket'};
+          if(name==='rpc_egg_hunt')return {items:[{id:'night_air',title:'Студия',reward:1000,kind:'egg'}]};
+          if(name==='rpc_night_shift'){
+            if(args.p_lock==='notes')return {notes:Object.fromEntries(Array.from({length:10},(_,i)=>[i,'Т']))};
+            window.solution=args;return {solved:true,fresh:true,letter:'Т',reward:300};
+          }
           if(name==='rpc_site_vault') {window.solution=args;return {solved:true,fresh:true,title:'Найдено',reward:200};}
           return previous(name,args);
         };
@@ -127,6 +132,33 @@ try {
         await page.locator('.vault-display').filter({hasText:'Найдено'}).waitFor();
         assert.deepEqual(await page.evaluate(()=>window.solution),{p_ticket:'ticket',p_lock:id,p_answer:answer});
         await page.locator('.site-vault').getByText('Закрыть').click();
+        console.log(width,id);
+      }
+      for(const [route,selector,id,answer] of [
+        ['lobby','#games > .row .eyebrow','power','110101001'],['lobby','.lb-memo .eyebrow','fax','0111010001101011000101110'],
+        ['office','.office-hero h1','safe','5072'],['history','.game-head .eyebrow','tower','13123213212313'],
+        ['rating','.rating-head .eyebrow','horse','18349276'],['profile','.grid .meme-sticker','clock','0240'],
+        ['fairness','.card.gilded > h3','grid','СЛЕД'],['profile','.grid .card > .eyebrow','bits','7316'],
+        ['office/rules','.office .game-head .eyebrow','maze','RDDRURDD'],['history','.game-head h1','train','4231'],
+        ['eggs','#night-journal','air','ТАЙНЫЙЭФИР']
+      ]){
+        await page.evaluate(r=>{location.hash='#/'+r},route);
+        await page.locator(selector+'[aria-haspopup="dialog"]').first().click();
+        const panel=page.locator('.night-panel');
+        const tiles=panel.locator('.shift-grid button');
+        if(['power','fax'].includes(id)){
+          for(const [i,d] of [...answer].entries())if(d==='1')await tiles.nth(i).click();
+          if(id==='power')assert.equal(await panel.locator('.shift-readout').innerText(),'Горит окон · 0');
+        }else if(['tower','horse'].includes(id)){
+          for(const d of answer)await tiles.nth(Number(d)-1).click();
+        }else if(id==='maze'){
+          for(const d of answer)await panel.getByText('↑↓←→'['UDLR'.indexOf(d)],{exact:true}).click();
+        }else await panel.locator('input').fill(answer);
+        assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),id);
+        await panel.getByText('Проверить',{exact:true}).click();
+        await panel.getByText(/Найдено ·/).waitFor();
+        assert.deepEqual(await page.evaluate(()=>window.solution),{p_ticket:'ticket',p_lock:id,p_answer:answer});
+        await panel.getByText('Закрыть').click();
         console.log(width,id);
       }
     }
