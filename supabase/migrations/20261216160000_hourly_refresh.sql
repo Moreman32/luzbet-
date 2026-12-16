@@ -17,7 +17,27 @@ insert into public.tv_challenge_templates(id,title,game_slug,min_mult,min_net,mi
  ('horse_zhdun','Закончить скачки в плюсе при победе Ждуна (№8)','horse',null,1,20,450),
  ('roulette_zero','Выйти в плюс на зеро в рулетке','roulette',null,1,10,600),
  ('crash_five','Забрать от ×5 в «Крэше»','crash',5,null,20,350),
- ('net_250','Получить от 250 ЛК чистой прибыли за раунд в любой игре',null,null,250,10,350);
+ ('net_250','Получить от 250 ЛК чистой прибыли за раунд в любой игре',null,null,250,10,350),
+ ('bj_21','Взять 21 очко тремя картами и выиграть руку в блэкджеке','blackjack',null,1,20,450),
+ ('bj_split','Выиграть обе руки после разделения в блэкджеке','blackjack',null,1,20,650),
+ ('keno_even','В «Кено» выбрать только чётные числа и угадать хотя бы два','keno',null,1,20,350),
+ ('keno_opener','Угадать первые два шара тиража «Кено»','keno',null,1,20,500),
+ ('coins_mirror','Угадать число орлов при чередовании сторон в «Совете директоров»','coins',null,1,20,350),
+ ('coins_late','Угадать один орёл, выпавший на последней монете в «Совете директоров»','coins',null,1,20,400),
+ ('roulette_twins','Выиграть в рулетке, когда выпало 11, 22 или 33','roulette',null,1,20,450),
+ ('roulette_sevens','Выйти в плюс на числе, кратном семи (7–35), в рулетке','roulette',null,1,20,400),
+ ('horse_duo','Выиграть на скачках, где №1 и №2 заняли первые два места в любом порядке','horse',null,1,20,400),
+ ('horse_upset','Выиграть на скачках, где фаворит №1 остался за пределами тройки','horse',null,1,20,350),
+ ('dice_low','Выиграть на кубике с результатом ниже 5,00','dice',null,1,20,500),
+ ('dice_mid','Выиграть на кубике с результатом от 45,00 до 54,99','dice',null,1,20,350),
+ ('mines_frame','Открыть четыре угла поля с 3+ минами и забрать выигрыш','mines',null,1,20,350),
+ ('mines_cross','Открыть обе диагонали в «Сапёре» и забрать выигрыш','mines',null,1,20,400),
+ ('hl_ace','Забрать выигрыш на тузе в «Больше / Меньше»','higher_lower',null,1,20,500),
+ ('hl_red','После 3+ верных прогнозов забрать выигрыш на красной карте в «Больше / Меньше»','higher_lower',null,1,20,400),
+ ('crash_close','В «Крэше» забрать от ×2 за 0,25 или меньше до падения','crash',null,1,20,500),
+ ('crash_triple','Забрать ровно ×3,33 в «Крэше»','crash',null,1,20,300),
+ ('plinko_left','В «Плинко» на среднем риске выиграть слева от центра','plinko',null,1,20,350),
+ ('plinko_right','В «Плинко» на высоком риске выиграть справа от центра','plinko',null,1,20,400);
 
 -- Vacate only unresolved, unavailable hours. The normal TV tick fills the current hour.
 delete from public.tv_challenges c where winner_id is null and ends_at>now()
@@ -30,10 +50,10 @@ declare hs timestamptz := date_trunc('hour', t at time zone 'Asia/Nicosia') at t
 begin
   if not coalesce((private.setting('tv_challenge', 'true'::jsonb))::text::boolean, true) or not private.tv_show_window(ss, t)
      or exists (select 1 from public.tv_challenges where hour_start = hs) then return; end if;
-  -- Avoid the last ten templates and the last three games when possible.
+  -- Avoid the last twenty templates and the last three games when possible.
   with recent as (
     select template_id, game_slug, row_number() over(order by hour_start desc) pos
-    from public.tv_challenges where hour_start < hs order by hour_start desc limit 10
+    from public.tv_challenges where hour_start < hs order by hour_start desc limit 20
   )
   select x.* into tp from public.tv_challenge_templates x
   where x.enabled and (x.game_slug is null or exists (
@@ -78,6 +98,26 @@ begin
          when 'plinko_edge' then (new.state->>'bucket')::int in (0,1,11,12)
          when 'horse_zhdun' then new.state->>'winner'='7'
          when 'roulette_zero' then new.state->>'number'='0'
+         when 'bj_21' then exists(select from jsonb_array_elements(new.state->'hands') h where h->>'result'='win' and h->>'total'='21' and jsonb_array_length(h->'cards')=3)
+         when 'bj_split' then new.state#>>'{hands,0,result}'='win' and new.state#>>'{hands,1,result}'='win'
+         when 'keno_even' then (new.state->>'hits')::int>=2 and new.state->'picks' <@ '[2,4,6,8,10]'::jsonb
+         when 'keno_opener' then new.state->'picks' @> jsonb_build_array(new.state#>'{draws,0}',new.state#>'{draws,1}')
+         when 'coins_mirror' then new.state->'draws' in ('[1,0,1]'::jsonb,'[0,1,0]'::jsonb)
+         when 'coins_late' then new.state->'draws'='[0,0,1]'::jsonb
+         when 'roulette_twins' then new.state->>'number' in ('11','22','33')
+         when 'roulette_sevens' then new.state->>'number' in ('7','14','21','28','35')
+         when 'horse_duo' then new.state#>>'{order,0}' in ('0','1') and new.state#>>'{order,1}' in ('0','1')
+         when 'horse_upset' then not (jsonb_build_array(new.state#>'{order,0}',new.state#>'{order,1}',new.state#>'{order,2}') @> '[0]'::jsonb) and new.state->'order' is not null
+         when 'dice_low' then (new.state->>'roll')::int<500
+         when 'dice_mid' then (new.state->>'roll')::int between 4500 and 5499
+         when 'mines_frame' then (new.state->>'mines')::int>=3 and new.state->'revealed' @> '[0,4,20,24]'::jsonb
+         when 'mines_cross' then new.state->'revealed' @> '[0,6,12,18,24,4,8,16,20]'::jsonb
+         when 'hl_ace' then new.state#>>'{current,rank}'='14'
+         when 'hl_red' then (new.state->>'wins')::int>=3 and new.state#>>'{current,suit}' in ('H','D')
+         when 'crash_close' then (new.state->>'cashout')::numeric>=2 and (new.state->>'crash')::numeric-(new.state->>'cashout')::numeric between 0 and 0.25
+         when 'crash_triple' then (new.state->>'cashout')::numeric=3.33
+         when 'plinko_left' then new.state->>'risk'='medium' and (new.state->>'bucket')::int<6
+         when 'plinko_right' then new.state->>'risk'='high' and (new.state->>'bucket')::int>6
          else true end
      for update skip locked;
     if c.id is null then return null; end if;

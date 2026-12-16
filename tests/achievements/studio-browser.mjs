@@ -16,15 +16,27 @@ try {
    await page.evaluate(async game=>{
      const rules={minBet:10,maxBet:5000,pay100:game==='keno'?[0,40,300,2820]:[776,258,258,776]};
      window.__lbReplay={sb:{from(){return this},select(){return this},eq(){return this},maybeSingle(){return {data:{id:'test',rules}}}},
-       rpc(name,args){window.played=args;return {round:{bet:100,balance:1200,payout:game==='keno'?300:258,state:game==='keno'?{draws:[1,2,9],hits:2,multiplier:3}:{draws:[0,1,0],hits:1,multiplier:2.58}}}}};
+       rpc(name,args){(window.rounds??=[]).push(args);window.played=args;return {round:{bet:100,balance:1200,payout:game==='keno'?300:258,state:game==='keno'?{draws:[1,2,9],hits:2,multiplier:3}:{draws:[0,1,0],hits:1,multiplier:2.58}}}}};
      const {table}=await import('/assets/js/views/studio.js');
      await table(game).mount(document.querySelector('main'),{app:{me:{balance:1000},setBalance(){}}});
    },game);
+   await page.locator('.gk-auto summary').click();
+   const auto=page.locator('.gk-auto-btn');
+   assert.equal(await auto.isDisabled(),game==='keno');
    if(game==='keno') for(const i of [0,1,2]) await page.locator('.studio-picks button').nth(i).click();
    await page.getByText('Поставить 100 ЛК').click();
    await page.locator('.gk-result').waitFor({timeout:3000});
    assert.equal(await page.evaluate(()=>window.played.p_game),game);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),game+' '+width);
+   await page.getByLabel('Стоп при прибыли, ЛК').fill('300');
+   await auto.click();
+   assert.ok(await page.locator('.studio-picks button').first().isDisabled());
+   await page.getByText('Цель по прибыли взята.',{exact:false}).waitFor({timeout:4000});
+   const rounds=await page.evaluate(()=>window.rounds);
+   assert.equal(rounds.length,3);
+   assert.equal(new Set(rounds.map(r=>r.p_idempotency_key)).size,3);
+   for(const r of rounds) assert.deepEqual(r.p_picks,game==='keno'?[1,2,3]:[1]);
+   assert.ok(await page.locator('.studio-picks button').first().isEnabled());
    if(process.env.STUDIO_SHOTS) await page.locator('.studio-stage').screenshot({path:'/tmp/studio-'+game+width+'.png'});
    await page.locator('.studio-voice img').evaluate(img=>img.decode());
    await page.evaluate(async()=>{

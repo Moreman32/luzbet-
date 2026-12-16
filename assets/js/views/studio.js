@@ -1,5 +1,5 @@
 import { decode, clues } from "../studio-secrets.js";
-import { h, clear, fmt, toast, head, betInput, send, key, settle, resultTag, errorToast, footnote, currentRules } from "./game-kit.js?v=2.9.3";
+import { h, clear, fmt, toast, head, betInput, send, key, settle, resultTag, errorToast, footnote, autoBet, currentRules } from "./game-kit.js?v=2.9.3";
 import { reducedMotion, sleep } from "../ui.js?v=2.9.1";
 
 export const table = game => ({ mount: (root, {app}) => mount(root, app, game) });
@@ -31,11 +31,16 @@ async function mount(root, app, game) {
   ];
   let turn=0;
   say("thinking","Из аппаратной",keno?"На барабане нашли следы лап. Бусинка говорит, что проверяла пломбу.":"У нас три директора и одна ручка. Подписывать протокол будем по очереди.");
-  const play = h("button", {class:"btn primary", onclick: run});
+  const play = h("button", {class:"btn primary", onclick: () => run()});
   const balls = Array.from({length:3}, () => h("b", {class:"studio-token"}, "?"));
   const stage = h("div", {class:"studio-draw"},balls);
   const stateLabel = h("div", {class:"studio-label"}, keno?"Барабан · 3 из 10":"Зал заседаний · 3 голоса");
-  let busy = false;
+  let busy = false, autoOn = false;
+  const auto = autoBet({
+    key: game, run: () => run(true),
+    hint: keno ? "Повторяет билет с выбранными тремя числами." : "Повторяет прогноз на выбранное число орлов.",
+    onState(on) { autoOn=on; sync(); }
+  });
   function reset() {
     clear(result);
     balls.forEach(el=>{el.textContent="?";el.className="studio-token";});
@@ -45,7 +50,7 @@ async function mount(root, app, game) {
   const choices = Array.from({length:keno ? 10 : 4}, (_,i) => {
     const n = keno ? i+1 : i;
     return h("button", {class:"btn", onclick:()=>{
-      if (busy) return;
+      if (busy || autoOn) return;
       if (!keno) picks.clear();
       if (picks.has(n)) picks.delete(n); else picks.add(n);
       reset();
@@ -57,20 +62,23 @@ async function mount(root, app, game) {
       const active = picks.has(keno ? i+1 : i);
       el.classList.toggle("primary",active);
       el.setAttribute("aria-pressed",String(active));
-      el.disabled = busy || (keno && picks.size===3 && !active);
+      el.disabled = busy || autoOn || (keno && picks.size===3 && !active);
     });
     const amount = bet.get();
     clear(ticket, rules.pay100.map((rate,i)=>h("div", {class:"row "+(!keno && picks.has(i)?"gold":"")},
       h("span",{}, (keno ? "Совпадений " : "Орлов ")+i+" · "+(keno?["35/120","63/120","21/120","1/120"]:["1/8","3/8","3/8","1/8"])[i]),
       h("span",{class:"spacer"}), h("b",{}, "×"+rate/100+" · "+fmt(Math.floor(amount*rate/100))+" ЛК"))));
-    play.disabled = busy || (keno && picks.size!==3);
-    play.textContent = busy ? "Идёт розыгрыш…" : play.disabled ? "Выберите ещё "+(3-picks.size) : "Поставить "+fmt(amount)+" ЛК";
+    const missing = keno && picks.size!==3;
+    bet.disable(busy || autoOn);
+    play.disabled = busy || autoOn || missing;
+    if (!autoOn) auto.el.querySelector(".gk-auto-btn").disabled = busy || missing;
+    play.textContent = busy ? "Идёт розыгрыш…" : autoOn ? "Автоставка включена" : missing ? "Выберите ещё "+(3-picks.size) : "Поставить "+fmt(amount)+" ЛК";
   }
-  async function run() {
-    if (busy || play.disabled) return;
+  async function run(automatic=false) {
+    if (busy || automatic!==autoOn || (keno && picks.size!==3)) return null;
     const amount=bet.get();
-    if (amount>app.me.balance) return toast("Недостаточно ЛК","error");
-    busy=true; bet.disable(true); reset(); sync();
+    if (amount>app.me.balance) { toast("Недостаточно ЛК","error"); return null; }
+    busy=true; reset(); sync();
     stage.classList.add("rolling");
     try {
       const {round:r,egg}=await send("rpc_studio_play",{p_game:game,p_bet:amount,p_picks:[...picks],p_idempotency_key:key(game)});
@@ -96,8 +104,9 @@ async function mount(root, app, game) {
       }
       if (!keno) choices[r.state.hits].classList.add(r.payout?"match":"drawn");
       clear(result,resultTag(r,(keno?"Совпадений":"Орлов")+" — "+r.state.hits+" · ×"+r.state.multiplier));
-    } catch(e) { reset(); errorToast(e); }
-    finally { stage.classList.remove("rolling"); busy=false; bet.disable(false); sync(); }
+      return r;
+    } catch(e) { reset(); errorToast(e); return null; }
+    finally { stage.classList.remove("rolling"); busy=false; sync(); }
   }
   root.append(h("div",{class:"container stack"},
     ...head({route:game,eyebrow:"Студия · Прямой эфир",title:keno?"Кено · Тройка":"Совет директоров",
@@ -108,7 +117,7 @@ async function mount(root, app, game) {
         stateLabel,stage,
         h("div",{class:"studio-picks",style:{gridTemplateColumns:"repeat("+(keno?5:2)+",1fr)"}},choices),
         result,line,h("a",{href:"#/eggs",class:"small"},"🎙 Архив ведущего · разгадать секреты бесплатно →")),
-      h("div",{class:"card stack"},bet.el,h("b",{},keno?"Выплата за билет":"Выплата при точном прогнозе"),ticket,play,
+      h("div",{class:"card stack"},bet.el,h("b",{},keno?"Выплата за билет":"Выплата при точном прогнозе"),ticket,play,auto.el,
         h("small",{class:"muted"},"Выплата включает ставку и округляется вниз до целого ЛК. RTP до округления."))),
     footnote(rules,keno?"Три извлечения без возврата из чисел 1–10. Один угаданный номер возвращает 40% ставки.":"Три независимых броска. Решка = 0, орёл = 1. При несовпадении суммы выплата равна нулю.")));
   sync();

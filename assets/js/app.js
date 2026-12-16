@@ -14,8 +14,8 @@ import { sfx } from "./sound.js?v=2.9.1";
 if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash);
 
 const VIEWS = {
-  keno: () => import("./views/studio.js?v=2.9.4").then(m=>m.table("keno")),
-  coins: () => import("./views/studio.js?v=2.9.4").then(m=>m.table("coins")),
+  keno: () => import("./views/studio.js?v=2.9.6").then(m=>m.table("keno")),
+  coins: () => import("./views/studio.js?v=2.9.6").then(m=>m.table("coins")),
   host: () => import("./views/host.js?v=2.9.1"),
   lobby: () => import("./views/lobby.js?v=2.9.4"),
   roulette: () => import("./views/roulette.js?v=2.9.3"),
