@@ -31,13 +31,27 @@ const VIEWS = {
   office: () => import("./views/office.js?v=2.9.11"),
   history: () => import("./views/history.js?v=2.9.3"),
   fairness: () => import("./views/fairness.js?v=2.9.3"),
-  profile: () => import("./views/profile.js?v=2.9.14"),
+  profile: () => import("./views/profile.js?v=2.9.15"),
   shop: () => import("./views/shop.js?v=2.9.1"),
   eggs: () => import("./views/eggs.js?v=2.9.6"),
   admin: () => import("./views/admin.js?v=2.9.1"),
 };
 const exchange = true;
-if(exchange) VIEWS.exchange = () => import("./views/exchange.js?v=2.9.14");
+let marketPreloaded = false;
+if(exchange) VIEWS.exchange = () => {
+  if (!marketPreloaded) {
+    marketPreloaded = true;
+    for (const file of ["app.mjs?v=2.9.15","model.mjs","engine.mjs","casino.mjs","release/policy.mjs","panel.css?v=2.9.15"]) {
+      const link = document.createElement("link");
+      link.href = "/exchange/" + file;
+      if (file.includes(".css")) { link.rel = "preload"; link.as = "style"; }
+      else link.rel = "modulepreload";
+      document.head.append(link);
+    }
+  }
+  return import("./views/exchange.js?v=2.9.15");
+};
+if (!document.hidden && location.hash === "#/exchange") void VIEWS.exchange().catch(() => {});
 const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", slots: "lobby", businka: "lobby", businka_slots: "lobby" };
 const GAME_ROUTES = new Set(["roulette", "blackjack", "crash", "dice", "mines", "higher_lower", "plinko", "horse", "keno", "coins"]);
 const NAV = [["lobby", "Игры"], ["rating", "Рейтинг"], ["shop", "🛒 Магазин"], ["eggs", "🥚 Пасхалки"], ["office", "Контора"]];
@@ -73,6 +87,8 @@ for (const type of ["pointerover","touchstart","focusin"]) document.addEventList
 const NAV_KEEP = new Set(["eggs"]);
 
 export const app = {
+  retryRoute: () => route(),
+  passwordChangeDialog,
   me: null,
   root: document.getElementById("app"),
   cleanup: null,
@@ -320,6 +336,7 @@ export function passwordChangeDialog({ forced = false } = {}) {
     app.me.mustChangePassword = false;
     toast("Пароль обновлён.", "ok");
     m.close();
+    if (forced && parseHash().view === "exchange") void route();
   }, { class: "btn primary block" });
   m = modal(h("div", { class: "stack" },
     h("h3", {}, forced ? "Смените временный пароль" : "Смена пароля"),

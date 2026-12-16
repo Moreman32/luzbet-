@@ -92,7 +92,7 @@ function notice(t){
 async function request(a=null){
   const res=await exchangeFetch(prefix+(a?'/act':'/state'),a?{method:'POST',headers:{...sessionHeaders(),'Content-Type':'application/json'},body:JSON.stringify({id,a,key:crypto.randomUUID(),version})}:{headers:sessionHeaders()})
   const d=await res.json()
-  if(!res.ok)throw Error(d.error||'Ошибка сервера')
+  if(!res.ok)throw Error(d.error||(res.status===403?'Вход на биржу недоступен. Проверьте статус аккаунта.':'Ошибка сервера'))
   if(localClub)id=d.s.viewer
   if(d.version<version)return false
   const changed=version!==d.version
@@ -970,7 +970,19 @@ try{
     if(busy||document.hidden||$('#message')?.value||$('details[open]:not(.fold)')||pinch||$('#dialog').open||$('#ipo')||$('#kind')?.value==='limit'||$('#kind')?.value==='stop'||['INPUT','SELECT'].includes(root.activeElement?.tagName))return
     try{if(await request()||tab()==='feed')render()}catch{notice('Нет связи с биржей')}
   },5000)
-}catch(e){if(localClub&&!s)$('#main').textContent=e.message;notice(e.message)}
+}catch(e){
+  if(localClub&&!s){
+    const main=$('#main')
+    main.textContent=e.message
+    if(bridge){
+      const retry=document.createElement('button')
+      retry.textContent='Повторить вход'
+      retry.className='primary'
+      retry.onclick=bridge.retry
+      main.append(document.createElement('br'),retry)
+    }
+  }else notice(e.message)
+}
 
 return ()=>clearInterval(timer)
 }
