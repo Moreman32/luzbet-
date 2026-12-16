@@ -307,3 +307,41 @@ nav.wrap{overflow-x:auto;flex-wrap:nowrap;white-space:nowrap;scrollbar-width:non
 .designOptions summary{padding:9px 0}
 @media(max-width:860px){#notice:not(:empty){bottom:calc(86px + env(safe-area-inset-bottom))}}
 .dealLayout>.ticket{grid-area:auto}
+
+/* Market overview */
+.welcome{background:linear-gradient(112deg,#123038,#111e2c);margin:16px 0 22px}
+.firstSteps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;list-style:none;padding:0;counter-reset:step;margin:0}
+.firstSteps li{position:relative;padding-left:34px;line-height:1.45;font-size:13px;color:#c1d1dd}
+.firstSteps li:before{content:counter(step);counter-increment:step;position:absolute;left:0;top:0;width:24px;height:24px;text-align:center;border-radius:50%;background:#204b4d;color:#9cf2d7;line-height:24px;font-weight:650}
+.firstSteps b{display:block;color:var(--white);font-size:15px;margin-bottom:4px}
+.companyCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,328px),1fr));align-items:start;gap:14px;margin:12px 0 20px}
+.companyCards .listingCard{margin:0;min-width:0;background:linear-gradient(148deg,#162536,#101a27);border-radius:18px;padding:18px}
+.coTitle,.coChart,.coMeta,.cardActions,.quickAmounts{display:flex;align-items:center;gap:10px}
+.coTitle,.coChart{color:var(--white)}
+.coTitle>span:nth-child(2){min-width:0;flex:1}
+.coTitle b{font-size:17px;overflow-wrap:anywhere}
+.coTitle>span:last-child{font-size:24px;color:var(--muted)}
+.coTitle .ava{display:grid;place-items:center;position:relative;width:42px;height:42px;border-radius:50%;background:#204049;color:#a6f1dc;overflow:hidden}
+.ava img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.coChart{justify-content:space-between;margin:19px 0 12px}
+.coChart strong{font-size:25px;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
+.coChart .spark{width:37%;height:46px}
+.coMeta,.lastMove,.myMoney{font-size:13px;color:#b8c8d8}
+.coMeta{justify-content:space-between;flex-wrap:wrap}
+.lastMove{line-height:1.5;padding:10px 0 15px;border-top:1px solid var(--line);margin-top:12px}
+.risk{margin:12px 0 8px;font-size:13px}
+.risk summary{color:#b8c8d8}
+.risk.low summary{color:var(--green)}
+.risk.mid summary{color:var(--gold)}
+.risk.high summary{color:var(--red)}
+.myMoney{padding:0 10px;margin-bottom:14px;background:#0c1622;border-radius:10px}
+.myMoney .row{padding:9px 0;gap:6px;flex-wrap:wrap}
+.cardActions,.quickAmounts{gap:6px}
+.cardActions>*,.quickAmounts button{padding:10px 5px;text-align:center;flex:1 1 auto;min-height:44px;font-size:13px;font-weight:650;line-height:1.2;border-radius:9px}
+.cardActions a{align-content:center}
+.quickAmounts button{color:var(--green)}
+.quickAmounts button:disabled{opacity:.4}
+#exposure{color:var(--gold);margin:12px 0;font-weight:600}
+.advanced{margin-bottom:14px;font-size:14px}
+dialog .firstSteps{grid-template-columns:1fr}
+@media(max-width:760px){.firstSteps{grid-template-columns:1fr;gap:12px}.welcome .bar{margin-bottom:12px}.companyCards .listingCard{padding:15px}.cardActions>*{font-size:clamp(12px,3.55vw,14px)}}

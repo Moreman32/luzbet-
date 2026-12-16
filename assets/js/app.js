@@ -31,13 +31,13 @@ const VIEWS = {
   office: () => import("./views/office.js?v=2.9.11"),
   history: () => import("./views/history.js?v=2.9.3"),
   fairness: () => import("./views/fairness.js?v=2.9.3"),
-  profile: () => import("./views/profile.js?v=2.9.12"),
+  profile: () => import("./views/profile.js?v=2.9.13"),
   shop: () => import("./views/shop.js?v=2.9.1"),
   eggs: () => import("./views/eggs.js?v=2.9.6"),
   admin: () => import("./views/admin.js?v=2.9.1"),
 };
 const exchange = true;
-if(exchange) VIEWS.exchange = () => import("./views/exchange.js?v=2.9.12");
+if(exchange) VIEWS.exchange = () => import("./views/exchange.js?v=2.9.13");
 const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", slots: "lobby", businka: "lobby", businka_slots: "lobby" };
 const GAME_ROUTES = new Set(["roulette", "blackjack", "crash", "dice", "mines", "higher_lower", "plinko", "horse", "keno", "coins"]);
 const NAV = [["lobby", "Игры"], ["rating", "Рейтинг"], ["shop", "🛒 Магазин"], ["eggs", "🥚 Пасхалки"], ["office", "Контора"]];

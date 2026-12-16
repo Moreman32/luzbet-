@@ -1,3 +1,4 @@
+import {avatarEl} from '/assets/js/avatars.js?v=2.9.1'
 import {titles} from './release/policy.mjs'
 import {games,odds,points,rank,hiCounts} from './casino.mjs'
 import {protectionLeft,dailyLeft,rebateBudget,premiumBudget} from './engine.mjs'
@@ -126,7 +127,7 @@ async function send(a,message,after){
   }finally{busy=false}
 }
 function spark(c){
-  const p=c.points.slice(-32).map(x=>x.price),a=Math.min(...p),b=Math.max(...p)
+  const p=c.points.slice(-32).map(x=>x.price);if(p.length===1)p.push(p[0]);const a=Math.min(...p),b=Math.max(...p)
   return '<svg class="spark" viewBox="0 0 96 34" aria-hidden="true"><polyline stroke="'+(metrics(c,s.t).move>=0?'var(--green)':'var(--red)')+'" fill="none" stroke-width="2" points="'+p.map((v,i)=>[i*96/(p.length-1||1),31-27*(v-a)/(b-a||1)].join(',')).join(' ')+'"/></svg>'
 }
 function chart(c){
@@ -220,7 +221,7 @@ function forecastPanel(c){
     note(timing+' При ошибке теряете '+stake+' ЛК.')+
     (club&&solo&&soloQuote(s,c,'up',id).budget<2500?note('Запас банка ограничен. Попробуйте меньшую ставку или дуэль.'):'')+
     (blocked?note(blocked):'<div class="forecastGrid choices">'+offer('up')+offer('down')+'</div>')+
-    (solo?'<a class="bankLink" href="#bank">Банк · свободно '+lk(available(s))+' ↗</a>'+note('Предел чистого выигрыша по одному владельцу за 30 дней — 1 500 ЛК. После пяти побед подряд за неделю лимит ставки снижается до 10 ЛК на неделю. При 10 победах из последних 12 за месяц — на 30 дней. Коэффициент фиксируется при приёме. Выплата включает ставку. Учитываем серию, историю результатов, курс и ставки на ту же сторону.'):''))
+    (solo?'<details><summary>Лимиты и коэффициенты</summary>'+note('Предел чистого выигрыша по одному владельцу за 30 дней — 1 500 ЛК. После пяти побед подряд за неделю лимит ставки снижается до 10 ЛК на неделю. При 10 победах из последних 12 за месяц — на 30 дней. Коэффициент фиксируется при приёме. Выплата включает ставку. Учитываем серию, историю результатов, курс и ставки на ту же сторону.')+'</details>':''))
 
 }
 const minutesElapsed=d=>(s.t-d.start)/60000
@@ -235,18 +236,72 @@ function forecastHistory(u){
 function fold(title,content,hint=''){
   return content?'<details class="fold"><summary>'+title+(hint?'<small>'+hint+'</small>':'')+'</summary>'+content+'</details>':''
 }
+function riskFor(c,m){
+  const spread=(m.high-m.low)/Math.max(1,m.open)
+  if(c.rescue||c.cash<c.capital*.15)return ['high','Высокий','В резерве меньше 15% начального капитала.']
+  if(spread>=.30)return ['high','Высокий','Размах цены за сутки достиг 30% от начальной цены дня.']
+  if(s.t-c.opened<day||c.points.length<3)return ['new','Мало данных','Для оценки нужны сутки торгов и хотя бы три отметки цены.']
+  if(m.whale)return ['mid','Средний','Один участник держит больше 30% акций. Крупная продажа может снизить цену.']
+  if(spread>=.10||c.cash<c.capital*.5)return ['mid','Средний',spread>=.10?'Размах цены за сутки достиг 10%.':'Резерв меньше половины начального капитала.']
+  return ['low','Низкий','Размах цены за сутки меньше 10%, в резерве не менее половины начального капитала.']
+}
+function changeNote(c){
+  const p=c.points.findLast(x=>x.prev&&x.price!==x.prev)
+  if(!p)return 'Цена ещё не менялась'
+  const why=p.reason.replace('Игры за 5 мин','Результат игр за 5 минут').replace('Первичное размещение','Начало торгов')
+  return date(p.t)+' · '+esc(why)+' · курс '+delta(p.price/p.prev-1)
+}
+function holdings(c){
+  const p=c.pool?.[id],cost=c.book[id]?.cost||0,shares=qty(c,id)
+  if(!shares&&!p?.deposited)return ''
+  const worth=positionValue(c,id),net=worth-cost,available=p?.balance||0
+  const poolNet=p?(p.paid||0)+(p.rebate||0)-p.loss:0
+  const locked=c.native||c.table
+  return '<div class="myMoney">'+
+    (shares?row('Ваши акции · '+shares+' шт.',lk(cost))+row('После продажи',lk(worth),delta(net,sign(net)+' ЛК')):'')+
+    (p?.deposited?row('Внесено во вклады',lk(p.deposited))+row('Итог вкладов',delta(poolNet,sign(poolNet)+' ЛК'))+
+      (available?row(locked?'Доступно после раунда':'Можно забрать',lk(available)):row('Возвращено',lk(p.returned||0))):'')+'</div>'
+}
+function riskText(c,m){
+  const [tone,label,message]=riskFor(c,m)
+  return '<details class="risk '+tone+'"><summary>Риск акции · '+label+'</summary>'+note(message+' Оценка по прошлым данным. В игре на вклады можно потерять всю незащищённую сумму.')+'</details>'
+}
+function companyCard(c){
+  const m=metrics(c,s.t),owner=s.users[c.owner],mine=c.owner===id
+  const first=c.points.findLast(x=>x.t<=s.t-7*day)||c.points[0]
+  const weekly=unit(c)/first.price-1
+  const since=first.t>s.t-7*day?'С открытия':'За 7 дней'
+  const investors=c.investors??m.holders
+  const week=reputation(c,s.t).week
+  const p=c.pool?.[id],waiting=(s.forecasts||[]).some(d=>d.code===c.code&&member(d))
+  const blocked=linked(s,c,id),canInvest=!c.launch&&!c.rescue&&!c.native&&!c.table&&!blocked&&!waiting
+  const canPredict=!c.launch&&!c.rescue&&!blocked&&!p?.balance&&!c.native&&!c.table
+  const tradeLabel=c.launch?'Оставить заявку':qty(c,id)?'Мои акции':c.rescue||sold(c)>=tier(c).float?'Подробнее':'Купить акции'
+  return '<section class="listingCard"><a class="coTitle" href="#market/'+c.code+'"><span data-owner="'+c.code+'"></span>'+
+    '<span><b>'+esc(c.name)+'</b><small>'+c.code+' · '+esc(owner.name)+(mine?' · Вы':'')+'</small></span>'+live(c)+'<span aria-hidden="true">›</span></a>'+
+    '<a class="coChart" href="#market/'+c.code+'"><span><strong>'+lk(unit(c))+'</strong><small>'+(c.launch?'Торги с '+date(c.launch):delta(m.move)+(s.t-c.opened<day?' с открытия':' за 24 ч'))+'</small></span>'+spark(c)+'</a>'+
+    '<div class="coMeta"><span>'+(s.t-c.opened<day?'Свободно акций · '+(tier(c).float-sold(c)):since+' '+delta(weekly))+'</span><span>Инвесторов · '+investors+'</span></div>'+
+    (week.days?'<small>Игры владельца за '+week.days+' дн. · '+delta(week.net,sign(week.net*100)+' ЛК')+'</small>':'')+
+    riskText(c,m)+'<div class="lastMove">'+changeNote(c)+'</div>'+holdings(c)+
+    '<div class="cardActions">'+(mine?'<a class="primary" href="#company">Управлять</a><a href="#market/'+c.code+'">График</a>':
+    btn('openTrade',tradeLabel,'primary',c.code)+
+    (p?.balance?btn('openFunds','Мой вклад','outline',c.code):canInvest?btn('openFunds','Вложить ЛК','outline',c.code):'')+
+    (canPredict||waiting?btn('openForecast',waiting?'Мой прогноз':'Прогноз','outline',c.code):''))+'</div></section>'
+}
+function introText(){
+  return '<ol class="firstSteps"><li><b>Купить акции</b>Продайте дороже или получайте дивиденды. Цена может упасть.</li>'+
+    '<li><b>Вложить ЛК</b>Владелец играет на ваш вклад. Вы получаете 90% новой прибыли своей доли и рискуете незащищённой частью.</li>'+
+    '<li><b>Сделать прогноз</b>Угадайте, вырастет курс или упадёт. Если ошибётесь, потеряете ставку.</li></ol>'
+}
 function overview(all){
-  const mine=owned(s,id)
-  const guide=btn('guide','Как начать','text')
-  const rows=all.map(c=>'<a class="listing" href="#market/'+c.code+'">'+identity(c)+spark(c)+
-    '<span class="quote">'+lk(unit(c))+'<small>'+(c.launch?'Скоро торги':delta(metrics(c,s.t).move))+'</small></span><span aria-hidden="true">›</span></a>').join('')
-  const empty='<div class="emptyMarket"><h2>Пока нет компаний</h2>'+
-    note('Откройте первую компанию или дождитесь, когда другой игрок выпустит акции.')+
+  const mine=owned(s,id),intro=localStorage.getItem('marketIntro13/'+id)!=='done'
+  const empty='<div class="emptyMarket"><h2>Пока нет компаний</h2>'+note('Можно открыть свою компанию или дождаться первого выпуска акций.')+
     '<a href="#company" class="primary">Открыть компанию от '+capitalPrice(tiers[0].capital)+'</a></div>'
-  return '<div class="bar"><h1>Рынок акций</h1>'+guide+'</div>'+
-    (all.length?note('Выберите компанию, чтобы посмотреть график и купить акции. Цена может вырасти или упасть.')+
-    block('Компании',rows,'<small>Цена и изменение за сутки</small>'):empty)+
-    (mine?.native?'<a class="launch" href="#casino">Продолжить игру на вклады →</a>':'')
+  return '<div class="bar"><h1>Рынок акций</h1>'+btn('guide','Как начать','text')+'</div>'+
+    (intro?'<section class="welcome"><div class="bar"><h2>Три способа участвовать</h2>'+btn('gotIntro','Понятно','text')+'</div>'+introText()+'</section>':'')+
+    (mine?.native?'<a class="launch" href="#casino">Продолжить игру на вклады →</a>':'')+
+    (all.length?'<div class="companyCards">'+all.map(companyCard).join('')+'</div>':empty)+
+    '<a class="backMarket" href="#feed">Лента событий →</a>'
 }
 function market(){
   const all=active(),c=company()
@@ -261,7 +316,7 @@ function market(){
   const ranges=[[1,'1ч'],[6,'6ч'],[24,'1д'],[168,'7д'],[720,'30д']].map(([k,t])=>btn('range',t,range===k?'active':'',k)).join('')
   const pointList=c.points.slice(showAll?0:-6).reverse().map(p=>row('<small>'+date(p.t)+'</small>'+esc(p.reason),funds(p.price)+' '+delta(p.price/p.prev-1))).join('')
   const watch=btn('follow',who().follow?.includes(c.code)?'★ В подписках':'☆ Подписаться','text',c.code)
-  const info=block('Об эмитенте','<div class="brandcard l'+c.level+'" style="--brand:'+c.color+'">'+logo(c)+'<div><b>'+tier(c).name+' «'+esc(c.name)+'»</b>'+note(esc(c.motto))+'</div></div>'+
+  const info=block('Владелец и акционеры','<div class="brandcard l'+c.level+'" style="--brand:'+c.color+'">'+logo(c)+'<div><b>'+tier(c).name+' «'+esc(c.name)+'»</b>'+note(esc(c.motto))+'</div></div>'+
     row('Директор',s.users[c.owner].name)+
     (c.about?note(esc(c.about)):'')+
     (c.post?'<blockquote>'+esc(c.post.text)+'<small>Обращение · '+date(c.post.t)+'</small></blockquote>':'')+
@@ -275,10 +330,10 @@ function market(){
     row('Дней прибыли подряд',c.stable)+row('Фонд дивидендов',lk(c.div))+
     row('Спрос по заявкам, шт.',s.orders.filter(o=>!o.status&&o.code===c.code&&o.side==='buy').reduce((n,o)=>n+o.n,0))+'</details>'+
     '<h3>Крупнейшие акционеры</h3>'+ (s.users.filter(u=>qty(c,u.id)).sort((a,b)=>qty(c,b.id)-qty(c,a.id)).slice(0,5).map(u=>row(u.name,u.private&&u.id!==id?'Сумма скрыта':qty(c,u.id)+' шт. · '+Math.round(qty(c,u.id)/tier(c).float*100)+'%')).join('')||note('Пока нет акционеров')))
-  const center='<section class="plot '+(enlarged?'expanded ':'')+(justOpened===c.code?' debut':'')+'"><div class="bar">'+identity(c)+'<span class="pill">'+m.status+(m.whale?' · Кит':'')+'</span></div>'+
+  const center='<section class="plot '+(enlarged?'expanded ':'')+(justOpened===c.code?' debut':'')+'"><div class="bar">'+identity(c)+'<span class="pill">'+(c.rescue?'Не хватает резерва':c.launch?'До открытия':'Торги открыты')+'</span></div>'+
     '<div class="bar"><div class="price '+(flash[c.code]||'')+'">'+lk(unit(c))+' '+delta(m.move)+'</div><div class="toggle">'+ranges+btn('enlarge',enlarged?'Свернуть':'⛶','text')+'</div></div>'+
     '<div class="bar activity"><span>'+(playing(c,s.t)?'Владелец сейчас играет':'Нет недавних раундов')+'</span>'+(c.owner===id?btn('session',playing(c,s.t)?'Завершить игру':'Начать игру','outline'):watch)+'</div>'+
-    chart(c)+'<details><summary>Показатели и настройки графика</summary><div class="actions">'+btn('watch','Сигналы','outline')+btn('compare','Сравнение','outline')+btn('theme','Цвет графика','outline')+'</div>'+note(esc(c.points.at(-1).reason)+' · '+delta(unit(c)/c.points.at(-1).prev-1))+grid(label('Мин. 24ч',funds(m.low)),label('Макс. 24ч',funds(m.high)),label('Оборот 24ч',lk(m.volume)),label('Спрос',Math.round(sold(c)/tier(c).float*100)+'%'))+'</details></section>'
+    chart(c)+'<details><summary>Показатели и настройки графика</summary><div class="actions">'+btn('watch','Сигналы','outline')+btn('compare','Сравнение','outline')+btn('theme','Цвет графика','outline')+'</div>'+note(changeNote(c))+grid(label('Мин. 24ч',funds(m.low)),label('Макс. 24ч',funds(m.high)),label('Оборот 24ч',lk(m.volume)),label('Спрос',Math.round(sold(c)/tier(c).float*100)+'%'))+'</details></section>'
   if(bridge){
     const pool=c.pool?.[id]?.balance
     const history=block('Движение цены',pointList,btn('more',showAll?'Свернуть':'Все события','text'))
@@ -297,18 +352,18 @@ function market(){
     '<div class="market"><div class="watch">'+block('Компании',top,'<small>Цена / 24ч</small>')+
     '<a class="launch" href="#company">'+(owned(s,id)?'Моя компания':'＋ Выпустить акции')+'</a></div>'+
     '<div class="center">'+center+poolPanel(c)+forecastPanel(c)+'</div><div class="ticket">'+ticket(c)+'</div><div class="history">'+block('Движение цены',pointList,btn('more',showAll?'Свернуть':'Все события','text'))+'</div>'+
-    '<div class="issuer">'+info+'</div><div class="feed">'+block('В эфире',headlines(5),'<a href="#tv">ТВ ↗</a>')+'</div></div>'
+    '<div class="issuer">'+info+'</div><div class="feed">'+block('В эфире',headlines(5),'<a href="#feed">ТВ ↗</a>')+'</div></div>'
 }
 function ticket(c){
-  const launch=c.launch?note('Торги начнутся '+local(c.launch)+'. Можно оставить лимитную заявку. Очередь по времени подачи, без заморозки ЛК.'):''
+  const launch=c.launch?note('Торги начнутся '+local(c.launch)+'. Можно заранее указать цену покупки. Очередь по времени подачи, без заморозки ЛК.'):''
   if(c.owner===id)return block('Ваша компания',launch+note('Собственными акциями торговать нельзя.')+'<a href="#company">Управлять →</a>')
   const support=c.rescue&&qty(c,id)?block('Помощь компании',note('До восстановления нужно '+lk(c.capital/10-c.cash)+'. Взнос вернётся при закрытии, если хватит резерва после выкупа акций.')+
     '<input aria-label="Взнос" id="support" type="number" min="1" value="'+Math.ceil((c.capital/10-c.cash)/100)+'">'+btn('support','Помочь','outline')):''
   const tender=c.tender?block('Выкуп без комиссии',note('До '+date(c.tender.until)+' · осталось '+c.tender.n+' шт. Для акций, купленных до объявления и удержанных от 30 минут. Цена ограничена курсом объявления.')+
     (matured(s,c.book[id])?btn('accept','Продать 1 за '+lk(tenderPrice(c)),'outline',tenderPrice(c)):'')):''
   return tender+support+block(c.launch?'Подписка на выпуск':'Заявка на сделку',launch+'<div class="toggle wide">'+btn('side','Купить',side==='buy'?'active':'','buy')+btn('side','Продать',side==='sell'?'active':'','sell')+'</div>'+
-    '<label>Исполнение<select id="kind">'+(c.launch?'':'<option value="market">Сейчас</option>')+'<option value="limit">'+(side==='buy'?'По цене или дешевле':'По цене или дороже')+'</option>'+(side==='sell'?'<option value="stop">Стоп при падении</option>':'')+'</select></label>'+
-    '<label id="threshold" hidden>Цена за акцию, ЛК<input id="limit" type="number" step=".01" min=".01" value="'+unit(c)/100+'"></label>'+
+    '<details class="advanced" '+(c.launch?'open':'')+'><summary>Расширенные настройки</summary><label>Когда исполнить<select id="kind">'+(c.launch?'':'<option value="market">Сейчас</option>')+'<option value="limit">'+(side==='buy'?'По цене или дешевле':'По цене или дороже')+'</option>'+(side==='sell'?'<option value="stop">Стоп при падении</option>':'')+'</select></label>'+
+    '<label id="threshold" hidden>Цена за акцию, ЛК<input id="limit" type="number" step=".01" min=".01" value="'+unit(c)/100+'"></label></details>'+
     '<label>Количество акций<div class="counter">'+btn('minus','−')+'<input aria-label="Количество акций" id="qty" type="number" min="1" value="'+n+'">'+btn('plus','+')+'</div></label>'+
     '<div id="preview"></div>'+note('В портфеле · '+qty(c,id)+' шт. · <a href="#orders">Мои заявки →</a>'))
 }
@@ -317,6 +372,8 @@ function preview(){
   if(!box)return
   const c=company(),kind=$('#kind').value
   $('#threshold').hidden=kind==='market'
+  const advanced=$('#kind').closest('details')
+  advanced.querySelector('summary').textContent=kind==='market'?'Расширенные настройки':kind==='stop'?'Автопродажа при падении':'Заявка по заданной цене'
   n=Number($('#qty').value)
   if(kind!=='market'){
     box.innerHTML=note('Срок 7 суток. Средства и акции не резервируются. Исполнение целиком, при наличии ресурсов. '+(kind==='stop'?'Цена продажи может оказаться ниже порога.':'Лимит учитывается до комиссии 3% и доли новой прибыли при продаже.'))+btn('place','Оставить заявку','primary')
@@ -344,9 +401,9 @@ function social(){
     .sort((a,b)=>b.count-a.count||b.holders-a.holders)
   const waiting=(s.forecasts||[]).filter(d=>!d.start&&!member(d))
   const invites=waiting.length?block('Ждут соперника',waiting.map(d=>row('<a href="#market/'+d.code+'">'+d.code+' · '+directionText(d.players.up==null)+'</a>',lk(d.stake)+' · '+d.minutes+' мин','До '+date(d.expires))).join('')):''
-  return '<h1>Сообщество</h1>'+managementBoard()+invites+'<div class="pair">'+block('Подписки и акционеры',popular.map(({c,count,holders})=>
+  return invites+'<div class="pair">'+block('Подписки и акционеры',popular.map(({c,count,holders})=>
     row('<a href="#market/'+c.code+'">'+identity(c)+'</a>',count+' ★ · '+holders+' держ.',btn('follow',who().follow?.includes(c.code)?'Отписаться':'Подписаться','text',c.code))).join('')||note('Ждём первых компаний.'))+
-    block('Доверие к компаниям',popular.sort((a,b)=>reputation(b.c,s.t).score-reputation(a.c,s.t).score).map(({c})=>{
+    block('Прибыльные дни',popular.sort((a,b)=>reputation(b.c,s.t).score-reputation(a.c,s.t).score).map(({c})=>{
       const rep=reputation(c,s.t)
       return row(c.code,rep.score+'/100',rep.month.wins+' прибыльных дней из '+rep.month.days)
     }).join('')+note('Оценка учитывает долю прибыльных дней за неделю и месяц. У новой компании 50 баллов.'))+'</div>'+
@@ -426,7 +483,7 @@ function poolPanel(c){
   const actions=localClub&&owner?nativeControls(c):c.native?note('Идёт игра · '+titles[c.native]+'. Возврат остатка доступен после раунда.'):c.table?roundControls(c.table,owner):owner?(total&&!c.rescue?
     '<label>Игра<select id="poolGame">'+Object.entries(games).map(([v,n])=>'<option value="'+v+'" '+(v===poolGame?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
     '<label>Ставка из общего капитала, ЛК<input type="number" step="0.01" min="0.01" max="'+Math.min(total/100,100000)+'" id="poolStake" value="'+Math.min(total/100,100)+'"></label><div id="poolOptions">'+poolOptions()+'</div>':
-    note(c.rescue?'Игра приостановлена на время санации.':'Ждём вкладов. Другой игрок может вложиться на странице компании.')):
+    note(c.rescue?'Игра приостановлена до пополнения резерва.':'Ждём вкладов. Другой игрок может вложиться на странице компании.')):
     ((!c.rescue&&!linked(s,c,id)?btn('invest','Вложить ЛК','primary'):'')+(p?.balance?btn('exitPool','Забрать '+lk(p.balance),'outline')+(localClub?btn('policy','Мои ограничения','outline'):''):''))
   return block('Игровой капитал · '+c.code,
     grid(label('Доступно для игры',lk(total)),label('Результат раундов',sign(c.poolNet||0)+' ЛК'))+personal+
@@ -444,6 +501,7 @@ function poolHistory(){
   const rows=s.list.filter(c=>c.pool?.[id]||c.owner===id&&c.poolLog?.length)
   return rows.length?block('Игровой капитал',rows.map(c=>{
     const p=c.pool?.[id],net=p?p.paid+(p.rebate||0)-p.loss:c.managerPaid
+    if(p)return block(c.code,holdings(c)+(p.balance&&!c.closed?'<a href="#market/'+c.code+'">Управлять вкладом →</a>':''))
     return row(c.closed?c.code+' · закрыта':'<a href="#market/'+c.code+'">'+c.code+'</a>',p?'Остаток '+lk(p.balance):'Управление',delta(net,sign(net)+' ЛК'))
   }).join('')+note('Итог включает возвраты и полученную прибыль за вычетом невосстановленных потерь. Учёт акций ведётся отдельно.')):''
 }
@@ -452,7 +510,8 @@ function portfolio(){
   const cost=held.reduce((n,c)=>n+c.book[id].cost,0)
   const pending=s.orders.filter(o=>o.id===id&&!o.status).length
   return '<div class="bar"><h1>Портфель</h1><a href="#orders">Заявки и сделки'+(pending?' · '+pending:'')+' →</a></div>'+
-    grid(label('При продаже',lk(value)),label('Прибыль по акциям',delta(value-cost,sign(value-cost)+' ЛК')),label('Результат продаж',sign(u.profits)+' ЛК'),label('Дивиденды',lk(u.div)))+
+    grid(label('Вложено в акции',lk(cost)),label('При продаже сейчас',lk(value)),label('Разница после комиссий',delta(value-cost,sign(value-cost)+' ЛК')),label('Дивиденды получены',lk(u.div)))+
+    (u.profits?row('Итог прошлых продаж',sign(u.profits)+' ЛК'):'')+
     block('Мои акции',held.map(c=>row('<a href="#market/'+c.code+'">'+identity(c)+'</a>',qty(c,id)+' шт. · '+lk(positionValue(c,id)),delta(positionValue(c,id)/c.book[id].cost-1))).join('')||note('Пока нет акций. <a href="#market">Открыть рынок →</a>'))+
     poolHistory()+
     fold('Выплаты за день',rewards())+
@@ -493,7 +552,7 @@ function board(c){
     '<label>Спецдивиденды из комиссии, ЛК<input id="special" type="number" min="1" value="1"></label>'+btn('bonus','Распределить','outline')+
     note('Между независимыми держателями по числу акций старше 30 минут.')+
     (c.tender?note('Выкуп открыт до '+date(c.tender.until)):'<label>Добровольный выкуп до 10% выпуска, шт.<input id="take" type="number" min="1" value="1"></label>'+btn('tender','Открыть на час','outline')+note('Без комиссии по текущей цене в пределах курса объявления. Из свободного резерва.'))+
-    (c.extra?note('Выпущено дополнительно '+c.extra+' шт.'):btn('expand','Допэмиссия +20%','outline')+note('Один раз при спросе от 60%. Взнос в резерв '+lk(Math.ceil(c.capital*.1))+'.')) )+'</div>'
+    (c.extra?note('Выпущено дополнительно '+c.extra+' шт.'):btn('expand','Выпустить ещё 20% акций','outline')+note('Один раз при спросе от 60%. Взнос в резерв '+lk(Math.ceil(c.capital*.1))+'.')) )+'</div>'
 }
 function companyPage(){
   const c=owned(s,id)
@@ -511,7 +570,7 @@ function companyPage(){
   const claimed=s.ledger.filter(x=>x.code===c.code&&['Доход владельца','Премия директора','Прибыль управляющего'].includes(x.reason)).reduce((n,x)=>n+x.delta,0)
   return '<h1>Моя компания</h1>'+poolPanel(c)+rewards()+block(t.name+' · '+esc(c.name),
     '<div class="brandcard l'+c.level+'" style="--brand:'+c.color+'">'+logo(c)+'<div><b>'+c.code+'</b>'+note(esc(c.motto))+'</div></div>'+
-    (c.rescue?note('Санация до '+date(c.rescue)+'. Восстановите резерв до '+lk(c.capital/10)+' или компания закроется.'):'')+
+    (c.rescue?note('Пополните резерв до '+date(c.rescue)+'. Восстановите резерв до '+lk(c.capital/10)+' или компания закроется.'):'')+
     grid(label('Резерв',lk(c.cash)),label('Выкуп всех акций',lk(owed)),label('Доход к выводу',lk(c.fees)),label('Фонд дивидендов',lk(c.div)))+
     row('Результат при закрытии',delta((refund+claimed)/invested-1),sign(refund+claimed-invested)+' ЛК')+
     row('От прогнозов за всё время',lk(c.forecastFees||0))+row('Доля прибыли в резерв за всё время',lk(c.participation||0))+
@@ -524,7 +583,7 @@ function companyPage(){
 function achievements(){
   const values=progress(s,who())
   return '<h1>Достижения · '+Object.keys(who().badges).length+' / '+badges.length+'</h1>'+
-    note('Для наград инвестора держите акции от 30 минут с момента покупки каждой партии. Для наград эмитента компании должны просуществовать сутки.')+
+    note('Для наград инвестора держите акции от 30 минут с момента покупки каждой партии. Для наград владельца компания должна проработать сутки.')+
     '<div class="achievements">'+badges.map((_,i)=>{
       const [name,desc,goal,pay]=badgeFor(s,i)
       const got=who().badges[i]!=null
@@ -532,59 +591,12 @@ function achievements(){
       '<progress value="'+(got?goal:values[i])+'" max="'+goal+'"></progress><small>'+(got?'Получено · '+date(who().badges[i]):Math.min(goal,values[i])+' / '+goal)+'</small></section>'
     }).join('')+'</div>'
 }
-function tv(){
-  const w=weekly(s)
-  const line=active().map(c=>'<span>'+c.code+live(c)+' &nbsp; '+funds(unit(c))+' &nbsp; '+delta(metrics(c,s.t).move)+'</span>').join('')
-  const spotlight=s.news.find(x=>x.category==='Срочно'&&s.t-x.t<step)||s.news[Math.floor(Date.now()/10000)%Math.min(6,s.news.length)]
-  const lead=s.list.find(c=>c.code===spotlight?.code)
-  return '<div class="bar"><h1>Лузбет ТВ</h1><span class="pill">● Финансовый эфир</span></div>'+
-    (spotlight?.category==='Срочно'?'<div class="urgent">СРОЧНО · '+spotlight.code+'</div>':'')+
-    '<section class="broadcast '+(lead?'l'+lead.level:'')+'" style="--brand:'+(lead?.color||'#61dfc0')+'"><div class="ribbon"><div>'+line+line+'</div></div>'+
-    '<div class="scene">'+(lead?logo(lead):'')+'<div><small>'+local(s.t)+' · '+(spotlight?.category||'Обзор')+'</small><h2>'+esc(spotlight?.text||'Ждём открытия торгов')+'</h2></div></div></section>'+
-    (lead?note(esc(joke(lead))):'')+managementBoard()+
-    '<div class="pair">'+block('Последние 7 дней',
-    w.movers.map(m=>row(m.code,delta(m.change))).join('')+
-    (w.biggest?row('Сделка недели',w.biggest.code+' · '+lk(w.biggest.gross)):'')+
-    (w.loyal?row('Самый верный акционер',w.loyal.name+' · '+w.loyal.code):''))+
-    block('Выходы после 30 минут · ЛК',w.ranks.map(r=>row(r.name,delta(r.net,sign(r.net)+' ЛК'))).join('')||note('За неделю ещё нет закрытых позиций.'))+'</div>'+
-    block('Доходность закрытых сделок · 7 дней',w.byReturn.map(r=>row(r.name,delta(r.roi),'Вложено '+lk(r.basis))).join('')||note('Ждём первых продаж.'))+
-    block('Директор недели · текущий зачёт',w.directors.map(x=>row(x.code,x.name,x.score+' баллов')).join('')||note('В зачёт попадают компании старше суток.'))+
-    block('Лента рынка',headlines(20))
+function feed(){
+  const events=[...s.news.map(x=>({...x,detail:esc(x.text)})),...active().flatMap(c=>c.points.filter(p=>p.price!==p.prev).slice(-12).map(p=>({t:p.t,code:c.code,detail:esc(p.reason)+' · '+delta(p.price/p.prev-1)})))]
+    .sort((a,b)=>b.t-a.t).slice(0,40)
+  return '<h1>Лента событий</h1>'+block('На бирже',events.map(x=>'<article><small>'+date(x.t)+'</small>'+(active().some(c=>c.code===x.code)?'<a href="#market/'+x.code+'">'+x.code+'</a>':esc(x.code||'ЛУЗ'))+' · '+x.detail+'</article>').join('')||note('Здесь появятся сделки, новости и выплаты.'))+
+    fold('Участники и подписки',social())+fold('Как играют владельцы',managementBoard())
 }
-function bankPage(){
-  const b=bankStatus(s),book=s.treasury||{}
-  const money=n=>delta(n,sign(n)+' ЛК')
-  const history=Array.from({length:7},(_,i)=>{
-    const end=s.t-(6-i)*day
-    const net=(book.history||[]).filter(x=>x.t>end-day&&x.t<=end).reduce((a,x)=>a+x.net,0)
-    return {end,net}
-  })
-  const scale=Math.max(1,...history.map(x=>Math.abs(x.net)))
-  const bars=history.map(x=>'<div class="bankBar"><small>'+date(x.end).slice(0,5)+'</small><div><i class="'+(x.net<0?'minus':'plus')+'" style="width:'+Math.abs(x.net)/scale*49+'%"></i></div>'+money(x.net)+'</div>').join('')
-  const ranks=(book.leaders||[]).map((x,i)=>{
-    const u=s.users[x.id]
-    return row((i+1)+'. '+(u.private?'Участник':u.name)+' · '+x.code+'<small>'+date(x.t)+'</small>',factor(x.odds),money(x.profit))
-  }).join('')
-  const companies=active().filter(c=>!c.launch).map(c=>{
-    const up=soloQuote(s,c,'up',id),down=soloQuote(s,c,'down',id)
-    const suspended=c.rescue||atBound(c)
-    return row('<a href="#market/'+c.code+'">'+c.code+'</a><small>Риск '+lk(up.used)+'</small>',
-      suspended?'Приостановлено':'↑ '+factor(up.odds)+' · '+up.limit+' ЛК',''+(suspended?'—':'↓ '+factor(down.odds)+' · '+down.limit+' ЛК'))
-  }).join('')
-  return '<div class="bar"><h1>Банк прогнозов</h1><a href="'+(site?'/exchange':'')+'/balance.html" >180 дней ↗</a></div>'+
-    block('Доступно для выплат','<div class="price">'+lk(b.free)+'</div><progress aria-label="Свободно" max="'+Math.max(1,b.balance)+'" value="'+b.free+'"></progress>'+
-    grid(label('Баланс',lk(b.balance)),label('Зарезервировано',lk(b.reserved)),label('С начала',money(b.balance-soloCapital)),label('Итог за 7 дней',money(b.weekNet)))+
-    (club?note('Максимум 100 ЛК на прогноз. Банк резервирует выплаты с учётом общего запаса на потери в 2 000 ЛК за 30 дней и 3 500 ЛК за 90 дней. Если запас исчерпан, остаются дуэли.'):'')+
-    note('Стартовый капитал 100 000 ЛК. Зелёный результат означает прибыль банка, красный — убыток. Дуэли оплачиваются из ставок участников.'))+
-    '<div class="pair">'+block('Последние 7 суток',bars+note('Каждая строка охватывает 24 часа до '+local(s.t).slice(-5)+' по Кипру. Прогнозов с исходом за неделю · '+b.weekCount))+
-    block('Крупнейшие чистые выигрыши',ranks||note('Здесь появятся первые победители.'))+'</div>'+
-    (localClub?block('Фонды клуба',row('Премии · пополнено '+lk(s.bonusTop||0),lk(clubBalance(s)))+row('Бюджет премий на сегодня',lk(premiumBudget(s)))+row('Компенсации · пополнено '+lk(s.protectionTop||0),lk(protectionLeft(s)))+row('Можно выплатить сегодня из фонда компенсаций',lk(rebateBudget(s)))):'')+
-    block('Коэффициенты и максимальная ставка',
-      grid(label('Лимит ставки',lk(b.limit*100)),label('Лимит риска на компанию',lk(b.cap)),label('Выплачено игрокам',lk(book.paid||0)),label('Доход владельцев',lk(book.fees||0)))+
-      note('По каждому направлению указан доступный максимум. На компанию при приёме ставки можно зарезервировать до '+(club?'1%':'5%')+' свободного банка. При балансе ниже 90 000, 80 000 и 70 000 ЛК лимит снижается до 100, 50 и 10 ЛК соответственно.')+
-      companies+note('Статистика выплат, недельный итог и таблица победителей ведутся с обновления коэффициентов.'))
-}
-
 function rules(){
   return '<h1>Как устроена биржа</h1><p><a href="'+(site?'/exchange':'')+'/balance.html" >Баланс за 180 дней · результаты симуляции ↗</a></p>'+block(site?'Игровые ЛК':'Локальный эксперимент',
     note(site?'Используется общий баланс казино. Доли меньше 1 ЛК сохраняются на бирже. Вклады могут принести убыток.':localClub?'Только тестовые ЛК. Вход по личной ссылке. Выбирайте личный кошелёк или вклады в меню «Игры». Результаты поступают из локальной базы казино.':'Здесь только тестовые ЛК. У каждого игрока 125 000 ЛК до стартовых сделок. В меню справа можно переключаться между 12 участниками. В «Сценариях» доступны тестовые раунды и ускорение времени. Данные не отправляются на Лузбет.')+
@@ -602,7 +614,7 @@ function rules(){
     block('Выкуп и доходы',note('Потолки ×10, ×15, ×25 и ×50 — пределы курса. При пересчёте цена ограничена обеспечением. Владелец получает только накопленную комиссию. В полночь по Кипру распределяем до 1% чистой прибыли владельца от игровых событий за день в пределах фонда дивидендов, по времени владения каждой акцией, включая уже проданные. Для полной выплаты нужна хотя бы одна акция-сутки.')+
     note('Если резерв падает ниже 10% капитала, покупки приостанавливаются на сутки для пополнения. При закрытии весь пакет выкупается по шкале цен без комиссии. Сумма делится пропорционально долям, затем из остатка возвращается помощь акционеров, остальное получает эмитент. Нераспределённая часть фонда дивидендов выводится из оборота.'))
 }
-const pages={...(localClub?{casino:['Игры',lobby]}:{}),market:['Рынок',market],portfolio:['Портфель',portfolio],bank:['Банк',bankPage],social:['Сообщество',social],orders:['Заявки',orders],company:['Компания',companyPage],achievements:['Награды',achievements],tv:['Лузбет ТВ',tv],rules:['Правила',rules]}
+const pages={...(localClub?{casino:['Игры',lobby]}:{}),market:['Рынок',market],portfolio:['Портфель',portfolio],feed:['Лента событий',feed],orders:['Заявки',orders],company:['Компания',companyPage],achievements:['Награды',achievements],rules:['Правила',rules]}
 const smallGoals={6:'Удержать пакет 3 дня',10:'Спустя сутки держать убыточный пакет',11:'Спустя сутки держать прибыльный пакет',14:'Удержать инвестора 5 дней',15:'Удержать инвестора 8 дней',31:'Продать в два разных дня',46:'Удержать инвестора 10 дней',54:'Подписаться и сохранить сигналы для этой компании',56:'Продать с прибылью в три разных дня',58:'Удержать пакет 5 дней'}
 function roundText(m,single){
   return (single?'':'На подбор пары до суток. Затем начинается ожидание раунда. ')+roundRule.replace('до недели',m===30240?'до 21 дня':'до недели')
@@ -617,7 +629,7 @@ function rewards(){
     note(clubBalance(s)?'Оценка меняется до 00:00 по Кипру. Лимит на все компании вместе — 10 000 ЛК за день.':'Фонд исчерпан. Обычные дивиденды и торговля продолжаются.')+
     '<details><summary>Как получить выплату</summary>'+
     note('Владелец получает 40% положительного итога личных раундов за день. Ещё 60% делятся между независимыми акционерами пропорционально акциям. Если их меньше трёх, каждая получает треть этой доли.')+
-    note('Купите акции минимум за 30 минут до первого раунда дня и держите до полуночи. Закрытые компании и компании на санации не участвуют. При нехватке средств выплаты уменьшаются пропорционально.')+
+    note('Купите акции минимум за 30 минут до первого раунда дня и держите до полуночи. Закрытые компании и компании с нехваткой резерва не участвуют. При нехватке средств выплаты уменьшаются пропорционально.')+
     note(localClub?'Бюджет премий накапливается до 15 000 ЛК. Раз в день добавляется 0,25% свободного остатка фонда. На возвраты доступно до 1% отдельного фонда в день. В полночь 20% прироста исторического максимума чистого результата казино идут на премии и 10% на возвраты. Пополнения не гарантированы.':'При +25 000 ЛК за день директор и единственный независимый инвестор с тремя акциями могут получить по 10 000 ЛК. Тестовый фонд стартует со 150 000 ЛК на весь рынок и автоматически не пополняется.')+'</details>')
 }
 function clubBar(){
@@ -651,11 +663,7 @@ function digest(){
     (u.alerts||[]).slice(0,5).map(x=>row(x.code,esc(x.message))).join(''))
 }
 function guide(c){
-  if(bridge)return modal('Как начать на бирже',
-    '<h3>1. Выберите компанию</h3>'+note('На рынке нажмите на её название. На графике видно, как менялась цена одной акции.')+
-    '<h3>2. Проверьте стоимость</h3>'+note('Начните с одной акции. Перед покупкой проверьте комиссию и итоговую сумму. Цена может снизиться.')+
-    '<h3>3. Откройте портфель</h3>'+note('Там видны ваши акции, выплаты и заявки. Чтобы продать акцию, нажмите на компанию и выберите «Продать».')+
-    note('Открывать свою компанию для покупки акций не нужно.')+'<a href="#rules">Все правила →</a>')
+  if(bridge)return modal('Как начать на бирже',introText()+note('Нажмите на компанию, чтобы открыть график. В портфеле можно проверить результат и продать акции. Открывать свою компанию для этого не нужно.')+'<a href="#rules">Все правила →</a>')
   if(localClub)return modal('Как начать',note('В разделе «Игры» доступны личный кошелёк и разрешённые игры компании. В «Рынке» выберите компанию и нажмите «Вложить ЛК» или купите акции отдельно. Укажите максимальную ставку и список игр. После каждого раунда прибыль зачисляется автоматически.')+'<a href="#casino" data-act="dismiss">Выбрать игру →</a>')
   const director=c?.owner===id
   modal('Первая сессия',!c?'<a href="#company">Откройте компанию</a>':director?
@@ -723,7 +731,7 @@ function joke(c){
 }
 const primary=['market','portfolio','company']
 function moreMenu(){
-  const links=[['orders','Заявки и сделки'],['casino','Игры на вклады'],['/profile/exchange','Достижения'],['social','Сообщество'],['bank','Банк прогнозов'],['tv','Новости биржи'],['rules','Правила']]
+  const links=[['orders','Заявки и сделки'],['casino','Игры на вклады'],['/profile/exchange','Достижения'],['feed','Лента событий'],['rules','Правила']]
   modal('Ещё на бирже','<div class="extraLinks">'+links.map(([key,title])=>'<a href="#'+key+'">'+title+' <span>›</span></a>').join('')+
     btn('digest','Сводка дня','text')+btn('records','Рекорды','text')+'</div>')
 }
@@ -739,6 +747,10 @@ function render(){
   ;(bridge?root.host:document.body).classList.toggle('paper',localStorage.paper==='1')
   $('#main').innerHTML=(bridge?(primary.includes(view)?'':'<a class="backMarket" href="'+(view==='orders'?'#portfolio">← Портфель':'#market">← Рынок')+'</a>'):toolbar())+(Object.hasOwn(pages,view)?pages[view][1]:market)()
   root.querySelectorAll('.fold').forEach((d,i)=>{d.open=!!opened[i]})
+  for(const slot of root.querySelectorAll('[data-owner]')){
+    const c=s.list.find(x=>x.code===slot.dataset.owner)
+    slot.append(avatarEl(c.ownerAvatar,s.users[c.owner].name))
+  }
   preview()
 }
 function modal(title,content){
@@ -764,6 +776,14 @@ function lab(){
 $('#lab').onclick=lab
 $('#person').onchange=e=>{id=Number(e.target.value);sessionStorage.setItem(role,id);side='buy';n=1;render()}
 root.addEventListener('input',e=>{if(['qty','kind','limit'].includes(e.target.id))preview()})
+function updateExposure(e){
+  if(!['capitalIn','protect'].includes(e.target.id))return
+  const input=$('#capitalIn'),value=Number(input.value),protect=Number($('#protect').value)
+  input.setCustomValidity('')
+  $('#exposure').textContent=!Number.isSafeInteger(value)||value<1?'Введите целую сумму в ЛК.':value>100000||value*100>who().cash?'Доступно до '+lk(Math.min(10000000,Math.floor(who().cash/100)*100))+'.':'Можно потерять до '+lk(value*(100-protect))+'. Защищено '+lk(value*protect)+'.'
+}
+root.addEventListener('input',updateExposure)
+root.addEventListener('change',updateExposure)
 root.addEventListener('submit',e=>{
   e.preventDefault()
   const a=Object.fromEntries(new FormData(e.target));a.level=Number(a.level);a.type='open';a.confirmedLK=tiers[a.level].capital
@@ -778,12 +798,35 @@ root.addEventListener('click',e=>{
   if(!button||busy)return
   const {act:type,key}=button.dataset,c=company(),mine=owned(s,id)
   switch(type){
+    case 'gotIntro':localStorage.setItem('marketIntro13/'+id,'done');render();break
+    case 'openTrade':case 'openFunds':case 'openForecast':{
+      navigate('market/'+key)
+      if(type==='openTrade'){
+        $('.ticket')?.scrollIntoView({block:'center'})
+        break
+      }
+      const target=type==='openFunds'?$('.poolControls'):$('.prediction')
+      if(!target)break
+      target.closest('details').open=true
+      target.scrollIntoView({block:'center'})
+      if(type==='openFunds'&&!company().pool?.[id]?.balance)target.querySelector('[data-act=invest]')?.click()
+      break
+    }
+    case 'quickAmount':
+      $('#capitalIn').value=key
+      $('#capitalIn').dispatchEvent(new Event('input',{bubbles:true}))
+      break
     case 'logout':if(site){location.hash='/lobby';break}sessionStorage.removeItem('clubToken');location.replace('/');break
     case 'policy':modal('Условия · '+c.code,terms(c.pool[id])+btn('savePolicy','Применить','primary'));break
     case 'savePolicy':send({type:'policy',code:c.code,...readTerms()},'Лимиты обновлены');break
     case 'invest':
-      modal('Вклад · '+c.code,note('Владелец сможет поставить всю незащищённую часть вклада в любой игре. На время раунда (около 15 минут) вывод заблокирован. Возврат 25% потерь в пределах фонда, сегодня доступно до '+lk(Math.min(dailyLeft(s,who()),rebateBudget(s)))+'.  Вы можете забрать остаток между раундами. Пока деньги вложены, прогнозы по этой компании недоступны.')+
-        '<label>Сумма в ЛК<input type="number" min="1" step="1" id="capitalIn" placeholder="Например, 2 000"></label><label>Защитить часть нового вклада<select id="protect"><option value="50">50%</option><option value="25">25%</option><option value="75">75%</option><option value="0">Без защиты</option></select></label><p>Защищённая часть не участвует в ставках и прибыли. Когда рисковая часть исчерпана, остаток автоматически вернётся в кошелёк.</p>'+terms(c.pool?.[id])+btn('reviewPool','Проверить вклад','primary'))
+      modal('Вклад · '+c.code,note(esc(s.users[c.owner].name)+' играет на ваш вклад. Вы получаете 90% новой прибыли своей доли после покрытия прошлых потерь.')+
+        '<label>Сумма в ЛК<input type="number" min="1" step="1" id="capitalIn" inputmode="numeric" placeholder="Например, 500"></label>'+
+        '<div class="quickAmounts">'+[100,500,1000,5000].map(x=>'<button type="button" data-act="quickAmount" data-key="'+x+'" '+(x*100>who().cash?'disabled':'')+'>'+x.toLocaleString('ru')+'</button>').join('')+'</div>'+
+        '<label>Защитить от ставок<select id="protect"><option value="50">Половину · 50%</option><option value="25">25%</option><option value="75">75%</option><option value="0">Без защиты</option></select></label>'+
+        '<p id="exposure" aria-live="polite">Введите сумму, чтобы увидеть возможную потерю.</p>'+
+        note('Защищённые ЛК не приносят прибыль. Остаток можно забрать между раундами. До возврата вклада прогнозы по этой компании недоступны.')+
+        terms(c.pool?.[id])+btn('reviewPool','Проверить вклад','primary'))
       break
     case 'reviewPool':{
       const value=Number($('#capitalIn').value)
@@ -863,11 +906,17 @@ root.addEventListener('click',e=>{
     case 'minus':case 'plus':$('#qty').value=Math.max(1,n+(type==='plus'?1:-1));preview();break
     case 'trade':{
       const a={type,code:c.code,side,n,total:Number(key)}
-      if(side==='buy'&&n>=tier(c).float*.3)confirmAction('Крупная покупка',n+' шт. за '+lk(a.total)+'. При выходе итог зависит от размера пакета и резерва.',a,()=>{n=1})
-      else send(a,'Сделка исполнена',()=>{n=1})
+      if(side==='buy'&&n>=tier(c).float*.3)confirmAction('Крупная покупка',n+' шт. за '+lk(a.total)+'. Сумма включает комиссию. Можно потерять всю стоимость покупки.',a,()=>{n=1})
+      else confirmAction(side==='buy'?'Купить акции '+c.code+'?':'Продать акции '+c.code+'?',n+' шт. · '+(side==='buy'?'спишется ':'вы получите ')+lk(a.total)+'. Комиссия учтена.'+(side==='buy'?' Цена может упасть. Вы рискуете суммой покупки.':''),a,()=>{n=1})
       break
     }
-    case 'place':send({type:'order',code:c.code,side:$('#kind').value==='stop'?'stop':side,n,price:Math.round(Number($('#limit').value)*100)},'Заявка принята',()=>navigate('orders'));break
+    case 'place':{
+      const price=Math.round(Number($('#limit').value)*100),stop=$('#kind').value==='stop'
+      if(!Number.isSafeInteger(price)||price<1){notice('Укажите цену за акцию');break}
+      const terms=stop?'Продажа при падении до '+lk(price)+'. Фактическая цена может быть ниже.':(side==='buy'?'Купить не дороже ':'Продать не дешевле ')+lk(price)+' за акцию до комиссии.'
+      confirmAction('Оставить заявку на '+n+' шт.?',terms+' Срок 7 дней. Заявка может исполниться без вас.',{type:'order',code:c.code,side:stop?'stop':side,n,price},()=>navigate('orders'))
+      break
+    }
     case 'cancel':send({type,key:Number(key)},'Заявка отменена');break
     case 'confirm':send(pending.a,'Готово',pending.after);break
     case 'claim':case 'reinvest':send({type,code:mine.code},'Комиссия распределена');break
@@ -878,7 +927,7 @@ root.addEventListener('click',e=>{
       break
     }
     case 'fund':confirmAction('Подтвердите взнос',button.textContent+(type==='fund'?' · '+esc($('#deposit').value)+' ЛК':''),{type,code:mine.code,value:Number($('#deposit').value)});break
-    case 'close':modal('Закрыть '+mine.code+'?',note('Пакеты инвесторов будут выкуплены, заявки отменены. Вернуть компанию нельзя. Введите тикер для подтверждения.')+'<input id="confirmCode" aria-label="Тикер">'+btn('terminate','Закрыть компанию','danger'));break
+    case 'close':modal('Закрыть '+mine.code+'?',note('Пакеты инвесторов будут выкуплены, заявки отменены. Вернуть компанию нельзя. Введите код компании для подтверждения.')+'<input id="confirmCode" aria-label="Тикер">'+btn('terminate','Закрыть компанию','danger'));break
     case 'terminate':send({type:'close',code:mine.code,confirm:$('#confirmCode').value},'Компания закрыта');break
     case 'event':send({type,code:$('#target').value,kind:key,roundId:$('#roundId').value.trim()||undefined,value:Number($('#profit').value)},'Событие учтено · курс пересчитан');break
     case 'advance':send({type,steps:Number(key)},'Новое время на бирже');break
@@ -922,7 +971,7 @@ try{
   route()
   timer=setInterval(async()=>{
     if(busy||document.hidden||$('#message')?.value||$('details[open]:not(.fold)')||pinch||$('#dialog').open||$('#ipo')||$('#kind')?.value==='limit'||$('#kind')?.value==='stop'||['INPUT','SELECT'].includes(root.activeElement?.tagName))return
-    try{if(await request()||tab()==='tv')render()}catch{notice('Нет связи с биржей')}
+    try{if(await request()||tab()==='feed')render()}catch{notice('Нет связи с биржей')}
   },5000)
 }catch(e){if(localClub&&!s)$('#main').textContent=e.message;notice(e.message)}
 
