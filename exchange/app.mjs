@@ -268,21 +268,18 @@ function riskText(c,m){
 }
 function companyCard(c){
   const m=metrics(c,s.t),owner=s.users[c.owner],mine=c.owner===id
-  const first=c.points.findLast(x=>x.t<=s.t-7*day)||c.points[0]
-  const weekly=unit(c)/first.price-1
-  const since=first.t>s.t-7*day?'С открытия':'За 7 дней'
-  const investors=c.investors??m.holders
-  const week=reputation(c,s.t).week
+  const free=Math.max(0,tier(c).float-sold(c))
+  const status=c.launch?'Заявки до '+date(c.launch):c.rescue?'Покупки на паузе':free?'В продаже · '+free+' шт.':'Раскуплено'
   const p=c.pool?.[id],waiting=(s.forecasts||[]).some(d=>d.code===c.code&&member(d))
   const blocked=linked(s,c,id),canInvest=!c.launch&&!c.rescue&&!c.native&&!c.table&&!blocked&&!waiting
   const canPredict=!c.launch&&!c.rescue&&!blocked&&!p?.balance&&!c.native&&!c.table
   const tradeLabel=c.launch?'Оставить заявку':qty(c,id)?'Мои акции':c.rescue||sold(c)>=tier(c).float?'Подробнее':'Купить акции'
   return '<section class="listingCard"><a class="coTitle" href="#market/'+c.code+'"><span data-owner="'+c.code+'"></span>'+
     '<span><b>'+esc(c.name)+'</b><small>'+c.code+' · '+esc(owner.name)+(mine?' · Вы':'')+'</small></span>'+live(c)+'<span aria-hidden="true">›</span></a>'+
-    '<a class="coChart" href="#market/'+c.code+'"><span><strong>'+lk(unit(c))+'</strong><small>'+(c.launch?'Торги с '+date(c.launch):delta(m.move)+(s.t-c.opened<day?' с открытия':' за 24 ч'))+'</small></span>'+spark(c)+'</a>'+
-    '<div class="coMeta"><span>'+(s.t-c.opened<day?'Свободно акций · '+(tier(c).float-sold(c)):since+' '+delta(weekly))+'</span><span>Инвесторов · '+investors+'</span></div>'+
-    (week.days?'<small>Игры владельца за '+week.days+' дн. · '+delta(week.net,sign(week.net*100)+' ЛК')+'</small>':'')+
-    riskText(c,m)+'<div class="lastMove">'+changeNote(c)+'</div>'+holdings(c)+
+    '<a class="stockLine" href="#market/'+c.code+'"><strong>'+lk(unit(c))+' за шт.</strong><span>'+status+'</span></a>'+
+    '<div class="stockCount">У вас · '+qty(c,id)+' шт.</div>'+
+    holdings(c)+
+    '<details class="stockMore"><summary>Риски и динамика</summary>'+riskText(c,m)+'<div class="lastMove">'+changeNote(c)+'</div></details>'+
     '<div class="cardActions">'+(mine?'<a class="primary" href="#company">Управлять</a><a href="#market/'+c.code+'">График</a>':
     btn('openTrade',tradeLabel,'primary',c.code)+
     (p?.balance?btn('openFunds','Мой вклад','outline',c.code):canInvest?btn('openFunds','Вложить ЛК','outline',c.code):'')+
@@ -298,9 +295,9 @@ function overview(all){
   const empty='<div class="emptyMarket"><h2>Пока нет компаний</h2>'+note('Можно открыть свою компанию или дождаться первого выпуска акций.')+
     '<a href="#company" class="primary">Открыть компанию от '+capitalPrice(tiers[0].capital)+'</a></div>'
   return '<div class="bar"><h1>Рынок акций</h1>'+btn('guide','Как начать','text')+'</div>'+
-    (intro?'<section class="welcome"><div class="bar"><h2>Три способа участвовать</h2>'+btn('gotIntro','Понятно','text')+'</div>'+introText()+'</section>':'')+
     (mine?.native?'<a class="launch" href="#casino">Продолжить игру на вклады →</a>':'')+
     (all.length?'<div class="companyCards">'+all.map(companyCard).join('')+'</div>':empty)+
+    (intro?'<details class="welcome"><summary>Как устроена биржа</summary>'+introText()+btn('gotIntro','Понятно','text')+'</details>':'')+
     '<a class="backMarket" href="#feed">Лента событий →</a>'
 }
 function market(){

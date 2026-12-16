@@ -6,7 +6,7 @@ export async function mount(main,{app}) {
   const host=h('div',{class:'market-panel'});
   main.append(host);
   const root=host.attachShadow({mode:'open'});
-  root.innerHTML=`<link rel="stylesheet" href="/exchange/panel.css?v=2.9.13">
+  root.innerHTML=`<link rel="stylesheet" href="/exchange/panel.css?v=2.9.14">
     <div class="market-body"><header><div class="wrap head">
     <strong>Биржа</strong><div class="spacer"></div><strong id="balance"></strong>
     <select hidden id="person"></select><button hidden id="lab"></button></div>
@@ -14,15 +14,24 @@ export async function mount(main,{app}) {
     <main class="wrap" id="main">Загружаем котировки…</main>
     <dialog id="dialog"></dialog><div role="status" id="notice"></div></div>`;
   const controller=new AbortController();
-  const marketModule='/exchange/app.mjs?v=2.9.13';
-  const {mountMarket}=await import(marketModule);
-  if(!host.isConnected)return;
-  const stop=await mountMarket(root,{
-    async request(path,options={}){
+  async function fetchMarket(path,options={}){
       const {data:{session}}=await sb.auth.getSession();
       if(!session)throw Error('Войдите на сайт заново');
       return fetch(SUPABASE_URL+'/functions/v1/exchange'+path,{...options,signal:controller.signal,
         headers:{...options.headers,apikey:SUPABASE_KEY,authorization:'Bearer '+session.access_token}});
+    }
+  let initial=fetchMarket('/state').then(response=>({response}),error=>({error}));
+  const marketModule='/exchange/app.mjs?v=2.9.14';
+  const {mountMarket}=await import(marketModule);
+  if(!host.isConnected){controller.abort();return;}
+  const stop=await mountMarket(root,{
+    request(path,options){
+      if(initial && path==='/state'){
+        const result=initial;
+        initial=null;
+        return result.then(r=>{if(r.error)throw r.error;return r.response;});
+      }
+      return fetchMarket(path,options);
     },
     balance(n){if(host.isConnected&&Number.isSafeInteger(n))app.setBalance(n);},
     table(url){
