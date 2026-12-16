@@ -6,7 +6,7 @@ export async function mount(main,{app}) {
   const host=h('div',{class:'market-panel'});
   main.append(host);
   const root=host.attachShadow({mode:'open'});
-  root.innerHTML=`<link rel="stylesheet" href="/exchange/panel.css">
+  root.innerHTML=`<link rel="stylesheet" href="/exchange/panel.css?v=2.9.12">
     <div class="market-body"><header><div class="wrap head">
     <strong>Биржа</strong><div class="spacer"></div><strong id="balance"></strong>
     <select hidden id="person"></select><button hidden id="lab"></button></div>
@@ -14,7 +14,7 @@ export async function mount(main,{app}) {
     <main class="wrap" id="main">Загружаем котировки…</main>
     <dialog id="dialog"></dialog><div role="status" id="notice"></div></div>`;
   const controller=new AbortController();
-  const marketModule='/exchange/app.mjs?v=2.9.11';
+  const marketModule='/exchange/app.mjs?v=2.9.12';
   const {mountMarket}=await import(marketModule);
   if(!host.isConnected)return;
   const stop=await mountMarket(root,{
