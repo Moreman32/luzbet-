@@ -40,6 +40,13 @@ export function supply(c) {
 export function unit(c,k=sold(c)) {
   return Math.min(c.limit,Math.max(1,Math.round(c.base*(c.ladder?.[k]??(c.curve?curve(k):1+.2*k/tier(c).float)))))
 }
+// Distribute 80% of trading fees remaining after the owner's share;
+// preserve the other 20% for the company's collateral reserve.
+export const dividendContribution=(fee,ownerCut)=>Math.max(0,Math.floor(Math.max(0,fee-ownerCut)*.8))
+// Profit is recorded in whole LK; account balances and dividends are cents.
+// A positive game day unlocks at most 15% of its net profits from the
+// already-funded dividend reserve. No profits or no reserve => no payout.
+export const dividendPayoutCap=(reserve,profitLK)=>Math.min(reserve,Math.max(0,Math.floor(profitLK*15)))
 export const profitRate=10
 export function quote(c,side,n,id) {
   check(['buy','sell'].includes(side),'Неизвестная операция')
