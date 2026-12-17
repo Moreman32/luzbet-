@@ -1,6 +1,6 @@
 import {titles,policy} from './release/policy.mjs'
 import {casinoRound,games,hiCounts} from './casino.mjs'
-import {lots,matured,reputation,tiers,step,day,logos,check,tier,owned,qty,sold,unit,quote,signals,aggregate,supply,metrics,local,date,amount,funds,positionValue} from './model.mjs'
+import {lots,matured,reputation,tiers,step,day,logos,check,tier,owned,qty,sold,unit,quote,dividendContribution,dividendPayoutCap,signals,aggregate,supply,metrics,local,date,amount,funds,positionValue} from './model.mjs'
 
 const names=['Вы','Мира','Тимур','Ника','Лев','Вера','Олег','Анна','Марк','Даша','Павел','Ира']
 const eventNames={game:'Игра',achievement:'Достижение',secret:'Секретное достижение',egg:'Пасхалка',quiz:'Победа в викторине',challenge:'Челлендж',leader:'Первое место',broke:'Банкротство',recovery:'Восстановление',returned:'Возвращение',absent:'Два дня без активности'}
@@ -169,7 +169,7 @@ export function trade(s,id,c,side,n,expected,orderId=null){
   c.cash+=buy?q.gross:-q.gross
   // Commission never comes out of existing collateral. Fractional kopecks round down.
   const ownerCut=Math.floor(q.gross*tier(c).owner/10000)
-  const pool=Math.floor(q.gross/200)
+  const pool=dividendContribution(q.fee,ownerCut)
   if(buy)pos.lots.at(-1).pending=ownerCut
   else{
     const earned=Math.floor(ownerCut*eligible/n)
@@ -292,7 +292,7 @@ function payClub(s,period){
 function dividends(s,c){
   c.days=[...(c.days||[]),{t:s.t,net:c.daily}].slice(-30)
   c.stable=c.daily>0?c.stable+1:0
-  const pool=Math.min(c.div,Math.max(0,Math.floor(c.daily))) // 1% of daily profit in LK, converted to cents
+  const pool=dividendPayoutCap(c.div,c.daily) // Up to 15% of positive daily game profits, in cents
   c.daily=0
   const weights=c.weights||{}
   c.weights={}
