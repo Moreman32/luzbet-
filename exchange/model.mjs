@@ -94,7 +94,9 @@ export function signals(c,b,t) {
     (b.quiz||0)*.32+(b.challenge||0)*.36+(b.leader||0)*.4)
   const strength=(b.broke?-1:0)+(b.recovery ? .25 : 0)+(net ? .35*Math.tanh(net/tier(c).capital):0)
   const attendance=(b.returned ? .4 : 0)-(b.absent ? .5 : 0)
-  const raw=.4*financial+.15*achievementScore+.15*strength+.05*attendance
+  // Game results should be visible in the next 5-minute clearing period.
+  // Amplify financial outcomes, but leave achievements and attendance unchanged.
+  const raw=.65*financial+.15*achievementScore+.15*strength+.05*attendance
   const trend=raw&&Math.sign(raw)===Math.sign(c.momentum)?1.15:1
   // Net flow from independent holders influences the next matching signal only.
   const flow=Object.values(c.flow||{}).map(x=>(x.rows||[x]).reduce((a,r)=>a+(r.t>t-day?r.n:0),0))
@@ -104,8 +106,10 @@ export function signals(c,b,t) {
   const trust=(reputation(c,t).score-50)/100
   const concentration=Math.max(0,...Object.values(c.book||{}).map(p=>p.n))/tier(c).float
   const impact=1+pressure+heat+trust*.12*Math.sign(raw)
-  const inertia=c.score>1.25&&streak<5 ? .50 : 1
-  const impulse=inertia*clamp(1.33*raw*trend*impact*(raw>0&&concentration>.5 ? .94 : 1),-.75,.65)
+  // A long upward trend still dampens spikes, but no longer halves every reaction.
+  const inertia=c.score>1.25&&streak<5 ? .70 : 1
+  // Bound the log-price impulse to avoid outsized single-interval shocks.
+  const impulse=inertia*clamp(1.45*raw*trend*impact*(raw>0&&concentration>.5 ? .94 : 1),-.60,.48)
   const momentum=clamp(.65*c.momentum+impulse,-1,1)
   const score=clamp((1-.07*inertia)*c.score+impulse,Math.log(.05),Math.log(tier(c).ceiling/10))
   return {score,pressure,heat,base:Math.round(1000*Math.exp(score)),streak,momentum,
