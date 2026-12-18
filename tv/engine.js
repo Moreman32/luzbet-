@@ -106,7 +106,7 @@ function ticker(message) {
 
 // Обе копии текста лежат в одной дорожке и едут вместе — разъехаться и наложиться не могут.
 let exchangeLine = "";
-{
+if (!preview) {
   const refreshQuotes=async()=>{
     if (broadcastController?.diagnostics?.()?.failures > 0) { exchangeLine = ''; return; }
     try{
