@@ -2,7 +2,7 @@ import { showInventory } from './inventory.js?v=1';
 import { loadShopAvatars, paintPortrait } from "./shop.js?v=3";
 import { nextReplay, showReplay, clearReplay, officeEnabled, replayAccess } from "./replay.js?v=4";
 import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen, setEggBoard } from "./dashboard.js?v=12";
-import { startBroadcast } from "./broadcast-client.js?v=7";
+import { startBroadcast } from "./broadcast-client.js?v=8";
 import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive, reactToChallenge, syncShopGag } from "./show.js?v=23";
 import { configureEggs, feedEggs } from "./eggs-banner.js?v=8";
 import { paintAiJoke } from "./ai-joke.js?v=3";
@@ -108,6 +108,7 @@ function ticker(message) {
 let exchangeLine = "";
 {
   const refreshQuotes=async()=>{
+    if (broadcastController?.diagnostics?.()?.failures > 0) { exchangeLine = ''; return; }
     try{
       const response=await fetch("https://kdsowktuirtkxnmtyoaz.supabase.co/functions/v1/exchange/quotes",{headers:{Authorization:"Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtkc293a3R1aXJ0a3hubXR5b2F6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEwNzIyODcsImV4cCI6MjA5NjY0ODI4N30.iabbLp2sGXmMdE6SvlsoDCqukRy92jrj9x2gpHGxoZY"},signal:AbortSignal.timeout(4000)});
       const {quotes}=await response.json();
