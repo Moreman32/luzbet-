@@ -183,7 +183,7 @@ export function startBroadcast({ render, dashboard, unavailable, diagnostic, val
         state.current.page_seconds || state.settings.page_seconds,
       );
     // Кадр закончился — сразу спрашиваем сервер о следующем, без заглушек на экране.
-    if (now() > Date.parse(state.current?.ends_at) + 800 && !busy && Date.now() - lastPollAt > 3000) {
+    if (!failures && now() > Date.parse(state.current?.ends_at) + 800 && !busy && Date.now() - lastPollAt > 3000) {
       lastPollAt = Date.now();
       clearTimeout(timer);
       void poll();
@@ -245,7 +245,7 @@ export function startBroadcast({ render, dashboard, unavailable, diagnostic, val
         speed = value === 60 ? 60 : 1;
       }
     },
-    diagnostics: () => ({ version: CLIENT_VERSION, connected: !!lastSuccess, failures, uptime: Math.floor((Date.now() - boot) / 1000) }),
+    diagnostics: () => ({ version: CLIENT_VERSION, connected: !!lastSuccess && failures === 0, failures, uptime: Math.floor((Date.now() - boot) / 1000) }),
     stop() {
       stopped = true;
       clearTimeout(timer);
