@@ -41,7 +41,7 @@ let marketPreloaded = false;
 if(exchange) VIEWS.exchange = () => {
   if (!marketPreloaded) {
     marketPreloaded = true;
-    for (const file of ["app.mjs?v=2.9.15","model.mjs","engine.mjs","casino.mjs","release/policy.mjs","panel.css?v=2.9.15"]) {
+    for (const file of ["app.mjs?v=2.9.16","model.mjs","engine.mjs?v=2.9.16","casino.mjs","release/policy.mjs","panel.css?v=2.9.16"]) {
       const link = document.createElement("link");
       link.href = "/exchange/" + file;
       if (file.includes(".css")) { link.rel = "preload"; link.as = "style"; }
@@ -49,7 +49,7 @@ if(exchange) VIEWS.exchange = () => {
       document.head.append(link);
     }
   }
-  return import("./views/exchange.js?v=2.9.15");
+  return import("./views/exchange.js?v=2.9.16");
 };
 if (!document.hidden && location.hash === "#/exchange") void VIEWS.exchange().catch(() => {});
 const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", slots: "lobby", businka: "lobby", businka_slots: "lobby" };

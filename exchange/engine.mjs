@@ -341,6 +341,13 @@ export function obligations(c){
 export function tenderPrice(c){
   return c.tender?Math.min(c.tender.max,unit(c)):0
 }
+export function expansions(c){
+  const base=tiers[c.level].float,extra=c.extra||0,remaining=9*base-extra
+  const options=[...new Set([base/5,base,base*5,remaining])]
+  return options.filter(n=>n>0&&n<=remaining).map(n=>({
+    n,cost:Math.ceil(c.capital*n*(base+extra)/(2*base*base))
+  }))
+}
 function management(s,id,c,a){
   check(c.owner===id,'Требуются права владельца')
   if(a.type==='close'){
@@ -363,33 +370,47 @@ function management(s,id,c,a){
   }
   if(['expand','bonus','tender'].includes(a.type))check(!c.rescue&&!c.launch,'Дождитесь открытия торгов')
   if(a.type==='expand'){
-    check(!c.extra&&sold(c)>=tier(c).float*.6,'Нужен спрос от 60%, расширить выпуск можно один раз')
-    const cost=Math.ceil(c.capital*.1)
+    const size=tier(c).float
+    const option=expansions(c).find(x=>x.n===(a.shares??tiers[c.level].float/5))
+    check(option,'Объём выпуска недоступен')
+    const {n,cost}=option
+    check(a.cost===cost||(!c.extra&&sold(c)>=size*.6&&a.shares===undefined&&a.cost===undefined),'Проверьте стоимость выпуска')
     move(s,id,-cost,'Дополнительный выпуск',c.code)
-    c.added+=cost;c.cash+=cost;c.extra=Math.floor(tier(c).float*.2)
+    c.added+=cost;c.cash+=cost;c.extra=(c.extra||0)+n
     if(!c.curve){
-      const size=tier(c).float-c.extra
       c.ladder??=Array.from({length:size+1},(_,k)=>1+.2*k/size)
-      for(let k=1;k<=c.extra;k++)c.ladder.push(c.ladder[size]+.0008*k)
+      for(let k=1;k<=n;k++)c.ladder.push(c.ladder[size]+.0008*k)
     }
-    news(s,c,'На рынок поступило ещё '+c.extra+' акций.','Допэмиссия')
+    news(s,c,'На рынок поступило ещё '+n+' акций.','Допэмиссия')
     return
   }
   if(a.type==='bonus'){
-    const sum=amount(a.value)*100
-    check(sum<=c.fees,'Не хватает накопленной комиссии')
-    const weights=s.users.map(u=>linked(s,c,u.id)?0:matured(s,c.book[u.id]))
+    check(typeof a.value==='number','Проверьте сумму')
+    const sum=Math.round(a.value*100)
+    check(sum>0&&sum<=1e11&&sum/100===a.value,'Введите сумму от 0,01 ЛК с точностью до сотых')
+    const personal=a.source==='wallet'
+    check(personal||a.source===undefined||a.source==='fees','Неизвестный источник выплаты')
+    if(!personal)check(sum<=c.fees,'Не хватает накопленной комиссии')
+    const weights=s.users.map(u=>personal?qty(c,u.id):linked(s,c,u.id)?0:matured(s,c.book[u.id]))
     let left=sum,n=weights.reduce((a,b)=>a+b,0)
-    check(n,'Нет независимых акционеров со стажем от 30 минут')
+    check(n,personal?'Пока нет акционеров':'Нет независимых акционеров со стажем от 30 минут')
+    let recipients=weights.filter(Boolean).length
+    if(personal)check(sum>=recipients,'Для выплаты всем нужно минимум '+funds(recipients)+' ЛК')
+    if(personal)move(s,id,-sum,'Выплата спецдивидендов',c.code)
+    else c.fees-=sum
     weights.forEach((v,i)=>{
       if(!v)return
-      const pay=Math.floor(left*v/n)
+      recipients--
+      const proportional=Math.floor(left*v/n)
+      const pay=personal?Math.max(1,Math.min(left-recipients,proportional)):proportional
+      if(!pay){n-=v;return}
       move(s,i,pay,'Спецдивиденды',c.code)
       s.users[i].div+=pay;left-=pay;n-=v
       alertUser(s,i,c,'Спецдивиденды · '+funds(pay)+' ЛК')
+      s.users[i].alerts[0].dividend={pay,shares:v,personal,number:s.ledger.length}
     })
-    c.fees-=sum;c.paid+=sum;c.bonus=(c.bonus||0)+sum
-    news(s,c,'Директор распределил '+funds(sum)+' ЛК из комиссии.','Дивиденды')
+    c.paid+=sum;c.bonus=(c.bonus||0)+sum
+    news(s,c,'Директор распределил '+funds(sum)+(personal?' ЛК из личного кошелька.':' ЛК из комиссии.'),'Дивиденды')
     return
   }
   if(a.type==='tender'){

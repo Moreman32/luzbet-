@@ -10,7 +10,7 @@ export async function mount(main,{app}) {
   const host=h('div',{class:'market-panel'});
   main.append(host);
   const root=host.attachShadow({mode:'open'});
-  root.innerHTML=`<link rel="stylesheet" href="/exchange/panel.css?v=2.9.15">
+  root.innerHTML=`<link rel="stylesheet" href="/exchange/panel.css?v=2.9.16">
     <div class="market-body"><header><div class="wrap head">
     <strong>Биржа</strong><div class="spacer"></div><strong id="balance"></strong>
     <select hidden id="person"></select><button hidden id="lab"></button></div>
@@ -25,7 +25,7 @@ export async function mount(main,{app}) {
         headers:{...options.headers,apikey:SUPABASE_KEY,authorization:'Bearer '+session.access_token}});
     }
   let initial=fetchMarket('/state').then(response=>({response}),error=>({error}));
-  const marketModule='/exchange/app.mjs?v=2.9.15';
+  const marketModule='/exchange/app.mjs?v=2.9.16';
   const {mountMarket}=await import(marketModule);
   if(!host.isConnected){controller.abort();return;}
   const stop=await mountMarket(root,{

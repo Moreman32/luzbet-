@@ -1,9 +1,9 @@
 import {avatarEl} from '/assets/js/avatars.js?v=2.9.1'
 import {titles} from './release/policy.mjs'
 import {games,odds,points,rank,hiCounts} from './casino.mjs'
-import {protectionLeft,dailyLeft,rebateBudget,premiumBudget} from './engine.mjs'
+import {expansions,protectionLeft,dailyLeft,rebateBudget,premiumBudget} from './engine.mjs?v=2.9.16'
 import {profitRate,day,reputation,matured,tiers,logos,modes,step,tier,sold,qty,unit,metrics,positionValue,quote,candles,funds,owned,local} from './model.mjs'
-import {playCapital,clubPreview,clubBalance,playing,available,soloQuote,bankStatus,soloCapital,atBound,linked,horizons,stakes,prize,portfolioStats,tenderPrice,progress,badges,badgeFor,weekly} from './engine.mjs'
+import {playCapital,clubPreview,clubBalance,playing,available,soloQuote,bankStatus,soloCapital,atBound,linked,horizons,stakes,prize,portfolioStats,tenderPrice,progress,badges,badgeFor,weekly} from './engine.mjs?v=2.9.16'
 
 export async function mountMarket(root,bridge){
 const $=q=>root.querySelector(q)
@@ -89,12 +89,44 @@ const who=()=>s.users[id]
 function notice(t){
   $('#notice').textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#notice').textContent='',4700)
 }
-async function request(a=null){
+const payoutQueue=[]
+let showingPayout=false
+function showPayout(){
+  if((bridge&&!root.host.isConnected)||showingPayout||!payoutQueue.length||document.hidden||$('#dialog').open)return
+  const {code,dividend:{pay,shares,personal}}=payoutQueue.shift()
+  showingPayout=true
+  const card=document.createElement('aside')
+  card.className='payout-card'
+  card.setAttribute('role','status')
+  card.innerHTML='<button aria-label="Закрыть уведомление">×</button><small>✦ '+esc(code)+' · Спецдивиденды</small><strong>+'+lk(pay)+'</strong><span>Акций у вас — '+shares+' · '+(personal?'От директора':'Из комиссии')+'</span><a href="#portfolio">В портфель →</a>'
+  $('#main').parentElement.append(card)
+  const timer=setTimeout(close,8500)
+  function close(){clearTimeout(timer);card.remove();showingPayout=false;showPayout()}
+  card.querySelector('button').onclick=card.querySelector('a').onclick=close
+}
+function receivePayouts(state){
+  const key='exchange-payout:'+prefix+':'+id
+  const rows=(state.users[id]?.alerts||[]).filter(x=>x.dividend)
+  if(rows.length){
+    const stamp=x=>[x.t,x.code,x.dividend.number].join('/')
+    const seen=localStorage.getItem(key)
+    const end=rows.findIndex(x=>stamp(x)===seen)
+    if(end!==0){
+      payoutQueue.push(...rows.slice(0,end<0?rows.length:end).reverse())
+      localStorage.setItem(key,stamp(rows[0]))
+    }
+  }
+  showPayout()
+}
+
+$('#dialog').addEventListener('close',showPayout)
+async function request(a=null,alertsOnly=false){
   const res=await exchangeFetch(prefix+(a?'/act':'/state'),a?{method:'POST',headers:{...sessionHeaders(),'Content-Type':'application/json'},body:JSON.stringify({id,a,key:crypto.randomUUID(),version})}:{headers:sessionHeaders()})
   const d=await res.json()
   if(!res.ok)throw Error(d.error||(res.status===403?'Вход на биржу недоступен. Проверьте статус аккаунта.':'Ошибка сервера'))
   if(localClub)id=d.s.viewer
   if(d.version<version)return false
+  if(alertsOnly){receivePayouts(d.s);return false}
   const changed=version!==d.version
   if(changed&&s){
     flash={}
@@ -103,9 +135,10 @@ async function request(a=null){
       if(old&&unit(old)!==unit(c))flash[c.code]=unit(old)<unit(c)?'rise':'fall'
     }
     const last=d.s.users[id]?.alerts?.[0]
-    if(!a&&last&&JSON.stringify(last)!==JSON.stringify(who()?.alerts?.[0]))notice(last.code+' · '+last.message)
+    if(!a&&last&&!last.dividend&&JSON.stringify(last)!==JSON.stringify(who()?.alerts?.[0]))notice(last.code+' · '+last.message)
   }
   s=d.s;version=d.version
+  receivePayouts(s)
   bridge?.balance(Math.floor(who().cash/100))
   return changed
 }
@@ -546,10 +579,9 @@ function board(c){
     '<label>Обращение к акционерам<input id="message" maxlength="200" placeholder="Новости компании"></label>'+btn('post','Опубликовать на бирже','primary')+
     '<details><summary>Изменить оформление</summary><label>Девиз<input id="slogan" maxlength="70" value="'+esc(c.motto)+'"></label><label>Символ<select id="emblem">'+logos.map(x=>'<option '+(x===c.logo?'selected':'')+'>'+x+'</option>').join('')+'</select></label><input id="tint" aria-label="Цвет" type="color" value="'+c.color+'">'+btn('brand','Обновить','outline')+'</details>')+
     block('Программы для акционеров',
-    '<label>Спецдивиденды из комиссии, ЛК<input id="special" type="number" min="1" value="1"></label>'+btn('bonus','Распределить','outline')+
-    note('Между независимыми держателями по числу акций старше 30 минут.')+
+    specialControls(c)+
     (c.tender?note('Выкуп открыт до '+date(c.tender.until)):'<label>Добровольный выкуп до 10% выпуска, шт.<input id="take" type="number" min="1" value="1"></label>'+btn('tender','Открыть на час','outline')+note('Без комиссии по текущей цене в пределах курса объявления. Из свободного резерва.'))+
-    (c.extra?note('Выпущено дополнительно '+c.extra+' шт.'):btn('expand','Выпустить ещё 20% акций','outline')+note('Один раз при спросе от 60%. Взнос в резерв '+lk(Math.ceil(c.capital*.1))+'.')) )+'</div>'
+    expansionControls(c) )+'</div>'
 }
 function companyPage(){
   const c=owned(s,id)
@@ -756,6 +788,21 @@ function modal(title,content){
   if(!d.open)d.showModal()
 }
 let pending
+function expansionControls(c){
+  const options=expansions(c)
+  return '<h3>Допэмиссия</h3>'+note('Выпущено '+tier(c).float+' из '+10*tiers[c.level].float+'. Взнос из кошелька поступит в резерв компании.')+
+    (options.length?options.map(({n,cost})=>btn('expand','+'+n+' шт. · '+lk(cost),'outline',n)).join(' '):note('Достигнут предел этого уровня.'))
+}
+function specialControls(c){
+  const eligible=s.users.reduce((n,u)=>n+(linked(s,c,u.id)?0:matured(s,c.book[u.id])),0)
+  return note('Личный кошелёк '+lk(who().cash)+' · Комиссия '+lk(c.fees))+
+    '<label>Спецдивиденды, общая сумма в ЛК<input id="special" required type="number" min="0.01" step="0.01" value="1"></label>'+
+    (sold(c)?btn('bonus','Выплатить из кошелька','primary','wallet')+
+      note('Сразу всем акционерам пропорционально доле. Акций у держателей — '+sold(c)+'.')+
+      (c.fees&&eligible?btn('bonus','Распределить из комиссии','outline','fees'):'')+
+      note('Из комиссии — только независимым акционерам со стажем от 30 минут. Подходящих акций — '+eligible+'.'):
+      note('Пока нет акционеров.'))
+}
 function confirmAction(title,text,a,after){
   pending={a,after}
   modal(title,note(text)+btn('confirm','Подтвердить','primary'))
@@ -892,7 +939,19 @@ root.addEventListener('click',e=>{
     case 'post':send({type,code:mine.code,message:$('#message').value},'Обращение опубликовано');break
     case 'bonus':case 'expand':case 'tender':{
       const value=Number($('#special').value),count=Number($('#take')?.value)
-      confirmAction(button.textContent,type==='bonus'?'Из комиссии будет выплачено '+value+' ЛК':type==='expand'?'В резерв перейдёт '+lk(Math.ceil(mine.capital*.1)):'Выкуп до '+count+' шт. по цене до '+lk(unit(mine)),{type,code:mine.code,value,n:count})
+      if(type==='bonus'){
+        const input=$('#special')
+        input.max=(key==='wallet'?who().cash:mine.fees)/100
+        if(!input.reportValidity())break
+        confirmAction(button.textContent,'Списать '+lk(Math.round(value*100))+(key==='wallet'?' из личного кошелька':' из комиссии')+' и сразу выплатить акционерам '+mine.code+'?',{type,code:mine.code,value,source:key})
+        break
+      }
+      if(type==='expand'){
+        const {n,cost}=expansions(mine).find(x=>x.n===Number(key))
+        confirmAction('Выпустить ещё '+n+' акций?', 'Объём выпуска вырастет с '+tier(mine).float+' до '+(tier(mine).float+n)+'. Из кошелька в резерв перейдёт '+lk(cost)+'.',{type,code:mine.code,shares:n,cost})
+        break
+      }
+      confirmAction(button.textContent,'Выкуп до '+count+' шт. по цене до '+lk(unit(mine)),{type,code:mine.code,value,n:count})
       break
     }
     case 'accept':confirmAction('Обратный выкуп',button.textContent,{type,code:c.code,total:Number(key)});break
@@ -967,8 +1026,9 @@ try{
   }else addEventListener('hashchange',route)
   route()
   timer=setInterval(async()=>{
-    if(busy||document.hidden||$('#message')?.value||$('details[open]:not(.fold)')||pinch||$('#dialog').open||$('#ipo')||$('#kind')?.value==='limit'||$('#kind')?.value==='stop'||['INPUT','SELECT'].includes(root.activeElement?.tagName))return
-    try{if(await request()||tab()==='feed')render()}catch{notice('Нет связи с биржей')}
+    if(busy||document.hidden)return
+    const editing=!!($('#message')?.value||$('details[open]:not(.fold)')||pinch||$('#dialog').open||$('#ipo')||$('#kind')?.value==='limit'||$('#kind')?.value==='stop'||['INPUT','SELECT'].includes(root.activeElement?.tagName))
+    try{if(await request(null,editing)||(!editing&&tab()==='feed'))render()}catch{notice('Нет связи с биржей')}
   },5000)
 }catch(e){
   if(localClub&&!s){
