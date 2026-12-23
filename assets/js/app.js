@@ -14,8 +14,8 @@ import { sfx } from "./sound.js?v=2.9.1";
 if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash);
 
 const VIEWS = {
-  radar: () => import("./views/polar.js?v=2.9.17").then(m=>m.table("radar")),
-  polar: () => import("./views/polar.js?v=2.9.17").then(m=>m.table("polar")),
+  radar: () => import("./views/polar.js?v=2.9.19").then(m=>m.table("radar")),
+  polar: () => import("./views/polar.js?v=2.9.19").then(m=>m.table("polar")),
   keno: () => import("./views/studio.js?v=2.9.16").then(m=>m.table("keno")),
   coins: () => import("./views/studio.js?v=2.9.16").then(m=>m.table("coins")),
   host: () => import("./views/host.js?v=2.9.1"),
@@ -66,7 +66,7 @@ function gameStyles() {
   if (!styles) styles = new Promise((resolve,reject) => {
     const link = document.createElement("link");
     link.rel="stylesheet";
-    link.href="assets/css/games.css?v=2.9.16";
+    link.href="assets/css/games.css?v=2.9.19";
     link.onload=()=>resolve();
     link.onerror=()=>{ styles=null; link.remove(); reject(Error("Не загрузились стили игры")); };
     document.head.append(link);
