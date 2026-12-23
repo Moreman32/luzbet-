@@ -40,3 +40,8 @@ for one, two or three loaded ships. RTP is 96.6%, 96.9% or 97%, respectively.
 After the first loss the four remaining possibilities are equiprobable. Towing replaces
 two prices by their mean. Cashing out replaces all four by their mean. Both preserve
 conditional expectation before rounding. Only the final payment is floored to whole LK.
+
+Radar v2 keeps the 1, 2 and 4 sector tables intact and adds 3, 5, 6 and 7.
+All seven use the same binomial formula above and return 97% before rounding.
+The four new tables include a small partial return on zero hits. Full coverage
+would guarantee three hits, so the maximum beam width is seven sectors.

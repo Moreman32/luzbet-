@@ -9,7 +9,7 @@ test('polar games: validation, replay, ledger and payouts',async t=>{
  t.after(()=>db.close());
  await player(db,100000);
  const play=(g,p,k=randomUUID(),bet=101)=>value(db,'select public.rpc_polar_play($1,$2,$3,$4)',[g,bet,p,k]);
- for(const [game,plans] of [['radar',[[8,1],[1,3],[null,1],[],[1,2,3]]],['polar',[[0,1],[1,null,3],[-1,0,2],[5,1,1]]],['dice',[[1,1]]]]){
+ for(const [game,plans] of [['radar',[[8,1],[1,0],[1,8],[null,1],[],[1,2,3]]],['polar',[[0,1],[1,null,3],[-1,0,2],[5,1,1]]],['dice',[[1,1]]]]){
    for(const p of plans) assert.equal((await play(game,p)).ok,false);
  }
  for(const bet of [9,5001]) assert.equal((await play('radar',[0,1],randomUUID(),bet)).ok,false);
@@ -33,9 +33,10 @@ test('polar games: validation, replay, ledger and payouts',async t=>{
  await db.exec(`create or replace function private.fair_ints(p_server_seed text,p_client_seed text,p_nonce bigint,p_moduli int[])
  returns int[] language sql stable set search_path='' as $$select current_setting('fixture.draw')::int[]$$`);
  const force = draws=>value(db,"select set_config('fixture.draw',$1,false)",['{'+draws.join(',')+'}']);
- for(const [width,rates] of [[1,[0,200,700,5564]],[2,[0,100,300,808]],[4,[0,45,114,299]]]){
+ for(const [width,rates] of [[1,[0,200,700,5564]],[2,[0,100,300,808]],[3,[7,51,180,482]],[4,[0,45,114,299]],
+   [5,[2,31,93,196]],[6,[7,20,85,138]],[7,[6,8,73,113]]]){
    for(let h=0;h<=3;h++){
-     await force([0,1,2].map(i=>i<h?(6+width)%8:5));
+     await force([0,1,2].map(i=>i<h?(6+width)%8:(7+width)%8));
      const {round:r}=await play('radar',[7,width]);
      assert.equal(r.state.hits,h);
      assert.equal(r.payout,Math.floor(101*rates[h]/100));

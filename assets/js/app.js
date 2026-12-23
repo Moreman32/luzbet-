@@ -14,8 +14,8 @@ import { sfx } from "./sound.js?v=2.9.1";
 if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash);
 
 const VIEWS = {
-  radar: () => import("./views/polar.js?v=2.9.20").then(m=>m.table("radar")),
-  polar: () => import("./views/polar.js?v=2.9.20").then(m=>m.table("polar")),
+  radar: () => import("./views/polar.js?v=2.9.21").then(m=>m.table("radar")),
+  polar: () => import("./views/polar.js?v=2.9.21").then(m=>m.table("polar")),
   keno: () => import("./views/studio.js?v=2.9.16").then(m=>m.table("keno")),
   coins: () => import("./views/studio.js?v=2.9.16").then(m=>m.table("coins")),
   host: () => import("./views/host.js?v=2.9.1"),
@@ -30,7 +30,7 @@ const VIEWS = {
   horse: () => import("./views/horse.js?v=2.9.16"),
   rating: () => import("./views/rating.js?v=2.9.11"),
   line: () => import("./views/line.js?v=2.9.1"),
-  office: () => import("./views/office.js?v=2.9.16"),
+  office: () => import("./views/office.js?v=2.9.21"),
   history: () => import("./views/history.js?v=2.9.16"),
   fairness: () => import("./views/fairness.js?v=2.9.16"),
   profile: () => import("./views/profile.js?v=2.9.20"),
@@ -66,7 +66,7 @@ function gameStyles() {
   if (!styles) styles = new Promise((resolve,reject) => {
     const link = document.createElement("link");
     link.rel="stylesheet";
-    link.href="assets/css/games.css?v=2.9.19";
+    link.href="assets/css/games.css?v=2.9.21";
     link.onload=()=>resolve();
     link.onerror=()=>{ styles=null; link.remove(); reject(Error("Не загрузились стили игры")); };
     document.head.append(link);

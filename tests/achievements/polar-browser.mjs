@@ -24,7 +24,7 @@ try {
  });
  for(const width of [375,1280]) for(const game of ["radar","polar"]){
    await page.setViewportSize({width,height:900});
-   const rules=await value(db,"select rules from public.game_rule_versions where game_slug=$1",[game]);
+   const rules=await value(db,"select rules from public.game_rule_versions where game_slug=$1 and is_current",[game]);
    const mount=async()=>{
      const activeRounds=await value(db,"select coalesce(jsonb_agg(private.round_public(r)),'[]') from public.casino_rounds r where status='active'");
      await page.goto("http://localhost/");
@@ -41,8 +41,18 @@ try {
      await page.getByText("Проверить секретный план бесплатно").click();
      await page.getByText(/Совпадение! «За полночь»/).waitFor();
      assert.equal(await value(db,"select count(*) from casino_rounds"),before);
-     await page.getByText("4 из 8").click();
-     assert.equal(await page.locator(".ar-sector.lit").count(),4);
+     for(let w=1;w<=7;w++){
+       await page.getByRole("button",{name:"Ширина "+w+" из 8",exact:true}).click();
+       assert.equal(await page.locator(".ar-sector.lit").count(),w);
+       assert.equal(await page.locator(".ar-sector").nth((7+w)%8).getAttribute("aria-pressed"),"false");
+     }
+     assert.match(await page.locator(".ar-center").innerText(),/87,5%/);
+     if(process.env.RADAR_SHOTS) await page.locator(".dice-layout").screenshot({path:"/tmp/beam"+width+".png"});
+     for(let i=0;i<8;i++){
+       await page.locator(".ar-sector").nth(i).click();
+       assert.equal(await page.locator(".ar-sector.start").innerText(),String(i+1));
+     }
+     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    } else await page.locator(".ar-ship").last().click();
    await page.locator(".dice-layout .primary").last().click();
    if(game==="polar"){
