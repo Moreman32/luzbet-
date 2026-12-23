@@ -71,17 +71,29 @@ function gameStyles() {
   });
   return styles;
 }
+const warmTabs = new Set(["lobby", "rating", "shop", "office", "history", "fairness", "profile", "eggs"]);
+function warmView(key) {
+  if (document.hidden) return;
+  const game = GAME_ROUTES.has(key);
+  if (!game && !warmTabs.has(key)) return;
+  // Only load code and styles. route() owns mount and all user actions.
+  void Promise.all([
+    VIEWS[key](),
+    game ? gameStyles() : null,
+    game ? import("./views/game-kit.js?v=2.9.11") : null,
+  ]).catch(() => {});
+}
 function warmGame(event) {
   const link = event.target.closest?.("a[href^='#/']");
-  const key = link?.hash.slice(2);
+  if (!link || (event.type === "pointerover" && link.contains(event.relatedTarget))) return;
+  const key = link.hash.slice(2).split(/[/?]/)[0];
   const net = navigator.connection;
-  if (!GAME_ROUTES.has(key) || net?.saveData || /(^|-)2g$/.test(net?.effectiveType)) return;
+  if (net?.saveData || /(^|-)2g$/.test(net?.effectiveType)) return;
   clearTimeout(intent);
-  const start = () => { if (!document.hidden) void Promise.all([VIEWS[key](),gameStyles()]).catch(() => {}); };
   if (event.type === "pointerover") {
-    intent = setTimeout(start, 110);
-    link.addEventListener("pointerleave", () => clearTimeout(intent), {once:true});
-  } else start();
+    const timer = intent = setTimeout(() => warmView(key), 110);
+    link.addEventListener("pointerleave", () => clearTimeout(timer), {once:true});
+  } else warmView(key);
 }
 for (const type of ["pointerover","touchstart","focusin"]) document.addEventListener(type,warmGame,{passive:true});
 const NAV_KEEP = new Set(["eggs"]);
@@ -351,8 +363,8 @@ async function boot(fresh = false) {
   const { data } = await sb.auth.getSession();
   if (!data.session) { app.me = null; return renderLogin(); }
   try {
-    // Fetch only the lobby module while the session profile is in flight.
-    if (!document.hidden && parseHash().view === "lobby") void VIEWS.lobby().catch(() => {});
+    // Overlap the requested view download with profile validation.
+    warmView(parseHash().view);
     await app.refreshMe();
   } catch (e) {
     if (e instanceof ApiError && ["not_authenticated", "account_disabled", "no_profile"].includes(e.code)) {
