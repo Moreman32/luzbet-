@@ -28,3 +28,15 @@ zero frequency 0.02711 (theory 0.02703), red RTP 97.278% ± 0.063% (2σ).
 
 Basic-strategy simulation over the reference engine (200 000 rounds): RTP 99.40% (±0.51% at 2σ), consistent with the
 published ≈99.3–99.6% for these rules.
+
+## Northern station (v1)
+Radar uses three independent draws from 8 sectors. For beam width w = 1, 2 or 4,
+P(k hits) = C(3,k) w^k (8−w)^(3−k) / 512. The three pay tables in radar_v1
+each return exactly 97% before rounding.
+
+Polar mail samples two different blocked ships from five. Counts for 0–3 delivered
+parcels among the ten equally likely pairs are (4,0,0,6), (1,3,3,3) or (0,3,6,1)
+for one, two or three loaded ships. RTP is 96.6%, 96.9% or 97%, respectively.
+After the first loss the four remaining possibilities are equiprobable. Towing replaces
+two prices by their mean. Cashing out replaces all four by their mean. Both preserve
+conditional expectation before rounding. Only the final payment is floored to whole LK.

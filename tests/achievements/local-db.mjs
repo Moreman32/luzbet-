@@ -15,12 +15,16 @@ export async function createDB(stopBefore = '99999999999999') {
   await db.exec(await file("tests/local/bootstrap_supabase_like.sql"));
   // Sandbox substitutes only for Supabase platform services and tables created outside Git.
   await db.exec(`
+    create function cron.alter_job(bigint, schedule text default null, command text default null)
+      returns void language sql as $$update cron.job j set schedule=coalesce($2,j.schedule),command=coalesce($3,j.command) where jobid=$1$$;
     create function cron.unschedule(text) returns boolean language sql as $$select true$$;
-    alter table cron.job add column jobname text;
+    alter table cron.job add column jobname text, add column username text default current_user;
+    create or replace function cron.schedule(text,text,text) returns bigint language sql as
+      $$insert into cron.job(jobname,schedule,command) values ($1,$2,$3) returning jobid$$;
     create table cron.job_run_details(jobid bigint, runid bigint, start_time timestamptz, end_time timestamptz, status text, return_message text);
     create table auth.sessions(id uuid primary key, user_id uuid, not_after timestamptz);
     create table public.advent_2026_gifts(user_id uuid, day date, title text, description text);
-    create table public.advent_2026_openings(user_id uuid, day date);
+    create table public.advent_2026_openings(user_id uuid, day date, opened_at timestamptz);
     create table public.advent_2026_members(user_id uuid, name text);
     create schema backup_20261201;
     create table backup_20261201.advent_2026_gifts(title text, description text);

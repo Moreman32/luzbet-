@@ -1,7 +1,7 @@
 // «Контора» — bookmaker parody. Nothing on these pages moves money or pretends to: every joke says what is real.
 import { h, clear, fmt, toast, store } from "../ui.js?v=2.9.1";
 import { meme, lines, pick } from "../memes.js?v=2.9.1";
-import { GAMES, switcher } from "./game-kit.js?v=2.9.11";
+import { GAMES, switcher } from "./game-kit.js?v=2.9.16";
 import { openSupport } from "../support.js?v=2.9.1";
 import { sfx } from "../sound.js?v=2.9.1";
 
@@ -87,6 +87,8 @@ function withdraw(wrap, app) {
 // ------------------------------------------------------------------ Rules: fine print + the real numbers
 function rules(wrap) {
   const RTP = {
+    radar: ["97%", "Три независимых сигнала в восьми секторах. Ширина луча 1, 2 или 4. До ×55,64."],
+    polar: ["96,6–97%", "Три посылки на одном, двух или трёх кораблях дают RTP 96,6%, 96,9% или 97%. Два из пяти кораблей застревают во льдах."],
     keno: ["97%", "От нуля до трёх совпадений — ×0, ×0,4, ×3, ×28,2."],
     coins: ["96,75–97%", "0 или 3 орла — ×7,76. 1 или 2 — ×2,58. Выплаты округляются вниз."],
     roulette: ["97,30%", "Европейская, один ноль. Прямая ставка 35:1."], blackjack: ["≈99,4%", "6 колод, дилер стоит на soft 17, BJ 3:2, сплит один раз."],

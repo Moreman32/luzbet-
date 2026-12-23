@@ -3,7 +3,7 @@ import { rpc } from "../api.js?v=2.9.1";
 import { h, clear, fmt, signed, toast, actionButton, dt } from "../ui.js?v=2.9.1";
 import { meme, pick } from "../memes.js?v=2.9.1";
 import { sfx } from "../sound.js?v=2.9.1";
-import { GAMES } from "./games.js?v=2.9.3";
+import { GAMES } from "./games.js?v=2.9.16";
 import { lobbyPostcard } from "../newyear.js?v=2.9.1";
 
 const ART = {

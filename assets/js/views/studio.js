@@ -1,5 +1,5 @@
 import { decode, clues } from "../studio-secrets.js";
-import { h, clear, fmt, toast, head, betInput, send, key, settle, resultTag, errorToast, footnote, autoBet, currentRules } from "./game-kit.js?v=2.9.11";
+import { h, clear, fmt, toast, head, betInput, send, key, settle, resultTag, errorToast, footnote, autoBet, currentRules } from "./game-kit.js?v=2.9.16";
 import { reducedMotion, sleep } from "../ui.js?v=2.9.1";
 
 export const table = game => ({ mount: (root, {app}) => mount(root, app, game) });

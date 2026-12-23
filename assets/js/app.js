@@ -14,24 +14,26 @@ import { sfx } from "./sound.js?v=2.9.1";
 if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash);
 
 const VIEWS = {
-  keno: () => import("./views/studio.js?v=2.9.11").then(m=>m.table("keno")),
-  coins: () => import("./views/studio.js?v=2.9.11").then(m=>m.table("coins")),
+  radar: () => import("./views/polar.js?v=2.9.17").then(m=>m.table("radar")),
+  polar: () => import("./views/polar.js?v=2.9.17").then(m=>m.table("polar")),
+  keno: () => import("./views/studio.js?v=2.9.16").then(m=>m.table("keno")),
+  coins: () => import("./views/studio.js?v=2.9.16").then(m=>m.table("coins")),
   host: () => import("./views/host.js?v=2.9.1"),
-  lobby: () => import("./views/lobby.js?v=2.9.4"),
-  roulette: () => import("./views/roulette.js?v=2.9.11"),
-  blackjack: () => import("./views/blackjack.js?v=2.9.11"),
-  crash: () => import("./views/crash.js?v=2.9.11"),
-  dice: () => import("./views/dice.js?v=2.9.11"),
-  mines: () => import("./views/mines.js?v=2.9.11"),
-  higher_lower: () => import("./views/higher-lower.js?v=2.9.11"),
-  plinko: () => import("./views/plinko.js?v=2.9.11"),
-  horse: () => import("./views/horse.js?v=2.9.11"),
+  lobby: () => import("./views/lobby.js?v=2.9.16"),
+  roulette: () => import("./views/roulette.js?v=2.9.16"),
+  blackjack: () => import("./views/blackjack.js?v=2.9.16"),
+  crash: () => import("./views/crash.js?v=2.9.16"),
+  dice: () => import("./views/dice.js?v=2.9.16"),
+  mines: () => import("./views/mines.js?v=2.9.16"),
+  higher_lower: () => import("./views/higher-lower.js?v=2.9.16"),
+  plinko: () => import("./views/plinko.js?v=2.9.16"),
+  horse: () => import("./views/horse.js?v=2.9.16"),
   rating: () => import("./views/rating.js?v=2.9.11"),
   line: () => import("./views/line.js?v=2.9.1"),
-  office: () => import("./views/office.js?v=2.9.11"),
-  history: () => import("./views/history.js?v=2.9.3"),
-  fairness: () => import("./views/fairness.js?v=2.9.3"),
-  profile: () => import("./views/profile.js?v=2.9.15"),
+  office: () => import("./views/office.js?v=2.9.16"),
+  history: () => import("./views/history.js?v=2.9.16"),
+  fairness: () => import("./views/fairness.js?v=2.9.16"),
+  profile: () => import("./views/profile.js?v=2.9.16"),
   shop: () => import("./views/shop.js?v=2.9.1"),
   eggs: () => import("./views/eggs.js?v=2.9.6"),
   admin: () => import("./views/admin.js?v=2.9.1"),
@@ -53,7 +55,7 @@ if(exchange) VIEWS.exchange = () => {
 };
 if (!document.hidden && location.hash === "#/exchange") void VIEWS.exchange().catch(() => {});
 const ALIAS = { showroom: "office", games: "lobby", hilo: "higher_lower", slots: "lobby", businka: "lobby", businka_slots: "lobby" };
-const GAME_ROUTES = new Set(["roulette", "blackjack", "crash", "dice", "mines", "higher_lower", "plinko", "horse", "keno", "coins"]);
+const GAME_ROUTES = new Set(["roulette", "blackjack", "crash", "dice", "mines", "higher_lower", "plinko", "horse", "keno", "coins", "radar", "polar"]);
 const NAV = [["lobby", "Игры"], ["rating", "Рейтинг"], ["shop", "🛒 Магазин"], ["eggs", "🥚 Пасхалки"], ["office", "Контора"]];
 // Всегда в «Ещё ▾».
 const NAV_MORE = [["history", "История"], ["fairness", "Честность"]];
@@ -64,7 +66,7 @@ function gameStyles() {
   if (!styles) styles = new Promise((resolve,reject) => {
     const link = document.createElement("link");
     link.rel="stylesheet";
-    link.href="assets/css/games.css?v=2.9.3";
+    link.href="assets/css/games.css?v=2.9.16";
     link.onload=()=>resolve();
     link.onerror=()=>{ styles=null; link.remove(); reject(Error("Не загрузились стили игры")); };
     document.head.append(link);
@@ -80,7 +82,7 @@ function warmView(key) {
   void Promise.all([
     VIEWS[key](),
     game ? gameStyles() : null,
-    game ? import("./views/game-kit.js?v=2.9.11") : null,
+    game ? import("./views/game-kit.js?v=2.9.16") : null,
   ]).catch(() => {});
 }
 function warmGame(event) {
@@ -180,18 +182,18 @@ document.addEventListener("click", () => document.querySelector(".nav-more.open"
 
 const dismissedUpdates = new Set();
 function gamesUpdate(player) {
-  const key = "studio-launch-v1:" + player.id;
+  const key = "polar-launch-v1:" + player.id;
   if (dismissedUpdates.has(key) || store.get(key, false)) return null;
   const banner = h("aside", { class: "container games-update", "aria-label": "Новости казино" },
     h("div", { class: "games-update-sheet" },
       h("div", {},
         h("h2", {}, "Две премьеры в казино"),
-        h("p", {}, "Соберите тройку в Кено или предскажите голоса трёх монет. За столами спрятаны 10 пасхалок и 6 достижений."),
+        h("p", {}, "Ловите сигналы на радаре или отправляйте посылки через полярные льды. Шансы и выплаты меняются вместе с вашим планом."),
         h("details", {}, h("summary", {style:{cursor:"pointer",marginTop:"8px"}}, "Что с «Бусинкой»?"),
           h("p", {}, "Стол закрыт. Чистый проигрыш вернули в ЛК, заработанные награды остались на счетах."))),
       h("div", { class: "games-update-links" },
-        h("a", { href:"#/keno" }, "Кено · Тройка ↗"),
-        h("a", { href:"#/coins" }, "Совет директоров ↗")),
+        h("a", { href:"#/radar" }, "Радар ↗"),
+        h("a", { href:"#/polar" }, "Полярная почта ↗")),
       h("button", { class:"games-update-close", type:"button", "aria-label":"Закрыть новость об играх",
         onclick:()=>{ dismissedUpdates.add(key); store.set(key,true); banner.remove(); } }, "×")));
   return banner;
@@ -265,7 +267,7 @@ async function route(initial = false) {
     // Only the profile needs the collection count during mount.
     const [mod, kit] = await Promise.all([
       moduleReady,
-      GAME_ROUTES.has(key) ? import("./views/game-kit.js?v=2.9.11") : null,
+      GAME_ROUTES.has(key) ? import("./views/game-kit.js?v=2.9.16") : null,
       key === "profile" ? seasonalReady : null,
       GAME_ROUTES.has(key) ? gameStyles() : null,
     ]);

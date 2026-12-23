@@ -204,7 +204,33 @@ export async function checkRound(r, serverSeed, actions, rules) {
 async function gameChecks(r, S, actions, rules) {
   const C = r.client_seed, N = r.nonce, st = r.state || {}, req = r.request || {}, bet = Number(r.bet_total), pay = Number(r.payout);
   const out = [];
-  if (["keno","coins"].includes(r.game_slug)) {
+  if (["radar","polar"].includes(r.game_slug)) {
+    const radar = r.game_slug === "radar", plan = req.plan;
+    const draws = await fairInts(S,C,N,radar?[8,8,8]:[5,4]);
+    if (!radar) {
+      const remaining = [0,1,2,3,4].filter(i=>i!==draws[0]);
+      draws[1] = remaining[draws[1]];
+    }
+    const mode = radar ? plan[1] : new Set(plan).size;
+    const beam = Array.from({length:mode},(_,i)=>(i+plan[0])%8);
+    const hits = radar ? draws.filter(n=>beam.includes(n)).length : plan.filter(n=>!draws.includes(n)).length;
+    const rates = rules.pay100[mode];
+    let rate = rates[hits];
+    if (!radar) {
+      if (plan.every(n=>n===draws[0])) draws.pop();
+      else {
+        const pool = st.pool;
+        const prices = [0,1,2,3,4].map(i=>i===draws[0]?null:rates[plan.filter(n=>n!==draws[0]&&n!==i).length]);
+        out.push(["Условия рейса и сцепка",JSON.stringify(prices)===JSON.stringify(st.rates) &&
+          [0,2,4].includes(pool.length) && pool.length===new Set(pool).size && pool.every(i=>Number.isInteger(prices[i]))]);
+        if (pool.includes(draws[1])) rate=pool.reduce((a,i)=>a+prices[i],0)/pool.length;
+      }
+    }
+    const payout = Math.floor(bet*rate/100);
+    out.push(["План и результат · "+draws.map(n=>n+1).join(" · "), JSON.stringify(plan)===JSON.stringify(st.plan) &&
+      JSON.stringify(draws)===JSON.stringify(st.draws) && hits===st.hits]);
+    out.push(["Выплата "+fmt(payout)+" ЛК", payout===pay && rate/100===st.multiplier && req.bet===bet]);
+  } else if (["keno","coins"].includes(r.game_slug)) {
     const keno = r.game_slug === "keno";
     const pool = Array.from({length:10},(_,i)=>i+1);
     const draws = (await fairInts(S,C,N,keno?[10,9,8]:[2,2,2])).map(i=>keno?pool.splice(i,1)[0]:i);
