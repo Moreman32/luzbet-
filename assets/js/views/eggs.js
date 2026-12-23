@@ -1,3 +1,4 @@
+import { northPlans } from "../north-secrets.js";
 import { isNightCase } from "../night-shift.js";
 import { clues, decoder } from "../studio-secrets.js";
 import { avatarWithFrame, nameplate } from "../cosmetics.js?v=2.9.1";
@@ -104,7 +105,8 @@ export async function mount(root, {app} = {}) {
   const archiveIds = new Set(Object.keys(clues).map(k=>"studio_"+k));
   const site = items.filter((x) => x.kind === "egg" && !archiveIds.has(x.id) && !["tv", "meta"].includes(x.section)), rare = items.filter((x) => x.kind === "rare");
   const night=site.filter(x=>isNightCase(x.id));
-  const eggs=site.filter(x=>!x.id.startsWith("vault_")&&!isNightCase(x.id));
+  const north=site.filter(x=>northPlans[x.id]);
+  const eggs=site.filter(x=>!northPlans[x.id]&&!x.id.startsWith("vault_")&&!isNightCase(x.id));
   const vaults=site.filter(x=>x.id.startsWith("vault_"));
   const archive = items.filter(x=>archiveIds.has(x.id));
   const tv = items.filter((x) => x.section === 'tv'), metas = items.filter((x) => x.section === 'meta');
@@ -124,6 +126,22 @@ export async function mount(root, {app} = {}) {
       h("div", {}, h("div", { class: "eyebrow" }, "Заработано"), h("b", { class: "num hunt-big" }, fmt(j.earned) + " из " + fmt(j.pool) + " ЛК")),
       h("div", { class: "hunt-bar", role: "progressbar", "aria-valuenow": pct, "aria-valuemin": 0, "aria-valuemax": 100, "aria-label": "Прогресс по премиям" },
         h("i", { style: { width: pct + "%" } }))),
+    ...(north.length ? [h("section",{class:"card stack north-archive"},
+      h("div",{class:"eyebrow"},"Северная станция · "+north.filter(x=>x.mine).length+" из "+north.length),
+      h("h3",{},"Секретные планы"),
+      h("p",{},"На столе выберите план и проверьте его бесплатно. Премия начисляется один раз за завершённый раунд с верным планом, независимо от выигрыша."),
+      ["radar","polar"].map(game=>{
+        const group=north.filter(x=>northPlans[x.id][0]===game);
+        const title=game==="radar"?"Радар":"Полярная почта";
+        return h("details",{},h("summary",{},title+" · "+group.filter(x=>x.mine).length+" из "+group.length),
+          h("ul",{class:"hunt-list"},group.map(x=>{
+            const card=eggCard(x), plan=northPlans[x.id][1];
+            card.append(h("details",{},h("summary",{},"Показать ответ"),
+              game==="radar"?"Начало луча №"+(plan[0]+1)+", ширина "+plan[1]+" из 8.":
+                "Корабли по порядку посылок — "+plan.map(i=>i+1).join(" · ")));
+            return card;
+          })),h("a",{class:"btn",href:"#/"+game},"К столу · "+title+" ↗"));
+      }))] : []),
     ...(night.length ? [h("section",{class:"card stack night-log"},
       h("div",{class:"eyebrow"},"Без ставок · "+night.filter(x=>x.mine).length+" из "+night.length),
       h("h3",{},"Ночная смена"),

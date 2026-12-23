@@ -109,7 +109,7 @@ test('metas use catalogue N, ceil(N/2), final only on last other item; expansion
  }
  assert.equal((await value(db,"select private.egg_award($1,'archeologist')",[u])).fresh,false);
  const hunt=await value(db,'select public.rpc_egg_hunt()');assert.equal(hunt.found,hunt.total);
- assert.equal(hunt.pool,hunt.earned);assert.equal(hunt.total,75);
+ assert.equal(hunt.pool,hunt.earned);assert.equal(hunt.total,85);
  }finally{await db.exec('rollback');}
 });
 test('disabled and host: no awards, no top/rarity/feed entries; private functions inaccessible',async()=>{
@@ -134,12 +134,12 @@ test('disabled and host: no awards, no top/rarity/feed entries; private function
  }finally{await db.exec('rollback');}
 });
 
-test('nominal 74-item catalogue: half requires ceil(74/2)=37, no circular meta',async()=>{
+test('nominal 84-item catalogue: half requires ceil(84/2)=42, no circular meta',async()=>{
  await db.exec('begin');try {const u=await player(db);const ids=await q(db,"select id from public.egg_catalog where id not in ('archeologist','archeologist_half') order by sort");
- assert.equal(ids.length,72);
- for(const row of ids.slice(0,36))await q(db,'select private.egg_award($1,$2)',[u,row.id]);
+ assert.equal(ids.length,82);
+ for(const row of ids.slice(0,41))await q(db,'select private.egg_award($1,$2)',[u,row.id]);
  assert.equal(await value(db,"select count(*) from public.egg_finds where user_id=$1 and egg_id='archeologist_half'",[u]),0);
- await q(db,'select private.egg_award($1,$2)',[u,ids[36].id]);
+ await q(db,'select private.egg_award($1,$2)',[u,ids[41].id]);
  assert.equal(await value(db,"select count(*) from public.egg_finds where user_id=$1 and egg_id='archeologist_half'",[u]),1);
  assert.equal((await value(db,"select private.egg_award($1,'archeologist')",[u])).ok,false);
  }finally{await db.exec('rollback');}

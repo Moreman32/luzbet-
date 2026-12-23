@@ -1,7 +1,6 @@
 import { rpc, logout } from "../api.js?v=2.9.1";
 import { h, clear, fmt, toast, actionButton } from "../ui.js?v=2.9.1";
 import { soundSettings, sfx } from "../sound.js?v=2.9.1";
-import { passwordChangeDialog } from "../app.js?v=2.9.15";
 import { mfaCard, mfaStatus } from "./mfa.js?v=2.9.1";
 import { sessionAwards } from "../memes.js?v=2.9.1";
 import { achievementsCard } from "../achievements.js?v=2.9.11";
@@ -52,7 +51,7 @@ export async function mount(root, { app, initial, sub }) {
         h("div", { class: "muted", style: { fontSize: "13px" } }, "Баланс: ", h("b", { class: "gold" }, fmt(me.balance) + " ЛК"))),
       h("div", { class: "card stack" },
         h("div", { class: "eyebrow" }, "Отдел паранойи и безопасности"),
-        h("button", { class: "btn", type: "button", onclick: () => passwordChangeDialog() }, "Сменить пароль"),
+        h("button", { class: "btn", type: "button", onclick: () => app.passwordChangeDialog() }, "Сменить пароль"),
         actionButton("Выйти", async () => { await logout("local"); }, { class: "btn" }),
         actionButton("Выйти на всех устройствах", async () => { await logout("global"); toast("Все сессии завершены."); }, { class: "btn danger" }),
         h("p", { class: "muted", style: { fontSize: "12px" } }, "«На всех устройствах» отзывает все refresh-токены. Уже выданный токен доступа истекает сам в течение часа.")),

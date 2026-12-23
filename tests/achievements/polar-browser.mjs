@@ -19,6 +19,7 @@ try {
  await page.exposeFunction("play",async(name,a)=>{
    if(name==="rpc_polar_play") return value(db,"select public.rpc_polar_play($1,$2,$3,$4)",[a.p_game,a.p_bet,a.p_plan,a.p_idempotency_key]);
    if(name==="rpc_polar_finish") return value(db,"select public.rpc_polar_finish($1,$2,$3)",[a.p_round_id,a.p_pool,a.p_idempotency_key]);
+   if(name==="rpc_egg_hunt") return value(db,"select public.rpc_egg_hunt()");
    return {};
  });
  for(const width of [375,1280]) for(const game of ["radar","polar"]){
@@ -36,6 +37,10 @@ try {
    await mount();
    if(game==="radar"){
      await page.locator(".ar-sector").last().click();
+     const before=await value(db,"select count(*) from casino_rounds");
+     await page.getByText("Проверить секретный план бесплатно").click();
+     await page.getByText(/Совпадение! «За полночь»/).waitFor();
+     assert.equal(await value(db,"select count(*) from casino_rounds"),before);
      await page.getByText("4 из 8").click();
      assert.equal(await page.locator(".ar-sector.lit").count(),4);
    } else await page.locator(".ar-ship").last().click();
@@ -57,6 +62,16 @@ try {
      return checkRound(record.r,record.seed,[],rules);
    },{record,rules});
    assert.ok(checks.every(c=>c[1]),JSON.stringify(checks));
+   await page.evaluate(async()=>{
+     const {mount}=await import("/assets/js/views/eggs.js");
+     const root=document.querySelector("main");
+     root.replaceChildren();
+     await mount(root);
+   });
+   assert.equal(await page.locator(".north-archive .hunt-item").count(),10);
+   await page.locator(".north-archive > details > summary").nth(game==="radar"?0:1).click();
+   await page.locator(".north-archive a[href='#/"+game+"']").waitFor();
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    console.log(game,width,"passed");
  }
 } finally { await browser.close(); await db.close(); }

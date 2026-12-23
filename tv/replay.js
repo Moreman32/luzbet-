@@ -1,5 +1,5 @@
 import {SUPABASE_URL,SUPABASE_KEY,tvAuth,deviceToken} from "./office-auth.js?v=6";
-import {GAMES} from "./games.js?v=2";
+import {GAMES} from "./games.js?v=3";
 const enabled=new URLSearchParams(location.search).get("office")==="private";
 const names=Object.fromEntries(Object.entries(GAMES).map(([id,[name]])=>[id,name]));
 let client=tvAuth,seen=new Set(),blockedUntil=0;

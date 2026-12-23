@@ -14,8 +14,8 @@ import { sfx } from "./sound.js?v=2.9.1";
 if (location.protocol === "http:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) location.replace("https://" + location.host + location.pathname + location.search + location.hash);
 
 const VIEWS = {
-  radar: () => import("./views/polar.js?v=2.9.19").then(m=>m.table("radar")),
-  polar: () => import("./views/polar.js?v=2.9.19").then(m=>m.table("polar")),
+  radar: () => import("./views/polar.js?v=2.9.20").then(m=>m.table("radar")),
+  polar: () => import("./views/polar.js?v=2.9.20").then(m=>m.table("polar")),
   keno: () => import("./views/studio.js?v=2.9.16").then(m=>m.table("keno")),
   coins: () => import("./views/studio.js?v=2.9.16").then(m=>m.table("coins")),
   host: () => import("./views/host.js?v=2.9.1"),
@@ -33,9 +33,9 @@ const VIEWS = {
   office: () => import("./views/office.js?v=2.9.16"),
   history: () => import("./views/history.js?v=2.9.16"),
   fairness: () => import("./views/fairness.js?v=2.9.16"),
-  profile: () => import("./views/profile.js?v=2.9.16"),
+  profile: () => import("./views/profile.js?v=2.9.20"),
   shop: () => import("./views/shop.js?v=2.9.1"),
-  eggs: () => import("./views/eggs.js?v=2.9.6"),
+  eggs: () => import("./views/eggs.js?v=2.9.20"),
   admin: () => import("./views/admin.js?v=2.9.1"),
 };
 const exchange = true;
@@ -182,18 +182,19 @@ document.addEventListener("click", () => document.querySelector(".nav-more.open"
 
 const dismissedUpdates = new Set();
 function gamesUpdate(player) {
-  const key = "polar-launch-v1:" + player.id;
+  const key = "polar-launch-v2:" + player.id;
   if (dismissedUpdates.has(key) || store.get(key, false)) return null;
   const banner = h("aside", { class: "container games-update", "aria-label": "Новости казино" },
     h("div", { class: "games-update-sheet" },
       h("div", {},
-        h("h2", {}, "Две премьеры в казино"),
-        h("p", {}, "Ловите сигналы на радаре или отправляйте посылки через полярные льды. Шансы и выплаты меняются вместе с вашим планом."),
+        h("h2", {}, "Северная станция · награды"),
+        h("p", {}, "В «Радаре» и «Полярной почте» появились 8 достижений, 10 пасхалок и 4 задания часа. Проверить секретный план можно бесплатно."),
         h("details", {}, h("summary", {style:{cursor:"pointer",marginTop:"8px"}}, "Что с «Бусинкой»?"),
           h("p", {}, "Стол закрыт. Чистый проигрыш вернули в ЛК, заработанные награды остались на счетах."))),
       h("div", { class: "games-update-links" },
         h("a", { href:"#/radar" }, "Радар ↗"),
-        h("a", { href:"#/polar" }, "Полярная почта ↗")),
+        h("a", { href:"#/polar" }, "Полярная почта ↗"),
+        h("a", { href:"#/eggs" }, "Подсказки ↗")),
       h("button", { class:"games-update-close", type:"button", "aria-label":"Закрыть новость об играх",
         onclick:()=>{ dismissedUpdates.add(key); store.set(key,true); banner.remove(); } }, "×")));
   return banner;

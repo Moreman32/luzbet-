@@ -1,5 +1,6 @@
 import { h, clear, fmt, toast, head, betInput, send, key, settle, resultTag, errorToast,
   footnote, currentRules, activeRound } from "./game-kit.js?v=2.9.16";
+import { rehearse } from "../north-secrets.js";
 import { reducedMotion, sleep } from "../ui.js?v=2.9.1";
 
 export const table = game => ({mount:(root,{app})=>mount(root,app,game)});
@@ -27,6 +28,8 @@ async function mount(root,app,game) {
   const prices=h("div",{class:"stack"});
   const actions=h("div",{class:"stack"});
   const result=h("div",{"aria-live":"polite"});
+  const answer=h("small",{role:"status",class:"gold"});
+  const practice=h("button",{class:"btn sm",onclick:()=>{ answer.textContent=rehearse(game,plan); }},"Проверить секретный план бесплатно");
   function button(label,fn,selected=false,disabled=false) {
     return h("button",{class:"btn"+(selected?" primary":""),disabled:busy||disabled,
       onclick:fn,"aria-pressed":String(selected)},label);
@@ -34,7 +37,7 @@ async function mount(root,app,game) {
   function change(fn) {
     if (busy) return;
     if (!active()) { round=null; shown=[]; clear(result); }
-    fn(); render();
+    clear(answer); fn(); render();
   }
   function scope() {
     const [start,width]=plan;
@@ -78,6 +81,7 @@ async function mount(root,app,game) {
   function render() {
     const live=active(), amount=live?round.bet:bet.get();
     bet.disable(busy||live);
+    practice.disabled=busy||live;
     board.classList.toggle("running",busy);
     if (radar) scope(); else fleet();
     if (live) {
@@ -110,7 +114,7 @@ async function mount(root,app,game) {
     if (busy) return;
     const amount=bet.get();
     if (!selection&&amount>app.me.balance) return toast("Недостаточно ЛК","error");
-    busy=true; clear(result);
+    busy=true; clear(result); clear(answer);
     if (!selection) { round=null; shown=[]; pool=[]; }
     render();
     try {
@@ -142,7 +146,8 @@ async function mount(root,app,game) {
       sub:radar?"Направьте луч по часовой стрелке. Каждый из трёх сигналов может попасть в любой сектор.":"Распределите три посылки. После первого удара льда решите, как вести караван.",
       badge:radar?"RTP 97%":"RTP 96,6–97%"}),
     h("section",{class:"dice-layout"},
-      h("div",{class:"card stack ar-stage"},info,board,controls,result),
+      h("div",{class:"card stack ar-stage"},info,board,controls,result,
+        h("div",{class:"row wrap"},practice,h("a",{href:"#/eggs",class:"small"},"Подсказки к пасхалкам ↗")),answer),
       h("div",{class:"card stack"},bet.el,prices,actions,
         h("small",{class:"muted"},"Выплата включает ставку. Округление вниз до целого ЛК. RTP до округления."))),
     footnote(rules,radar?"Повторы засчитываются. Шанс одного попадания равен доле подсвеченных секторов.":

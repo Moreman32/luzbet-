@@ -1,13 +1,13 @@
 import { showInventory } from './inventory.js?v=1';
 import { loadShopAvatars, paintPortrait } from "./shop.js?v=3";
-import { nextReplay, showReplay, clearReplay, officeEnabled, replayAccess } from "./replay.js?v=4";
-import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen, setEggBoard } from "./dashboard.js?v=12";
+import { nextReplay, showReplay, clearReplay, officeEnabled, replayAccess } from "./replay.js?v=5";
+import { showDashboard, hideDashboard, dashboardRefresh, nextDashboardScreen, setEggBoard } from "./dashboard.js?v=13";
 import { startBroadcast } from "./broadcast-client.js?v=8";
 import { configureShow, renderShow, stopShow, dashboardIntro, tickerFor, setLive, reactToChallenge, syncShopGag } from "./show.js?v=23";
 import { configureEggs, feedEggs } from "./eggs-banner.js?v=8";
 import { paintAiJoke } from "./ai-joke.js?v=3";
 import { officeRequested } from "./office-auth.js?v=6";
-import { setDashboardBroadcastPosition } from "./dashboard.js?v=12";
+import { setDashboardBroadcastPosition } from "./dashboard.js?v=13";
 import { ensureOfficeConnection, deviceToken } from "./office-auth.js?v=6";
 let lastKind = "",
   broadcastController = null,

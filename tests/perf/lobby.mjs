@@ -45,13 +45,13 @@ try {
     await page.waitForSelector('.kpis .loss',{timeout:1500});
     assert.equal(result.profile,1);
     assert.equal(await page.locator('a[href^="#/line"],.ln-teaser').count(),0);
-    assert.equal(await page.locator('.tabbar a').count(),4);
+    assert.equal(await page.locator('.tabbar a').count(),5);
     assert.equal(await page.evaluate(()=>calls.includes('rpc_line_list')),false);
     await page.locator('.ny-order button').click({timeout:3000});
     const news=page.locator('.games-update');
     await news.waitFor({timeout:3000});
     assert.match(await news.innerText(),/Бусинк/);
-    assert.deepEqual(await news.locator('a').evaluateAll(nodes=>nodes.map(a=>a.hash)),['#/keno','#/coins']);
+    assert.deepEqual(await news.locator('a').evaluateAll(nodes=>nodes.map(a=>a.hash)),['#/radar','#/polar','#/eggs']);
     assert.ok(await news.evaluate(el=>el.scrollWidth<=el.clientWidth));
     await news.getByRole('button',{name:'Закрыть новость об играх'}).click();
     assert.equal(await news.count(),0);
@@ -80,7 +80,7 @@ try {
     await page.waitForSelector('.lobby',{timeout:3000});
     assert.equal(await liveCount(),3);
     assert.equal(await news.count(),0);
-    assert.equal(await page.locator('.lb-tile').count(),10);
+    assert.equal(await page.locator('.lb-tile').count(),12);
     assert.equal(await page.locator('a[href="#/slots"]').count(),0);
     await page.evaluate(()=>{location.hash='#/roulette'});
     if (!staging) await page.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('game-kit.js')),null,{timeout:3000});
